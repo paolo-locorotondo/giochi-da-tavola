@@ -31,10 +31,10 @@ body {
 .velocita-bot { margin-top: 1rem; }
 
 .app {
-  max-width: 32rem;
+  max-width: var(--larghezza-app);
   margin: 0 auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: max(1.5rem, env(safe-area-inset-top)) max(var(--margine-app), env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(var(--margine-app), env(safe-area-inset-left));
 }
 
 h1 {
@@ -86,8 +86,8 @@ h1 {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: calc(-1 * max(1.5rem, env(safe-area-inset-top))) -1rem 0;
-  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.75rem;
+  margin: calc(-1 * max(1.5rem, env(safe-area-inset-top))) calc(-1 * var(--margine-app)) 0;
+  padding: max(0.75rem, env(safe-area-inset-top)) var(--margine-app) 0.75rem;
   background: var(--bg);
   border-bottom: var(--bw) solid var(--bd);
 }
@@ -736,7 +736,7 @@ a.tema-btn {
 
 /*
  * Pulsanti dell'ordinamento, fissi in fondo allo schermo: si salva senza scorrere fino alla fine.
- * Larghi quanto il contenuto (32rem al massimo); la pagina lascia sotto lo spazio che occupano,
+ * Larghi quanto il contenuto; la pagina lascia sotto lo spazio che occupano,
  * così non coprono mai l'ultimo gioco. Stile dei pulsanti dell'app, in griglia.
  */
 .ordina-azioni {
@@ -748,9 +748,9 @@ a.tema-btn {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  max-width: 32rem;
+  max-width: var(--larghezza-app);
   margin: 0 auto;
-  padding: 0.6rem max(1rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: 0.6rem max(var(--margine-app), env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(var(--margine-app), env(safe-area-inset-left));
   background: var(--bg);
   border-top: var(--bw) solid var(--bd);
   box-shadow: var(--sh);
