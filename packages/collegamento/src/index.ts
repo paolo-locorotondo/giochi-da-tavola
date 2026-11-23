@@ -5,6 +5,8 @@ import type { AnteprimaVeloce, AperturaVeloce, ComandoSala, VistaSalaVeloce } fr
 export { SalaVeloce, formatoTempo, testoErroreVeloce, usaTestiVeloce } from "./SalaVeloce";
 export { AvvisoBetaTesto } from "./AvvisoBeta";
 export { ApriVeloce, type ImpostazioniVeloce } from "./ApriVeloce";
+export { ContoRighe } from "./ContoRighe";
+export { CampoTesto } from "./CampoTesto";
 export type { AnteprimaVeloce, AperturaVeloce, ComandoSala, VistaSalaVeloce };
 
 /** Messaggi verso il server (specchio di apps/server/src/stanze.ts). */

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { CampoTesto } from "@gdt/collegamento";
 import { Copy } from "lucide-react";
 import QRCode from "qrcode";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
@@ -166,10 +167,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
       <fieldset className="bu-gruppo bu-senza-bordo">
         <legend>{t("nomiGiocatori")}</legend>
         {usati.map((n, i) => (
-          <label key={i} className="campo">
-            {giocatori === 4 ? t("nomeGiocatoreSquadra", { n: i + 1, s: (i % 2) + 1 }) : t("nomeGiocatore", { n: i + 1 })}
-            <input value={n} maxLength={MAX_CARATTERI_NOME} autoComplete="off" spellCheck={false} onChange={(e) => cambia(i, e.target.value)} />
-          </label>
+          <CampoTesto key={i} label={giocatori === 4 ? t("nomeGiocatoreSquadra", { n: i + 1, s: (i % 2) + 1 }) : t("nomeGiocatore", { n: i + 1 })} value={n} maxLength={MAX_CARATTERI_NOME} autoComplete="off" spellCheck={false} onChange={(v) => cambia(i, v)} />
         ))}
         <span className="suggerimento">{t("nomiAiuto")}</span>
       </fieldset>

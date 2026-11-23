@@ -28,6 +28,8 @@ export const it = {
   minutiBreve: "{n} min",
   attesaDi: "Attesa: {tempo}",
   indietro: "Indietro",
+  massimoCaratteri: "Massimo {max} caratteri",
+  righeConto: "{n} su {max}",
   salaAttesa: "Sala d'attesa",
   codiceSala: "Codice {codice}",
   aspettoAltri: { one: "Aspetto un altro giocatore", other: "Aspetto altri {n} giocatori" },

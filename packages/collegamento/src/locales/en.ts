@@ -30,6 +30,8 @@ export const en: Dizionario<typeof it> = {
   minutiBreve: "{n} min",
   attesaDi: "Waiting: {tempo}",
   indietro: "Back",
+  massimoCaratteri: "Maximum {max} characters",
+  righeConto: "{n} of {max}",
   salaAttesa: "Waiting room",
   codiceSala: "Code {codice}",
   aspettoAltri: { one: "Waiting for one more player", other: "Waiting for {n} more players" },

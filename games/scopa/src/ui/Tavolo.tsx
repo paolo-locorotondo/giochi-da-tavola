@@ -177,6 +177,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
       {v.io !== null && inRound && (
         <Mano
+          ventaglio
+          dimensione="grande"
           carte={v.mano}
           selezione={scelta ? [scelta.id] : []}
           onSeleziona={scegli}

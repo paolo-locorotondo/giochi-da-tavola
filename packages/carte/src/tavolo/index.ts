@@ -11,4 +11,6 @@ export type { AzioneTavolo, PropsBarraAzioni, VarianteAzione } from "./BarraAzio
 export { RegistroEventi } from "./RegistroEventi";
 export type { PropsRegistroEventi } from "./RegistroEventi";
 export { PannelloInfo } from "./PannelloInfo";
+export { RiquadroDettaglio } from "./RiquadroDettaglio";
+export type { PropsRiquadroDettaglio } from "./RiquadroDettaglio";
 export type { PropsPannelloInfo } from "./PannelloInfo";
