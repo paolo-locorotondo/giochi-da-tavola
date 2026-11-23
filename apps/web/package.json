@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
+    "test:e2e:largo": "playwright test --project=largo-scuro --project=largo-chiaro",
     "test:e2e:aggiorna": "playwright test --update-snapshots"
   },
   "dependencies": {
