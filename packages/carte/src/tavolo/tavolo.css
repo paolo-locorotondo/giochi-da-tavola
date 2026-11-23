@@ -415,3 +415,12 @@
   .cg-posto, .cg-segnaposto, .cg-azione { transition: none; }
   .cg-colonna-btn:active, .cg-pila-btn:active { transform: none; }
 }
+
+/* Schermo largo: la barra azioni non si stira, 3-4 pulsanti per riga al massimo, centrata (breakpoint 48rem). */
+@media (min-width: 48rem) {
+  .cg-azioni {
+    width: 100%;
+    max-width: var(--larghezza-pulsanti);
+    margin-inline: auto;
+  }
+}

@@ -455,3 +455,12 @@ button.ul-carta.ul-compatta:not(.ul-spenta) {
   color: var(--on-ac);
   font-weight: 600;
 }
+
+/* Schermo largo: azioni a larghezza di barra di pulsanti, al centro (breakpoint 48rem). */
+@media (min-width: 48rem) {
+  .ul-azioni {
+    width: 100%;
+    max-width: var(--larghezza-pulsanti);
+    margin-inline: auto;
+  }
+}
