@@ -32,6 +32,18 @@
   width: min(100%, 20rem);
 }
 
+/* Schermo largo (breakpoint 48rem): tabellone più grande, dentro la larghezza di form */
+@media (min-width: 48rem) {
+  .tris-griglia {
+    width: min(100%, 28rem);
+    gap: 0.75rem;
+  }
+
+  .tris-casella {
+    font-size: 4.5rem;
+  }
+}
+
 .tris-casella {
   aspect-ratio: 1;
   min-width: 0;
