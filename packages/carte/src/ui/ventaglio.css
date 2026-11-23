@@ -57,7 +57,16 @@
 
 /* ---------- Carte grafiche nel ventaglio (Mano con `ventaglio`) ---------- */
 
-/* Carta «grande» (72 px, 80 px dai 480 px): misure di Ultima!, almeno 32 px visibili per carta */
+/*
+ * Carta «grande» del ventaglio: la dimensione dipende dallo SPAZIO che il ventaglio trova (container query sul
+ * .cg-ventaglio, non dalla finestra). Scatti, dal telefono al PC:
+ *   base         72 px, almeno 32 px visibili   (telefono, misure di Ultima!)
+ *   >= 26rem     80 px, almeno 40 px visibili   (come il vecchio @media 30rem della finestra)
+ *   >= 40rem     96 px                          (tablet)
+ *   >= 56rem     112 px                         (PC): 11 carte di Burraco stanno in una riga senza sovrapporsi
+ * Se non basta lo spazio resta la sovrapposizione a ventaglio (--cg-m, sopra). La carta si ingrandisce con
+ * --cg-fs (4em di larghezza); i valori sono fissati anche qui sulla carta, così non dipendono dai @media di carte.css.
+ */
 .cg-ventaglio-grande {
   --cg-v-w: 4.5rem;
   --cg-v-h: 6.525rem;
@@ -66,12 +75,40 @@
   --cg-v-passo: 3.5rem;
   --cg-v-pad: 0.75rem 0.25rem 0.5rem;
 }
-@media (min-width: 30rem) {
-  .cg-ventaglio-grande {
+.cg-ventaglio-grande .cg-carta.cg-grande {
+  --cg-fs: 1.125rem;
+}
+@container (min-width: 26rem) {
+  .cg-ventaglio-grande .cg-riga {
     --cg-v-w: 5rem;
     --cg-v-h: 7.25rem;
     --cg-v-min: 2.5rem;
     --cg-v-passo: 4rem;
+  }
+  .cg-ventaglio-grande .cg-carta.cg-grande {
+    --cg-fs: 1.25rem;
+  }
+}
+@container (min-width: 40rem) {
+  .cg-ventaglio-grande .cg-riga {
+    --cg-v-w: 6rem;
+    --cg-v-h: 8.7rem;
+    --cg-v-min: 3rem;
+    --cg-v-passo: 4.8rem;
+  }
+  .cg-ventaglio-grande .cg-carta.cg-grande {
+    --cg-fs: 1.5rem;
+  }
+}
+@container (min-width: 56rem) {
+  .cg-ventaglio-grande .cg-riga {
+    --cg-v-w: 7rem;
+    --cg-v-h: 10.15rem;
+    --cg-v-min: 3.5rem;
+    --cg-v-passo: 5.6rem;
+  }
+  .cg-ventaglio-grande .cg-carta.cg-grande {
+    --cg-fs: 1.75rem;
   }
 }
 
