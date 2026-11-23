@@ -3,6 +3,24 @@
 Stato: piano da eseguire dopo la revisione dei giochi. Da cancellare quando finito, dopo aver
 spostato le scelte in `docs/decisioni.md`.
 
+## Stato dell'esecuzione (branch `responsive`)
+
+Decisioni prese (l'utente non era presente), diverse dalle raccomandazioni della sezione 2:
+
+- **Contenitore**: nessun tetto stretto. `.app` prende tutta la larghezza; tetto di sicurezza `--larghezza-app: 120rem`; margini laterali `--margine-app` (1rem, 2rem da 48rem). Testi 40rem e form 32rem restano dentro il contenitore largo.
+- Lista giochi 2 colonne da 48rem, 3 da 64rem. Tavoli con mano affiancata: non fatto.
+- Breakpoint scritti a mano: 48rem e 64rem. Token `--larghezza-*` in `apps/web/src/tema.css`.
+
+Fatto: passi 1-5 (barre pulsanti: `.cg-azioni`, `.ul-azioni`, `.velocita-bot` a `--larghezza-pulsanti`; le griglie in `.schermata` sono già limitate a 32rem), 5b solo in parte, 6 per Tris, Duello Lampo (istruzioni), form di tutti i giochi (tramite `.schermata`), 7 (file `e2e/largo.spec.ts`, snapshot da generare), 8.
+
+Resta da fare:
+
+- **5b, parte rimasta**: le colonne del tavolo di Burraco (`--cg-fs-colonna` con `@media 30rem` in `burraco.css`) e la dimensione `grande` di `CartaGrafica` fuori dal ventaglio (`@media 30rem` in `carte.css`) non sono ancora adattive. Fatto: `.cg-ventaglio-grande` (mano e riquadro della combinazione) con `@container` a 26, 40 e 56rem; non c'è ancora un componente `GruppoCarte` separato né test unitari della regola (è tutto CSS).
+- Tavolo e mano affiancati sopra 64rem (rimandato).
+- Ultima!: la soglia di 9 carte per riga non è stata alzata sul largo.
+- Verifica online (server 8081) e snapshot e2e del progetto largo: da fare a mano.
+- Rilascio: versione MINOR, spostare le decisioni in `docs/decisioni.md` ed eliminare questo file.
+
 ## 1. Obiettivo e criterio di «fatto»
 
 Su PC e tablet le schermate usano più larghezza, sul telefono restano come sono.

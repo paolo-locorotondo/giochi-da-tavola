@@ -36,6 +36,7 @@ Per la forma visiva (colori, raggi, tipografia) vedi [ui-giochi-da-tavola](../ui
 - Spaziatura a passi di 4/8 px. Gerarchia con dimensione, spazio, contrasto, non solo colore.
 - Pulsanti in **griglia**: `repeat(auto-fit, minmax(9.5rem, 1fr))`; il pulsante primario su tutta la riga.
 - Testi lunghi (nomi giocatori): `min-width: 0`, `overflow-wrap: anywhere`, preferisci andare a capo al troncare.
+- Verifica anche a **1280 px** (e 768): testi a 40rem, form a 32rem, al massimo 3-4 pulsanti per riga, nessuno scroll orizzontale.
 - Una barra fissa non deve coprire il campo con il focus; riserva spazio in basso.
 
 ## 4. Stile (alta)
