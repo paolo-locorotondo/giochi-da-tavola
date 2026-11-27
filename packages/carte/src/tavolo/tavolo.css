@@ -297,6 +297,10 @@
 }
 
 .cg-azione:active:not(:disabled) { transform: translateY(2px); }
+
+/* L'icona sta in un riquadro che la centra sulla riga del testo (altrimenti l'SVG si appoggia alla linea di base). */
+.cg-azione-icona { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+.cg-azione-icona > svg { display: block; }
 .cg-azione:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
 .cg-azione:disabled { opacity: 0.45; cursor: default; }
 

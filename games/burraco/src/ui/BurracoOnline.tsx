@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CampoTesto } from "@gdt/collegamento";
+import { CampoTesto, veloceDaIndirizzo } from "@gdt/collegamento";
 import { Copy } from "lucide-react";
 import QRCode from "qrcode";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
@@ -18,7 +18,7 @@ export function BurracoOnline({ codiceIniziale, onLocale }: { codiceIniziale: st
   const c = useCollegamento(codiceIniziale);
   const t = usaT(dizionari);
   const [inserisci, setInserisci] = useState(false);
-  const [veloce, setVeloce] = useState(false);
+  const [veloce, setVeloce] = useState(() => !codiceIniziale && veloceDaIndirizzo());
 
   // Uscito dalla sala (scaduta, chiusa, «Esci»): si torna alla schermata della partita veloce.
   useEffect(() => {
@@ -113,7 +113,7 @@ export function BurracoOnline({ codiceIniziale, onLocale }: { codiceIniziale: st
     <>
       {c.nonRaggiungibile && !c.connesso ? <p className="avviso">{t("connessionePersa")}</p> : stato}
       {c.sollecitato && <p className="avviso">{t("toccaATe")}</p>}
-      {err}
+      {v.fase !== "partita" && err}
       <Testata c={c} v={v} />
       <Fase c={c} v={v} />
       {v.host && <ChiudiPartita c={c} />}
@@ -321,11 +321,12 @@ function ChiudiPartita({ c }: { c: Collegamento }) {
 }
 
 function Fase({ c, v }: { c: Collegamento; v: Vista }) {
+  const t = usaT(dizionari);
   if (v.fase === "sala") return <Sala c={c} v={v} />;
   return (
     <>
       {v.io === null && <LiberiDaRiprendere c={c} v={v} />}
-      <Tavolo v={v} comandi={{ azione: c.azione, sollecita: () => c.invia({ t: "sollecita" }), conBot: true }} />
+      <Tavolo v={v} comandi={{ azione: c.azione, sollecita: () => c.invia({ t: "sollecita" }), conBot: true, errore: c.errore ? testoMessaggio(t, c.errore) : null }} />
     </>
   );
 }

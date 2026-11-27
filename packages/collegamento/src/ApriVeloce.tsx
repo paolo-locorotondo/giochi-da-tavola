@@ -108,6 +108,8 @@ export function ApriVeloce<C = unknown>({ c, veloce, impostazioni, riepilogo, te
         <div className="sv-scheda">
           <h3>{t("stanzaDi", { nome: anteprima.organizzatore })}</h3>
           <p>
+            {t("codiceSala", { codice: anteprima.codice })}
+            {" · "}
             {t("postiOccupati", { n: anteprima.occupati, tot: anteprima.posti })}
             {" · "}
             {t("minuti", { n: anteprima.attesaMs / 60_000 })}

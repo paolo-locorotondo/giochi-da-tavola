@@ -4,6 +4,26 @@ import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import "./tavolo.css";
 
+export interface PropsBottoneInfo {
+  /** Nome parlato del pulsante («Dettagli: Scarti»). */
+  titolo: string;
+  /** Il riquadro è aperto (per `aria-expanded`). */
+  aperto: boolean;
+  onTocca: () => void;
+}
+
+/** Solo il pulsante «i» (44 px): il riquadro lo apre il gioco con `RiquadroDettaglio`, così ha la X e le misure degli altri. */
+export function BottoneInfo({ titolo, aperto, onTocca }: PropsBottoneInfo) {
+  const t = usaT(dizionari);
+  return (
+    <div className="cg-info">
+      <button type="button" className="cg-info-btn" aria-expanded={aperto} aria-label={t("infoApri", { titolo })} onClick={onTocca}>
+        <Info size={20} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export interface PropsPannelloInfo {
   /** Titolo del riquadro, letto anche come nome del pulsante (es. «Scarti»). */
   titolo: string;

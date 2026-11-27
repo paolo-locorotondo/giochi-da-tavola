@@ -182,7 +182,7 @@ export const it = {
   dettaglioCarte: "Carte: {n} punti",
   dettaglioTotale: "In tutto: {n} punti",
   dettaglioMatta: "Matta: {carta}",
-  dettaglioNonAttacca: "Le carte scelte non si attaccano a questa combinazione.",
+  dettaglioNonAttacca: "Non puoi attaccare: le carte scelte non si attaccano a questa combinazione.",
   pozzettoArrivato: { one: "Hai preso il pozzetto: 1 carta", other: "Hai preso il pozzetto: {n} carte" },
   // Eventi
   eventiTitolo: "Cosa è successo",
@@ -247,6 +247,7 @@ export const it = {
   errore_trisGiaPresente: "La tua squadra ha già un tris di quel valore: attacca lì",
   errore_serveScarto: "Devi tenere una carta da scartare per chiudere",
   errore_serveBurraco: "Per chiudere serve almeno un burraco: tieni almeno due carte",
+  errore_serveBurracoAttacca: "Non puoi attaccarle: ti resterebbe una sola carta in mano e, senza un burraco, non puoi chiudere scartandola. Tieni almeno due carte.",
   errore_nonChiudereConMatta: "Non si chiude scartando una matta",
   errore_nonRiscartare: "Non puoi riscartare subito la carta presa dagli scarti",
   errore_manoFinita: "La mano è finita",

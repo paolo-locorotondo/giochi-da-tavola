@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CampoTesto } from "@gdt/collegamento";
+import { CampoTesto, veloceDaIndirizzo } from "@gdt/collegamento";
 import { Copy } from "lucide-react";
 import QRCode from "qrcode";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
@@ -14,7 +14,7 @@ export function TrisOnline({ codiceIniziale, onLocale }: { codiceIniziale: strin
   const c = useCollegamento(codiceIniziale);
   const t = usaT(dizionari);
   const [inserisci, setInserisci] = useState(false);
-  const [veloce, setVeloce] = useState(false);
+  const [veloce, setVeloce] = useState(() => !codiceIniziale && veloceDaIndirizzo());
 
   // Uscito dalla sala (scaduta, chiusa, «Esci»): si torna alla schermata della partita veloce.
   useEffect(() => {

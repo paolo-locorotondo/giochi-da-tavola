@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bell, Bot, Plus } from "lucide-react";
-import { CartaGrafica, Mano, Ventaglio, dizionariCarte, nomeCarta, type OrdineMano } from "@gdt/carte";
-import { BarraAzioni, PannelloInfo, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { CARTE_PER_RIGA, CartaGrafica, Mano, Ventaglio, dizionariCarte, impaginaMano, nomeCarta, type OrdineMano } from "@gdt/carte";
+import { BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { valorePunti, type Carta } from "../carte";
@@ -19,6 +19,8 @@ export interface Comandi {
   sollecita?: () => void;
   /** Solo online: l'organizzatore vede «Simula mossa col bot». */
   conBot?: boolean;
+  /** L'ultimo errore di una mossa, già tradotto: si mostra vicino alle azioni, dove si guarda. */
+  errore?: string | null;
 }
 
 const CHIAVE_ORDINE = "gdt.burraco.ordine";
@@ -123,6 +125,9 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const chiudiDettaglio = useCallback(() => setAperta(null), []);
   /** Conferma aperta sul tavolo dopo aver toccato il mazzo o gli scarti. */
   const [conferma, setConferma] = useState<"mazzo" | "scarti" | null>(null);
+  /** Il riquadro con tutta la pila degli scarti (pulsante «i»). */
+  const [vediScarti, setVediScarti] = useState(false);
+  const chiudiScarti = useCallback(() => setVediScarti(false), []);
   useEffect(() => {
     const prima = precedenti.current;
     precedenti.current = idsMano;
@@ -139,6 +144,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const sqPresa = mia !== null && v.squadre[mia - 1]!.pozzettoPreso;
   const unaScelta = carteScelte.length === 1 ? carteScelte[0]! : null;
   const chiudeScartando = gioca && unaScelta !== null && ultimaCarta && sqPresa;
+  /** Dopo il pozzetto, attaccando resterebbe una sola carta in mano e la squadra non ha ancora un burraco: non si può chiudere. */
+  const restaUnaSenzaBurraco = gioca && sqPresa && carteScelte.length > 0 && v.carte.length - carteScelte.length === 1 && !v.combinazioni.some((x) => x.squadra === mia && burraco(x) !== null);
 
   const mie = v.combinazioni.filter((x) => x.squadra === mia);
   const loro = v.combinazioni.filter((x) => x.squadra !== mia);
@@ -271,7 +278,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             disposizione="colonne"
             gruppi={colonne(loro)}
             vuota={t("nessunaCombinazione")}
-            onToccaGruppo={(i) => { setAperta(loro[i]!.id); setConferma(null); }}
+            onToccaGruppo={(i) => { setAperta(loro[i]!.id); setConferma(null); setVediScarti(false); }}
             etichettaGruppo={etichettaGruppo(loro)}
           />
           <ZonaCarte
@@ -279,7 +286,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             disposizione="colonne"
             gruppi={colonne(mie)}
             vuota={t("nessunaCombinazione")}
-            onToccaGruppo={(i) => { setAperta(mie[i]!.id); setConferma(null); }}
+            onToccaGruppo={(i) => { setAperta(mie[i]!.id); setConferma(null); setVediScarti(false); }}
             etichettaGruppo={etichettaGruppo(mie)}
             gruppiEvidenziati={indiciAttaccabili}
           />
@@ -289,7 +296,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               disposizione="pila"
               coperte={v.mazzo}
               dimensione="grande"
-              onToccaPila={possoPescare && v.mazzo > 0 ? () => { setConferma("mazzo"); setAperta(null); } : undefined}
+              onToccaPila={possoPescare && v.mazzo > 0 ? () => { setConferma("mazzo"); setAperta(null); setVediScarti(false); } : undefined}
               etichettaPila={t("pilaMazzoAria", { n: v.mazzo })}
             />
             <ZonaCarte
@@ -298,22 +305,32 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               carte={v.scarti}
               dimensione="grande"
               vuota={t("monteVuoto")}
-              onToccaPila={possoPrendere ? () => { setConferma("scarti"); setAperta(null); } : undefined}
+              onToccaPila={possoPrendere ? () => { setConferma("scarti"); setAperta(null); setVediScarti(false); } : undefined}
               etichettaPila={t("pilaScartiAria", { n: v.scarti.length })}
             />
             {v.scarti.length > 1 && (
-              <PannelloInfo titolo={t("monte")}>
-                <p className="muted bu-nota">{t("monteCarte", { n: v.scarti.length })}</p>
-                <ul className="bu-monte">
-                  {[...v.scarti].reverse().map((x) => (
-                    <li key={x.id}>
-                      <CartaGrafica carta={x} dimensione="mini" />
-                    </li>
-                  ))}
-                </ul>
-              </PannelloInfo>
+              <BottoneInfo
+                titolo={t("monte")}
+                aperto={vediScarti}
+                onTocca={() => {
+                  setVediScarti((a) => !a);
+                  setAperta(null);
+                  setConferma(null);
+                }}
+              />
             )}
           </div>
+          {vediScarti && !combAperta && !conferma && v.scarti.length > 1 && (
+            <RiquadroDettaglio titolo={t("monte")} onChiudi={chiudiScarti}>
+              <p className="muted bu-nota">{t("monteCarte", { n: v.scarti.length })}</p>
+              <Ventaglio
+                className="cg-ventaglio-grande"
+                righe={impaginaMano([...v.scarti].reverse(), { capacita: CARTE_PER_RIGA, chiave: () => 0 })}
+                chiaveCarta={(x) => x.id}
+                carta={(x) => <CartaGrafica carta={x} dimensione="grande" />}
+              />
+            </RiquadroDettaglio>
+          )}
           {conferma && !combAperta && (
             <RiquadroDettaglio titolo={t(conferma === "mazzo" ? "confermaPescaTitolo" : "confermaPrendiTitolo")} onChiudi={() => setConferma(null)}>
               <BarraAzioni
@@ -343,6 +360,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
                 attaccabile={attaccabili.includes(combAperta)}
                 nostra={combAperta.squadra === mia}
                 conScelte={gioca && carteScelte.length > 0}
+                bloccoChiusura={restaUnaSenzaBurraco}
                 onAttacca={() => {
                   attaccaA(combAperta);
                   setAperta(null);
@@ -394,6 +412,11 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         </div>
       )}
 
+      {c.errore && (
+        <p className="errore" role="alert">
+          {c.errore}
+        </p>
+      )}
       <BarraAzioni azioni={azioni} />
       {azioni.some((a) => a.id === "bot") && (
         <p className="muted bu-nota" id="bu-bot-aiuto">
@@ -418,6 +441,7 @@ function DettaglioComb({
   attaccabile,
   nostra,
   conScelte,
+  bloccoChiusura,
   onAttacca,
 }: {
   t: T;
@@ -426,16 +450,23 @@ function DettaglioComb({
   attaccabile: boolean;
   nostra: boolean;
   conScelte: boolean;
+  /** Attaccando resterebbe una sola carta senza burraco: l'attacco sarebbe rifiutato. */
+  bloccoChiusura: boolean;
   onAttacca: () => void;
 }) {
   const carte = puntiCarte(comb.posate);
   const bonus = bonusBurraco(comb);
   const matte = comb.posate.filter((p) => p.matta);
+  /** Si può premere solo se le carte scelte si attaccano e l'attacco non lascerebbe una sola carta senza burraco. */
+  const possoAttaccare = attaccabile && !bloccoChiusura;
   return (
     <>
       <Ventaglio
         className="cg-ventaglio-grande"
-        righe={[{ gruppi: [{ chiave: 0, carte: comb.posate.map((p) => p.carta) }], n: comb.posate.length }]}
+        righe={impaginaMano(
+          comb.posate.map((p) => p.carta),
+          { capacita: CARTE_PER_RIGA, chiave: () => 0 },
+        )}
         chiaveCarta={(c) => c.id}
         carta={(c) => <CartaGrafica carta={c} dimensione="grande" />}
       />
@@ -449,12 +480,31 @@ function DettaglioComb({
         {bonus > 0 ? ` · ${t(`burraco_${burraco(comb)!}`)}` : ""}
       </p>
       <p className="bu-dettaglio-totale">{t("dettaglioTotale", { n: carte + bonus })}</p>
-      {attaccabile && (
-        <button type="button" className="btn primario" onClick={onAttacca}>
-          <Plus size={18} aria-hidden="true" /> {t("attaccaQui")}
-        </button>
+      {nostra && conScelte && (
+        <BarraAzioni
+          azioni={[
+            {
+              id: "attacca-qui",
+              etichetta: t("attaccaQui"),
+              icona: <Plus size={18} />,
+              variante: "primaria",
+              disabilitata: !possoAttaccare,
+              descrittaDa: !possoAttaccare ? "bu-attacca-perche" : undefined,
+              onTocca: onAttacca,
+            },
+          ]}
+        />
       )}
-      {!attaccabile && nostra && conScelte && <p className="muted bu-nota">{t("dettaglioNonAttacca")}</p>}
+      {nostra && conScelte && !attaccabile && (
+        <p className="errore bu-nota" id="bu-attacca-perche" role="status">
+          {t("dettaglioNonAttacca")}
+        </p>
+      )}
+      {nostra && conScelte && attaccabile && bloccoChiusura && (
+        <p className="errore bu-nota" id="bu-attacca-perche" role="status">
+          {t("errore_serveBurracoAttacca")}
+        </p>
+      )}
     </>
   );
 }

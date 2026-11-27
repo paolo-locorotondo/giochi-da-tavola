@@ -249,17 +249,12 @@ function Partita({
   const turnoBot = botDiTurno(partita);
   return (
     <>
-      {errore && (
-        <p className="errore" role="alert">
-          {testoMessaggio(t, errore)}
-        </p>
-      )}
       {turnoBot !== null && (
         <p className="avviso" role="status">
           {t("botPensa", { nome: v.nomi.find((n) => n.posto === turnoBot)?.nome ?? "" })}
         </p>
       )}
-      <Tavolo v={v} comandi={{ azione }} />
+      <Tavolo v={v} comandi={{ azione, errore: errore ? testoMessaggio(t, errore) : null }} />
       <fieldset className="bu-gruppo bu-senza-bordo velocita-bot">
         <legend>{t("velocitaBot")}</legend>
         <div className="bu-segmento">
