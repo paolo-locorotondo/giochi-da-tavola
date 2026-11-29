@@ -147,6 +147,24 @@ function pianoDiCalata(p: Partita, posto: number): Gruppo[] {
   return [...nuove, ...att];
 }
 
+/**
+ * C'è almeno una calata o un attacco che le regole accettano adesso? Prova ogni gruppo da solo con `cala`, così tiene
+ * conto anche dei vincoli di chiusura (una sola carta senza burraco, la matta per ultima). Serve alla UI per dire «scarta».
+ */
+export function puoCalare(p: Partita, posto: number): boolean {
+  if (p.fase !== "giocare" || p.turno !== posto) return false;
+  const gruppi = pianoDiCalata(p, posto);
+  for (const g of gruppi) {
+    try {
+      cala(p, posto, [g]);
+      return true;
+    } catch (e) {
+      if (!(e instanceof ErroreBurraco)) throw e;
+    }
+  }
+  return false;
+}
+
 /** Il primo piano valido (togliendo in coda i gruppi che fanno rifiutare la mossa: chiusura, burraco). */
 function calataValida(p: Partita, posto: number, gruppi: readonly Gruppo[]): Gruppo[] | null {
   const ordinati = [...gruppi].sort((a, b) => b.carte.length - a.carte.length);

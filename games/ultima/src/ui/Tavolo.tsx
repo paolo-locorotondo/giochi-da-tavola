@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Bell, Bot, Copy, Handshake, RotateCw, Scissors } from "lucide-react";
+import { Bell, Bot, Copy, Handshake, RotateCcw, RotateCw, Scissors } from "lucide-react";
 import { dizionariCarte } from "@gdt/carte";
 import { BarraAzioni, RegistroEventi, TavoloCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { Ventaglio } from "@gdt/carte/ventaglio";
@@ -298,9 +298,13 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             <span>{t("pesca")}</span>
             <span>{v.cumulo ? t("mazzoConCumulo", { n: v.mazzo, c: v.cumulo.quante }) : t("mazzo", { n: v.mazzo })}</span>
           </button>
+          {/* Il colore in corso si legge già sulla carta scoperta (bordo, simbolo e nome): qui solo il verso, e l'attesa del colore. */}
           <div className="ul-info">
-            {v.colore ? <ColoreInCorso t={t} colore={v.colore} /> : <span className="muted">{t("aspettoColore", { nome: nome(turno) })}</span>}
-            <span className="muted">{t("verso", { verso: v.verso === 1 ? t("versoOrario") : t("versoAntiorario") })}</span>
+            {!v.colore && <span className="muted">{t("aspettoColore", { nome: nome(turno) })}</span>}
+            <span className="muted ul-verso">
+              {v.verso === 1 ? <RotateCw size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+              {t("verso", { verso: v.verso === 1 ? t("versoOrario") : t("versoAntiorario") })}
+            </span>
           </div>
         </div>
         </TavoloCarte>
@@ -498,16 +502,6 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
       <RegistroEventi titolo={t("eventiTitolo")} voci={v.eventi.map((e) => testoEvento(t, e, nome))} massimo={v.eventi.length} />
     </section>
-  );
-}
-
-function ColoreInCorso({ t, colore }: { t: T; colore: Colore }) {
-  const Icona = ICONA_COLORE[colore];
-  return (
-    <span className={`ul-colore-corso ul-${colore}`}>
-      <Icona size={20} aria-hidden="true" />
-      {t("coloreInCorso", { colore: nomeColore(t, colore) })}
-    </span>
   );
 }
 

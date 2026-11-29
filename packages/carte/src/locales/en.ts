@@ -2,6 +2,7 @@ import type { Dizionario } from "@gdt/i18n";
 import type { it } from "./it";
 
 export const en: Dizionario<typeof it> = {
+  manoTitoloCompito: { one: "Your turn: {compito} · {n} card", other: "Your turn: {compito} · {n} cards" },
   manoTitoloTurno: { one: "Your hand (your turn): {n} card", other: "Your hand (your turn): {n} cards" },
   postoCarte: { zero: "no cards", one: "1 card", other: "{n} cards" },
   postoDiTurno: "Turn",

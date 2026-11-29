@@ -158,6 +158,26 @@ button.cg-sel:active:not(:disabled) { transform: translateY(-0.35em); }
   gap: 0.5rem 0.75rem;
 }
 
+/* Nascosto alla vista, letto dai lettori di schermo (es. la riga di stato quando lo dice già la mano). */
+.cg-solo-lettore {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Testo breve sul telefono, lungo dai 30rem: nel titolo della mano quando tocca a te. */
+.cg-solo-largo { display: none; }
+@media (min-width: 30rem) {
+  .cg-solo-stretto { display: none; }
+  .cg-solo-largo { display: inline; }
+}
+
 .cg-mano-titolo {
   margin: 0;
   font-family: var(--font-titoli);

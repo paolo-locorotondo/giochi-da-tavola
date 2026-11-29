@@ -218,16 +218,10 @@ button.ul-carta:focus-visible {
   color: var(--tavolo-testo);
 }
 
-.ul-colore-corso {
+.ul-verso {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.8rem;
-  font-weight: 700;
-  color: var(--ul-col);
-  background: var(--s2);
-  border: 2px solid var(--ul-col);
-  border-radius: 999px;
+  gap: 0.3rem;
 }
 
 .ul-mani-cambiate {

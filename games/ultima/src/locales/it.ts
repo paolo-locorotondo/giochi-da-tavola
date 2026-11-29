@@ -130,7 +130,6 @@ export const it = {
   scegliColoreTitolo: "Scegli il colore",
   scegliColoreTesto: "La prima carta è un Jolly: scegli il colore da cui si parte.",
   aspettoColore: "{nome} deve scegliere il colore.",
-  coloreInCorso: "Colore in corso: {colore}",
   verso: "Verso: {verso}",
   versoOrario: "orario",
   versoAntiorario: "antiorario",

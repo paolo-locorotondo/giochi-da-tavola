@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowDownUp } from "lucide-react";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
@@ -7,6 +7,7 @@ import { chiaveSeme, confrontaPerSeme, confrontaPerValore, ordinaPerSeme, ordina
 import type { Carta } from "../tipi";
 import { CartaGrafica } from "./CartaGrafica";
 import { Ventaglio } from "./Ventaglio";
+import { useCartePerRiga } from "./cartePerRiga";
 import "./carte.css";
 
 export type OrdineMano = "seme" | "valore";
@@ -36,12 +37,20 @@ export interface PropsMano {
    * Di base ordina per seme; i semi sono i gruppi (stacco fra un seme e l'altro, righe interrotte di preferenza lì).
    */
   ventaglio?: boolean;
-  /** Carte per riga del ventaglio (base: `CARTE_PER_RIGA`, 9). */
+  /**
+   * Massimo di carte per riga del ventaglio (base: `CARTE_PER_RIGA`, 9). Il numero vero dipende dallo spazio: la
+   * mano misura la sua larghezza e va a capo prima se le carte non stanno (mai scroll orizzontale).
+   */
   cartePerRiga?: number;
   /** È il turno di chi tiene la mano: bordo `--ac` e titolo «La tua mano (tocca a te): n». Si legge anche a parole. */
   diTurno?: boolean;
   /** Una riga sotto la mano (es. mazzo, prese, scope). Testo già scritto dal gioco. */
   riepilogo?: ReactNode;
+  /**
+   * Cosa fare adesso, scritto dal gioco: va nel titolo al posto di «(tocca a te)». `breve` per il telefono (sotto i
+   * 30rem), `lungo` per gli schermi più larghi; i lettori di schermo sentono sempre il testo lungo.
+   */
+  turno?: { breve: string; lungo: string };
   /** Azioni della mano (es. «Cala», «Scarta»), nella riga del titolo accanto all'ordinamento: serve a stare in una schermata. */
   azioni?: ReactNode;
   /**
@@ -71,11 +80,13 @@ export function Mano({
   cartePerRiga = CARTE_PER_RIGA,
   diTurno = false,
   riepilogo,
+  turno,
   azioni,
   dimensione = "piccola",
 }: PropsMano) {
   const t = usaT(dizionari);
-  const titoloMano = t(diTurno ? "manoTitoloTurno" : "manoTitolo", { n: carte.length });
+  const titoloMano =
+    diTurno && turno ? t("manoTitoloCompito", { compito: turno.lungo, n: carte.length }) : t(diTurno ? "manoTitoloTurno" : "manoTitolo", { n: carte.length });
   const [ordine, setOrdine] = useState<OrdineMano | null>(ordineIniziale ?? (ventaglio ? "seme" : null));
 
   const mostrate = useMemo(() => {
@@ -86,16 +97,19 @@ export function Mano({
 
   // Ventaglio: per seme i semi sono gruppi (con stacco); per valore un gruppo solo, così le righe si tagliano dove serve
   // e 9 carte restano leggibili (lo stacco costerebbe 8 px per gruppo).
+  // A capo adattivo: quante carte stanno davvero nella larghezza della mano (con il massimo dato).
+  const ventaglioRif = useRef<HTMLDivElement>(null);
+  const capacita = useCartePerRiga(ventaglioRif, cartePerRiga);
   const righe = useMemo(
     () =>
       ventaglio
         ? impaginaMano(carte, {
-            capacita: cartePerRiga,
+            capacita,
             chiave: ordine === "valore" ? () => "valore" : chiaveSeme,
             ordine: ordine === "valore" ? confrontaPerValore : confrontaPerSeme,
           })
         : [],
-    [ventaglio, carte, ordine, cartePerRiga],
+    [ventaglio, carte, ordine, capacita],
   );
 
   /** Un solo pulsante: alterna «per seme» e «per valore». */
@@ -139,7 +153,19 @@ export function Mano({
   return (
     <section className={diTurno ? "cg-mano cg-mano-turno" : "cg-mano"} aria-label={titoloMano}>
       <div className="cg-mano-testa">
-        {titolo && <h3 className="cg-mano-titolo">{titoloMano}</h3>}
+        {titolo &&
+          (diTurno && turno ? (
+            <h3 className="cg-mano-titolo" aria-label={titoloMano}>
+              <span className="cg-solo-stretto" aria-hidden="true">
+                {t("manoTitoloCompito", { compito: turno.breve, n: carte.length })}
+              </span>
+              <span className="cg-solo-largo" aria-hidden="true">
+                {titoloMano}
+              </span>
+            </h3>
+          ) : (
+            <h3 className="cg-mano-titolo">{titoloMano}</h3>
+          ))}
         {riordino && carte.length > 1 && (
           <button
             type="button"
@@ -159,6 +185,7 @@ export function Mano({
         <p className="cg-mano-vuota">{t("manoVuota")}</p>
       ) : ventaglio ? (
         <Ventaglio
+          rif={ventaglioRif}
           righe={righe}
           chiaveCarta={(c) => c.id}
           carta={(c) => carta(c)}

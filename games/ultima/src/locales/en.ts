@@ -133,7 +133,6 @@ export const en: Dizionario<typeof it> = {
   scegliColoreTitolo: "Choose the colour",
   scegliColoreTesto: "The first card is a Wild: choose the colour to start with.",
   aspettoColore: "{nome} has to choose the colour.",
-  coloreInCorso: "Current colour: {colore}",
   verso: "Direction: {verso}",
   versoOrario: "clockwise",
   versoAntiorario: "counter-clockwise",

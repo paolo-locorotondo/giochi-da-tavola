@@ -50,6 +50,7 @@ export const it = {
   jollyScritta: "JOLLY",
   // Mano
   manoTitolo: { one: "La tua mano: {n} carta", other: "La tua mano: {n} carte" },
+  manoTitoloCompito: { one: "Tocca a te: {compito} · {n} carta", other: "Tocca a te: {compito} · {n} carte" },
   manoTitoloTurno: { one: "La tua mano (tocca a te): {n} carta", other: "La tua mano (tocca a te): {n} carte" },
   manoVuota: "Nessuna carta in mano.",
   manoOrdina: "Ordina",

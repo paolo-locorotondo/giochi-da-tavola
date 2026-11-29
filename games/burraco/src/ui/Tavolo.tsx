@@ -170,9 +170,20 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const stato = (() => {
     if (v.fase === "fine") return t("fineTitolo");
     if (v.fase === "fineMano") return t("fineManoTitolo");
+    // Quando tocca a me lo dice la mia mano (con cosa fare): qui resta il nome di chi gioca solo per gli altri turni.
     if (v.mioTurno) return v.fasePasso === "pescare" ? t("toccaATePesca") : t("toccaATeGioca");
     return t("toccaANome", { nome: nome(v.turno) });
   })();
+  /** Posso ancora calare o attaccare qualcosa? Lo dice il server (regole di chiusura comprese): se no, resta lo scarto. */
+  const possoCalare = gioca && v.possoCalare;
+  const compito =
+    !inMano || !v.mioTurno
+      ? undefined
+      : pesca
+        ? { breve: t("compitoPescaBreve"), lungo: t("compitoPesca") }
+        : possoCalare
+          ? { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }
+          : { breve: t("compitoScartaBreve"), lungo: t("compitoScarta") };
 
   const nomeSquadra = (sq: number) =>
     mia !== null ? (sq === mia ? t("noi") : t("loro")) : v.nomi.filter((n) => n.squadra === sq).map((n) => n.nome).join(" · ");
@@ -289,7 +300,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <p className="muted bu-riga-mano">
           {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
         </p>
-        <p className="bu-stato" role="status" aria-live="polite">
+        <p className={`bu-stato${v.mioTurno && inMano ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
           {stato}
         </p>
       </div>
@@ -423,6 +434,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <Mano
           ventaglio
           dimensione="grande"
+          cartePerRiga={14}
           carte={v.carte}
           selezione={scelte}
           onSeleziona={setScelte}
@@ -430,6 +442,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           onOrdine={scriviOrdine}
           nuove={nuove}
           diTurno={inMano && v.mioTurno}
+          turno={compito}
           azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
         />
       )}
@@ -438,7 +451,9 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <div className="bu-barra">
           <p className="bu-anteprima" aria-live="polite">
             {carteScelte.length === 0
-              ? t("selezione", { n: 0 })
+              ? gioca
+                ? t("finisciScartando")
+                : t("selezione", { n: 0 })
               : `${t("selezione", { n: carteScelte.length })} · ${
                   lettura ? testoAnteprima(t, tc, lettura) : carteScelte.length < 3 ? t("anteprimaPoche") : t("anteprimaNonValida")
                 }`}
