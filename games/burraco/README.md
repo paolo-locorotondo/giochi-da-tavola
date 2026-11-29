@@ -33,7 +33,7 @@ Tutte le regole sono costanti in `src/regole.ts` e `src/carte.ts`: correggerle c
 | **Tris di 2** | **no** (i 2 sono matte; niente giochi di sole matte) | FIBUR art. 10, Pagat | verificata |
 | Tris | da 3 a 9 carte (8 uguali + una matta) | FIBUR art. 12 | verificata |
 | Scala | da 3 a 14 carte (A–K + una matta, oppure A-2-…-K-A); asso prima del 2 o dopo il K; non si gira l'angolo (K-A-3 no) | FIBUR art. 11 | verificata |
-| Matta già calata | resta dov'è; si attacca solo se la sua posizione non cambia. Una matta libera si legge nella posizione più bassa (in alto se in basso c'è l'asso) | FIBUR art. 10 | verificata |
+| Matta già calata | **scorre** (regola della casa, dalla 0.32.0): cambia posizione in alto o in basso per far posto alla carta che arriva, e torna carta normale se arriva quella che rappresentava. Una matta libera si legge nella posizione più bassa (in alto se in basso c'è l'asso); scala completa: nessun attacco | FIBUR art. 10 per la matta libera; lo scorrimento è una scelta nostra | scelta dell'utente |
 | **Soglie di apertura** (15/50/90/120 del piano) | **nessun minimo**: la prima calata è libera | FIBUR (nessun articolo le prevede), Wikipedia («nella versione italiana non c'è un punteggio minimo»), Pagat | verificata: il piano era sbagliato |
 | **Scarti bloccati** da una matta | **di base gli scarti sono sempre liberi** (si prende tutto, nessun obbligo di usarli); la versione «bloccata» del piano resta come **opzione** | FIBUR art. 9, Wikipedia, Pagat: nessun blocco nel Burraco italiano | verificata: il piano era sbagliato; l'opzione «bloccata» è una variante casalinga **da verificare** |
 | Pila degli scarti di una sola carta | quella carta non si può riscartare subito | FIBUR art. 9, Pagat | verificata |
@@ -53,7 +53,7 @@ Tutte le regole sono costanti in `src/regole.ts` e `src/carte.ts`: correggerle c
 
 ### Scelte di regola (oltre alla tabella)
 
-- **La matta calata non si sposta** e la **sostituzione della matta** è rimandata: dà un'azione in più, una UI di scelta in più e molti casi di bordo (pozzetto, chiusura); si legge una combinazione sempre nell'interpretazione con meno matte, così il burraco risulta pulito quando può esserlo.
+- **La matta calata scorre** (dalla 0.32.0): attaccando, la combinazione si rilegge per intero e la matta va dove serve (in alto o in basso); se arriva la carta che rappresentava, torna carta normale. Si tiene sempre l'interpretazione con meno matte, così il burraco risulta pulito quando può esserlo (`attacca` in `src/combinazioni.ts`, con test).
 - **La prima calata si fa in una sola azione** (più gruppi insieme): non esistono combinazioni «provvisorie» da annullare.
 - **Scarti sempre liberi di base**, con l'opzione «bloccati» per chi gioca alla casalinga: la regola FIBUR non blocca; la pila degli scarti è pubblica per intero (chi gioca bene la conta).
 - **Compagno bot** in 4 contro i bot: gioca sulle combinazioni della squadra ma non sa cosa hai in mano; il livello è lo stesso per tutti i bot.
@@ -109,7 +109,7 @@ I test automatici sono descritti in [test.md](../../docs/test.md).
 
 - `src/regole.ts`: tutte le costanti di regola (carte, burraco, bonus, obiettivi, scarti, stallo, burraco di tris).
 - `src/carte.ts`: mazzo (da `@gdt/carte`: `mazzoFrancese({ mazzi: 2, jolly: 4 })`), matte e valori.
-- `src/combinazioni.ts`: `interpreta` (tutte le letture valide di un insieme di carte: tris o scala, posizione della matta, asso alto o basso), `scegli` (meno matte, matta più in basso), `attacca` (la matta già calata non si sposta), `burraco`. Provato contro una ricerca esaustiva in `combinazioni.test.ts`.
+- `src/combinazioni.ts`: `interpreta` (tutte le letture valide di un insieme di carte: tris o scala, posizione della matta, asso alto o basso), `scegli` (meno matte, matta più in basso), `attacca` (la matta già calata scorre per far posto alla carta che arriva), `burraco`. Provato contro una ricerca esaustiva in `combinazioni.test.ts`.
 - `src/logica.ts`: distribuzione, `pesca`, `prendiPila` (libera o bloccata), `cala` (nuove e attacchi, anche più gruppi), `scarta`, pozzetto (in diretta e con lo scarto), chiusura, fine mazzo, stallo, `punteggioMano`, `anteprima`. Errori come codici (`ErroreBurraco`).
 - `src/bot.ts`: `mossaBot` (un passo), `mossaBotLivello`, `eseguiMossa`.
 - `src/online/gioco.ts`: stato della stanza (mani, punti di squadra, obiettivo), azioni, permessi (`traduci`), `vistaPer` (mai carte altrui né pozzetti). Registrato in `apps/server/src/giochi.ts`.
@@ -144,7 +144,6 @@ In «Gioca online» il pulsante **Partita veloce** sta in cima, prima di «Ho un
 Non nella prima versione; ognuna diventerebbe un'opzione della stanza:
 
 - **Burraco di tris** (7+ carte uguali): previsto dalla FIBUR, basta `burracoDiTris: true` in `regole.ts`.
-- **Sostituzione della matta** (chi ha la carta naturale la mette al posto della matta, che va in fondo).
 - **Apertura con un minimo di punti** (alcune varianti da tavolo e il Buraco brasiliano).
 - **Riordino della mano a trascinamento** (con un pulsante equivalente).
 - **Burraco a 3** (pozzetto da 18), solo se richiesto.

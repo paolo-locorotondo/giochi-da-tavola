@@ -86,7 +86,7 @@ pacchetto comune, `@gdt/prova` (o dentro `@gdt/carte`, nel file `prova.ts`), e u
 | 4 | Tris e Impostore (stato semplice). | Basso |
 | 5 | Lupus (ruoli e fasi; il narratore). | Medio |
 | 6 | Casi pronti come **test automatici**: ogni caso salvato diventa un test unitario del gioco che lo ricrea e verifica la regola. | Basso |
-| 7 | Eliminare `prova-tavolo.html` (vecchia prova del solo tavolo) e aggiornare [pagina-prova.md](pagina-prova.md). | Basso |
+| 7 | ~~Eliminare `prova-tavolo.html`~~ (fatto: la vecchia prova del solo tavolo non c'è più). | Basso |
 
 ## Esclusione dal rilascio (resta valida per tutti i passi)
 
