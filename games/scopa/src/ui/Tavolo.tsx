@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bell, Bot } from "lucide-react";
+import { Bell, Bot, Check, X } from "lucide-react";
 import { Mano, dizionariCarte, nomeCarta, type Carta } from "@gdt/carte";
-import { BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { avanza } from "../logica";
@@ -131,10 +131,20 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   })();
 
   const azioni: AzioneTavolo[] = [];
+  /** Annulla e Conferma stanno nella riga della mano (sul telefono solo icone): senza scorrere, sempre in vista. */
+  const azioniMano: AzioneTavolo[] = [];
   if (inRound && scelta) {
-    azioni.push({ id: "annulla", etichetta: t("annulla"), onTocca: azzera });
+    azioniMano.push({ id: "annulla", etichetta: t("annulla"), icona: <X size={18} />, soloIconaStretto: true, onTocca: azzera });
     if (combinazioni.length > 0)
-      azioni.push({ id: "conferma", etichetta: t("conferma"), variante: "primaria", larga: false, disabilitata: !pronta, onTocca: () => pronta && gioca(pronta) });
+      azioniMano.push({
+        id: "conferma",
+        etichetta: t("conferma"),
+        icona: <Check size={18} />,
+        soloIconaStretto: true,
+        variante: "primaria",
+        disabilitata: !pronta,
+        onTocca: () => pronta && gioca(pronta),
+      });
   }
   if (inRound && v.host && c.conBot && turnoGiocatore) {
     if (c.sollecita)
@@ -196,6 +206,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           riordino={false}
           disabilitata={() => !v.mioTurno}
           diTurno={v.mioTurno}
+          azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
           turno={v.mioTurno ? (scelta ? { breve: t("compitoPrendiBreve"), lungo: t("compitoPrendi") } : { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }) : undefined}
           riepilogo={
             io && (

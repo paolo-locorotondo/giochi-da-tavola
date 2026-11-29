@@ -9,6 +9,12 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.2] - 2026-11-29
+
+### Modificato
+
+- **Scopa e Ultima!, azioni nella riga della mano** (come Burraco): non serve più scorrere per trovarle. Scopa: «Annulla» e «Conferma» accanto al titolo appena scegli una carta. Ultima!: «Passa», «Ultima!» e «Beccato» accanto al titolo. Sul telefono solo l'icona, su schermo largo anche il testo; il nome resta per i lettori di schermo.
+
 ## [0.34.1] - 2026-11-29
 
 ### Modificato

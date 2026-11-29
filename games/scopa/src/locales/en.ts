@@ -117,6 +117,7 @@ export const en: Dizionario<typeof it> = {
   manoDi: "Hand {n} of {tot}",
   toccaATe: "Your turn",
   toccaANome: "{nome}'s turn",
+  azioniMano: "Actions with the chosen card",
   compitoGioca: "play a card from your hand",
   compitoGiocaBreve: "play a card",
   compitoPrendi: "tap the cards to capture, then «Confirm»",

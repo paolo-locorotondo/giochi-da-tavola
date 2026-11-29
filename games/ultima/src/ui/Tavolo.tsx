@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Bell, Bot, Copy, Handshake, RotateCcw, RotateCw, Scissors } from "lucide-react";
+import { Bell, Bot, Copy, Handshake, Megaphone, RotateCcw, RotateCw, Scissors, SkipForward, Target } from "lucide-react";
 import { dizionariCarte } from "@gdt/carte";
-import { BarraAzioni, RegistroEventi, TavoloCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, RegistroEventi, TavoloCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { Ventaglio } from "@gdt/carte/ventaglio";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
@@ -246,14 +246,19 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
       punti: v.config.modo === "punti" ? t("puntiTot", { n: x.punti }) : undefined,
     }));
   const azioni: AzioneTavolo[] = [];
+  /** Passa, «Ultima!» e «Beccato»: stanno nella riga della mano (sul telefono solo icone) così si vedono sempre. */
+  const azioniMano: AzioneTavolo[] = [];
   if (posso) {
     if (v.mioTurno && (v.haPescato || mazzoVuoto) && !sfidaIo && !cumuloIo && !v.sceltaColore)
-      azioni.push({ id: "passa", etichetta: t("passa"), variante: "primaria", onTocca: () => c.azione({ tipo: "passa" }) });
-    if (possoDirUltima) azioni.push({ id: "ultima", etichetta: t("ultima"), variante: "primaria", onTocca: () => c.azione({ tipo: "ultima" }) });
+      azioniMano.push({ id: "passa", etichetta: t("passa"), icona: <SkipForward size={18} />, soloIconaStretto: true, variante: "primaria", onTocca: () => c.azione({ tipo: "passa" }) });
+    if (possoDirUltima)
+      azioniMano.push({ id: "ultima", etichetta: t("ultima"), icona: <Megaphone size={18} />, soloIconaStretto: true, variante: "primaria", onTocca: () => c.azione({ tipo: "ultima" }) });
     for (const u of aperte)
-      azioni.push({
+      azioniMano.push({
         id: `beccato-${u.posto}`,
         etichetta: t("beccato", { nome: nome(u.posto) }),
+        icona: <Target size={18} />,
+        soloIconaStretto: true,
         variante: "pericolo",
         descrittaDa: "ul-beccato-aiuto",
         onTocca: () => c.azione({ tipo: "beccato", posto: u.posto }),
@@ -440,6 +445,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
       {v.io !== null && (
         <section className={`cg-mano${v.mioTurno && inRound ? " cg-mano-turno" : ""}`} aria-label={t("tuaMano")}>
+          <div className="cg-mano-testa">
           {compito ? (
             <h3 className="cg-mano-titolo" aria-label={tc("manoTitoloCompito", { compito: compito.lungo })}>
               <span className="cg-solo-stretto" aria-hidden="true">
@@ -452,6 +458,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           ) : (
             <h3 className="cg-mano-titolo">{tc("manoTitolo")}</h3>
           )}
+          {azioniMano.length > 0 && <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} />}
+          </div>
           {gruppiMano.length > 0 && !gruppo && (
             <button type="button" className="btn" onClick={() => setGruppo({ ids: [] })}>
               <Copy size={18} aria-hidden="true" /> {t("piuCarteBtn")}

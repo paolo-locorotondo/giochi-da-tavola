@@ -127,6 +127,7 @@ export const it = {
   tuaMano: "La tua mano",
   toccaATe: "Tocca a te",
   toccaANome: "Tocca a {nome}",
+  azioniMano: "Azioni di gioco",
   compitoGioca: "gioca una carta o pesca dal mazzo",
   compitoGiocaBreve: "gioca o pesca",
   compitoDopoPesca: "gioca la carta pescata o passa il turno",

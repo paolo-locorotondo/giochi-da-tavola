@@ -121,6 +121,7 @@ export const it = {
   manoDi: "Mano {n} di {tot}",
   toccaATe: "Tocca a te",
   toccaANome: "Tocca a {nome}",
+  azioniMano: "Azioni con la carta scelta",
   compitoGioca: "gioca una carta dalla tua mano",
   compitoGiocaBreve: "gioca una carta",
   compitoPrendi: "tocca le carte da prendere, poi «Conferma»",
