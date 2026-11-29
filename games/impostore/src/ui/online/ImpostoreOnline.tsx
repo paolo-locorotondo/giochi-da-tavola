@@ -601,7 +601,14 @@ function IndiziScritti({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: nu
   return (
     <section className="schermata allineata">
       <h2>{t("indizi")}</h2>
-      <ElencoIndizi v={v} nome={nome} />
+      {ind.scritti.length > 0 && (
+        <details className="accordion" open>
+          <summary>{t("indiziDati")}</summary>
+          <div className="accordion-corpo">
+            <ElencoIndizi v={v} nome={nome} />
+          </div>
+        </details>
+      )}
       {mioTurno ? (
         <form
           onSubmit={(e) => {

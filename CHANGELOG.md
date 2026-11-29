@@ -9,6 +9,12 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.7] - 2026-11-29
+
+### Modificato
+
+- **Impostore, indizi scritti**: anche nella schermata degli indizi (prima di «Si passa al voto») l'elenco sta nell'accordion «Indizi dati», aperto di base, come nella votazione e nel tentativo.
+
 ## [0.34.6] - 2026-11-29
 
 ### Corretto
