@@ -225,6 +225,11 @@ h1 {
   justify-content: space-between;
 }
 
+.impostazioni-aggiornamenti { display: grid; gap: 0.5rem; }
+.impostazioni-versione { color: var(--mu); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.impostazioni-esito { margin: 0; padding: 0 0.25rem; font-size: 0.9rem; color: var(--mu); }
+.impostazioni-aggiornamenti .btn.piccolo { justify-self: start; }
+
 .impostazioni-voce-testo {
   flex: 1;
 }

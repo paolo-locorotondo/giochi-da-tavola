@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { ripartiDaZero, verificaAggiornamenti, type EsitoControllo } from "./aggiornamento";
 import { Bandiera } from "./Bandiera";
 import { Icona, type NomeIcona } from "./Icona";
 import { audioAttivo, impostaAudio } from "@gdt/suoni";
@@ -177,6 +178,54 @@ function DurataGioco({ gioco, imp }: { gioco: string; imp: ImpostazioneDurata })
   );
 }
 
+/**
+ * «Verifica aggiornamenti»: chiede al server se c'è una versione nuova e, se c'è, la attiva e ricarica. Se l'app sembra
+ * bloccata, «Ricarica da zero» svuota i file dell'app (non le impostazioni né le partite salvate).
+ */
+function VerificaAggiornamenti() {
+  const t = usaT(dizionari);
+  const [stato, setStato] = useState<EsitoControllo | "controllo" | null>(null);
+  const controlla = async () => {
+    setStato("controllo");
+    try {
+      setStato(await verificaAggiornamenti());
+    } catch {
+      setStato("offline");
+    }
+  };
+  const messaggio =
+    stato === "controllo"
+      ? t("controlloInCorso")
+      : stato === "aggiornato"
+        ? t("giaAggiornato", { versione: __APP_VERSION__ })
+        : stato === "aggiorno"
+          ? t("aggiornoOra")
+          : stato === "offline"
+            ? t("controlloOffline")
+            : stato === "nonDisponibile"
+              ? t("controlloNonDisponibile")
+              : null;
+  return (
+    <div className="impostazioni-aggiornamenti">
+      <button type="button" className="impostazioni-voce" onClick={() => void controlla()} disabled={stato === "controllo" || stato === "aggiorno"}>
+        <Icona nome="aggiorna" />
+        <span className="impostazioni-voce-testo">{t("verificaAggiornamenti")}</span>
+        <span className="impostazioni-versione">v{__APP_VERSION__}</span>
+      </button>
+      {messaggio && (
+        <p className="impostazioni-esito" role="status" aria-live="polite">
+          {messaggio}
+        </p>
+      )}
+      {stato === "aggiornato" && (
+        <button type="button" className="btn piccolo" onClick={() => void ripartiDaZero()}>
+          {t("ricaricaDaZero")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Lingua dell'interfaccia: vale per tutta l'app, su questo telefono. */
 function SceltaLingua() {
   const lingua = usaLingua();
@@ -315,6 +364,9 @@ export function Impostazioni({ gioco }: { gioco?: GiocoConRegole }) {
               </li>
               <li>
                 <SceltaLingua />
+              </li>
+              <li>
+                <VerificaAggiornamenti />
               </li>
             </ul>
             {gioco ? (

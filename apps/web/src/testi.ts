@@ -37,6 +37,13 @@ const it = {
   aggiornamentoDisponibile: "È disponibile una nuova versione dell'app (v{versione} è quella in uso). Aggiorna per averla: la pagina si ricarica.",
   aggiorna: "Aggiorna",
   piuTardi: "Più tardi",
+  verificaAggiornamenti: "Verifica aggiornamenti",
+  controlloInCorso: "Controllo in corso…",
+  giaAggiornato: "Hai già l'ultima versione (v{versione}).",
+  aggiornoOra: "C'è una versione nuova: la pagina si ricarica.",
+  controlloOffline: "Non riesco a raggiungere il server: controlla la connessione e riprova.",
+  controlloNonDisponibile: "Qui non c'è niente da aggiornare: l'app si aggiorna ricaricando la pagina.",
+  ricaricaDaZero: "Sembra ancora vecchia? Ricarica da zero",
 } as const;
 
 export const dizionari: Dizionari<typeof it> = {
@@ -77,6 +84,13 @@ export const dizionari: Dizionari<typeof it> = {
     aggiornamentoDisponibile: "A new version of the app is available (you are on v{versione}). Update to get it: the page reloads.",
     aggiorna: "Update",
     piuTardi: "Later",
+    verificaAggiornamenti: "Check for updates",
+    controlloInCorso: "Checking…",
+    giaAggiornato: "You already have the latest version (v{versione}).",
+    aggiornoOra: "There is a new version: the page is reloading.",
+    controlloOffline: "Cannot reach the server: check your connection and try again.",
+    controlloNonDisponibile: "Nothing to update here: the app updates by reloading the page.",
+    ricaricaDaZero: "Still looks old? Reload from scratch",
     betaCapito: "Got it",
   },
 };

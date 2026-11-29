@@ -27,15 +27,21 @@ function px(el: Element, nome: string, ripiego: number): number {
  * container query) e lo rimisura quando cambia larghezza. Il massimo resta `massimo` (oltre, le righe si allungano
  * troppo). Senza misura (prima del disegno, o senza ResizeObserver) usa `massimo`.
  */
-export function useCartePerRiga(rif: RefObject<HTMLElement>, massimo: number): number {
+export function useCartePerRiga(rif: RefObject<HTMLElement>, massimo: number, presente = true): number {
   const [n, setN] = useState(massimo);
   useLayoutEffect(() => {
     const el = rif.current;
-    if (!el) return;
+    // Il ventaglio non c'è (mano vuota, fra una smazzata e l'altra): si riparte dal massimo e si rimisura quando torna.
+    if (!el || !presente) {
+      setN(massimo);
+      return;
+    }
     const misura = () => {
-      const riga = el.querySelector(".cg-riga") ?? el;
       const stile = getComputedStyle(el);
       const larghezza = el.clientWidth - parseFloat(stile.paddingLeft || "0") - parseFloat(stile.paddingRight || "0");
+      // Niente larghezza (nascosto, non ancora disegnato): la misura non vale, si tiene quella che c'è.
+      if (!(larghezza > 0)) return;
+      const riga = el.querySelector(".cg-riga") ?? el;
       const carta = px(riga, "--cg-v-w", 44);
       const min = px(riga, "--cg-v-min", 32);
       setN(Math.min(massimo, carteCheStanno(larghezza, carta, min)));
@@ -45,6 +51,6 @@ export function useCartePerRiga(rif: RefObject<HTMLElement>, massimo: number): n
     const ro = new ResizeObserver(misura);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [rif, massimo]);
+  }, [rif, massimo, presente]);
   return n;
 }

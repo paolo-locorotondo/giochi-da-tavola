@@ -100,7 +100,8 @@ export function Mano({
   // e 9 carte restano leggibili (lo stacco costerebbe 8 px per gruppo).
   // A capo adattivo: quante carte stanno davvero nella larghezza della mano (con il massimo dato).
   const ventaglioRif = useRef<HTMLDivElement>(null);
-  const capacita = useCartePerRiga(ventaglioRif, cartePerRiga);
+  // `presente`: il ventaglio sparisce con la mano vuota (fine smazzata); quando torna la misura si rifà.
+  const capacita = useCartePerRiga(ventaglioRif, cartePerRiga, ventaglio && carte.length > 0);
   const righe = useMemo(
     () =>
       ventaglio

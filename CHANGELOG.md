@@ -9,6 +9,16 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.3] - 2026-11-29
+
+### Aggiunto
+
+- **«Verifica aggiornamenti»** nelle impostazioni, sotto la lingua (con la versione in uso): chiede al server se c'è una versione nuova e, se c'è (anche già scaricata e in attesa), la attiva e ricarica; altrimenti dice «Hai già l'ultima versione». Sotto compare «Sembra ancora vecchia? Ricarica da zero», che toglie i file dell'app dalla cache e ricarica, senza toccare impostazioni e partite salvate. Serve soprattutto all'app installata, dove non c'è il gesto di aggiornare la pagina.
+
+### Corretto
+
+- **Scopa**: alla seconda smazzata le tre carte della mano finivano una sotto l'altra. La misura dello spazio del ventaglio partiva da zero quando la mano era vuota e non si rifaceva al ritorno delle carte; ora si rifà (vale per tutte le mani a ventaglio).
+
 ## [0.34.2] - 2026-11-29
 
 ### Modificato

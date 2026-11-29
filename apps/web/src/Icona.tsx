@@ -10,6 +10,7 @@ import {
   EyeOff,
   Grid3x3,
   Moon,
+  RefreshCw,
   Search,
   Settings,
   Sun,
@@ -74,6 +75,7 @@ const ICONE = {
   "freccia-su": ChevronUp,
   "freccia-giu": ChevronDown,
   ordina: ArrowUpDown,
+  aggiorna: RefreshCw,
   wifi: Wifi,
   "wifi-barrato": WifiOff,
 } satisfies Record<string, LucideIcon>;
