@@ -9,6 +9,14 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.5] - 2026-11-29
+
+### Modificato
+
+- **Burraco, più spazio al tavolo**: tolte le schede «Noi» e «Loro» in alto. I punti della partita stanno nella riga sopra il tavolo («Mano 1 · fino a 2005 · Noi 350 · Loro 120», la squadra in testa in grassetto); il titolo delle combinazioni dice i punti calati in questa mano e i burraco («Loro · 120 punti · 1 burraco»); i pozzetti sono due mazzetti accanto al mazzo («da prendere» / «preso», con la squadra).
+- **Burraco, pozzetti, mazzo e scarti sempre sulla stessa riga**: sul telefono mazzo e scarti sono più piccoli per starci, dai 30rem tornano grandi come la mano.
+- **Burraco, scarti**: tolto il pulsante «i». Toccando gli scarti si apre la pila intera, con sotto «Prendi gli scarti» e «Annulla» quando si possono prendere (altrimenti solo da guardare).
+
 ## [0.34.4] - 2026-11-29
 
 ### Corretto

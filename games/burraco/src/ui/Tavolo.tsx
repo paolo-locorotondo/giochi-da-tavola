@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownToLine, Bell, Bot, Layers, Plus, X } from "lucide-react";
 import { CARTE_PER_RIGA, CartaGrafica, Mano, Ventaglio, dizionariCarte, impaginaMano, nomeCarta, type OrdineMano } from "@gdt/carte";
-import { AzioniCompatte, BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { valorePunti, type Carta } from "../carte";
@@ -124,7 +124,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const [aperta, setAperta] = useState<number | null>(null);
   const chiudiDettaglio = useCallback(() => setAperta(null), []);
   /** Conferma aperta sul tavolo dopo aver toccato il mazzo o gli scarti. */
-  const [conferma, setConferma] = useState<"mazzo" | "scarti" | null>(null);
+  const [conferma, setConferma] = useState<"mazzo" | null>(null);
   /** Il riquadro con tutta la pila degli scarti (pulsante «i»). */
   const [vediScarti, setVediScarti] = useState(false);
   /**
@@ -133,6 +133,15 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
    * muovere sì. Una volta per turno, solo se la parte non è già visibile; con il movimento ridotto senza animazione.
    */
   const centroRif = useRef<HTMLDivElement>(null);
+  /** Dai 30rem (e sul PC) mazzo e scarti sono grandi come la mano; sul telefono più piccoli, per stare in riga con i pozzetti. */
+  const [larga, setLarga] = useState(() => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 30rem)").matches);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 30rem)");
+    const aggiorna = () => setLarga(mq.matches);
+    mq.addEventListener("change", aggiorna);
+    return () => mq.removeEventListener("change", aggiorna);
+  }, []);
   const mioTurnoAdesso = v.fase === "partita" && v.fineMano === null && v.mioTurno;
   useEffect(() => {
     if (!mioTurnoAdesso) return;
@@ -166,6 +175,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
   const mie = v.combinazioni.filter((x) => x.squadra === mia);
   const loro = v.combinazioni.filter((x) => x.squadra !== mia);
+  /** Punti delle carte calate in questa mano (non quelli della partita). */
+  const puntiMano = (lista: readonly Combinazione[]) => lista.reduce((s, x) => s + puntiCarte(x.posate), 0);
 
   const stato = (() => {
     if (v.fase === "fine") return t("fineTitolo");
@@ -209,8 +220,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const possoPrendere = pesca && v.possoPrendere && (!v.pilaBloccata || scelte.length === 2);
   // La conferma sparisce se non è più il momento (turno passato, scelta cambiata).
   useEffect(() => {
-    if ((conferma === "mazzo" && !possoPescare) || (conferma === "scarti" && !possoPrendere)) setConferma(null);
-  }, [conferma, possoPescare, possoPrendere]);
+    if (conferma === "mazzo" && !possoPescare) setConferma(null);
+  }, [conferma, possoPescare]);
   const attaccabili = gioca && carteScelte.length > 0 ? mie.filter((x) => attacca(x, carteScelte) !== null) : [];
   const colonne = (lista: readonly Combinazione[]) => lista.map((x) => x.posate.map((p) => p.carta));
   const nomeComb = (x: Combinazione) => {
@@ -299,20 +310,17 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
       <div className="bu-testa">
         <p className="muted bu-riga-mano">
           {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
+          {" · "}
+          {[mia ?? 1, mia === null ? 2 : mia === 1 ? 2 : 1].map((sq, k) => (
+            <span key={sq} className={v.squadre[sq - 1]!.punti === Math.max(v.squadre[0]!.punti, v.squadre[1]!.punti) && v.squadre[0]!.punti !== v.squadre[1]!.punti ? "bu-punti-in-testa" : undefined}>
+              {k > 0 ? " · " : ""}
+              {nomeSquadra(sq)} {v.squadre[sq - 1]!.punti}
+            </span>
+          ))}
         </p>
         <p className={`bu-stato${v.mioTurno && inMano ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
           {stato}
         </p>
-      </div>
-
-      <div className="bu-squadre">
-        {[1, 2].map((sq) => (
-          <div key={sq} className={`bu-squadra${sq === mia ? " bu-nostra" : ""}`}>
-            <span className="bu-squadra-nome">{nomeSquadra(sq)}</span>
-            <span className="bu-squadra-punti">{t("punti", { n: v.squadre[sq - 1]!.punti })}</span>
-            <span className="bu-squadra-pozzetto">{v.squadre[sq - 1]!.pozzettoPreso ? t("pozzettoPreso") : t("pozzettoDaPrendere")}</span>
-          </div>
-        ))}
       </div>
 
       {(v.fase === "fineMano" || v.fase === "fine") && <FineMano c={c} v={v} nome={nome} nomeSquadra={nomeSquadra} />}
@@ -320,7 +328,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
       {inMano && (
         <TavoloCarte posti={altri} disposizione="sopra">
           <ZonaCarte
-            titolo={`${t("combinazioniLoro", { n: loro.length })}${t("combinazioniLoroBurraco", { n: loro.filter((x) => burraco(x) !== null).length })}`}
+            titolo={t("titoloCombinazioni", { squadra: t("loro"), punti: puntiMano(loro), burraco: loro.filter((x) => burraco(x) !== null).length })}
             disposizione="colonne"
             gruppi={colonne(loro)}
             vuota={t("nessunaCombinazione")}
@@ -328,7 +336,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             etichettaGruppo={etichettaGruppo(loro)}
           />
           <ZonaCarte
-            titolo={t("combinazioniNostre", { n: mie.length })}
+            titolo={t("titoloCombinazioni", { squadra: t("noi"), punti: puntiMano(mie), burraco: mie.filter((x) => burraco(x) !== null).length })}
             disposizione="colonne"
             gruppi={colonne(mie)}
             vuota={t("nessunaCombinazione")}
@@ -337,11 +345,28 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             gruppiEvidenziati={indiciAttaccabili}
           />
           <div className="bu-centro" ref={centroRif}>
+            <div className="bu-pozzetti" aria-label={t("pozzettiTitolo")}>
+              <span className="cg-zona-titolo">{t("pozzettiTitolo")}</span>
+              <div className="bu-pozzetti-coppia">
+                {[1, 2].map((sq) => {
+                  const preso = v.squadre[sq - 1]!.pozzettoPreso;
+                  return (
+                    <span key={sq} className={`bu-pozzetto${preso ? " bu-pozzetto-preso" : ""}`}>
+                      <span className="bu-pozzetto-mazzetto" aria-hidden="true">
+                        {!preso && <CartaGrafica dorso dimensione="mini" />}
+                      </span>
+                      <span className="bu-pozzetto-stato">{preso ? t("pozzettoPresoBreve") : t("pozzettoDaPrendereBreve")}</span>
+                      <span className="bu-pozzetto-squadra">{nomeSquadra(sq)}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
             <ZonaCarte
               titolo={t("tallone")}
               disposizione="pila"
               coperte={v.mazzo}
-              dimensione="grande"
+              dimensione={larga ? "grande" : "piccola"}
               onToccaPila={possoPescare && v.mazzo > 0 ? () => { setConferma("mazzo"); setAperta(null); setVediScarti(false); } : undefined}
               etichettaPila={t("pilaMazzoAria", { n: v.mazzo })}
             />
@@ -349,24 +374,22 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               titolo={t("monte")}
               disposizione="pila"
               carte={v.scarti}
-              dimensione="grande"
+              dimensione={larga ? "grande" : "piccola"}
               vuota={t("monteVuoto")}
-              onToccaPila={possoPrendere ? () => { setConferma("scarti"); setAperta(null); setVediScarti(false); } : undefined}
-              etichettaPila={t("pilaScartiAria", { n: v.scarti.length })}
+              // Toccando gli scarti si apre sempre la pila intera; «Prendi gli scarti» compare solo quando si può.
+              onToccaPila={
+                v.scarti.length > 0
+                  ? () => {
+                      setVediScarti(true);
+                      setConferma(null);
+                      setAperta(null);
+                    }
+                  : undefined
+              }
+              etichettaPila={possoPrendere ? t("pilaScartiAria", { n: v.scarti.length }) : t("pilaScartiVediAria", { n: v.scarti.length })}
             />
-            {v.scarti.length > 1 && (
-              <BottoneInfo
-                titolo={t("monte")}
-                aperto={vediScarti}
-                onTocca={() => {
-                  setVediScarti((a) => !a);
-                  setAperta(null);
-                  setConferma(null);
-                }}
-              />
-            )}
           </div>
-          {vediScarti && !combAperta && !conferma && v.scarti.length > 1 && (
+          {vediScarti && !combAperta && !conferma && v.scarti.length > 0 && (
             <RiquadroDettaglio titolo={t("monte")} onChiudi={chiudiScarti}>
               <p className="muted bu-nota">{t("monteCarte", { n: v.scarti.length })}</p>
               <Ventaglio
@@ -375,21 +398,37 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
                 chiaveCarta={(x) => x.id}
                 carta={(x) => <CartaGrafica carta={x} dimensione="grande" />}
               />
+              {possoPrendere && (
+                <BarraAzioni
+                  azioni={[
+                    {
+                      id: "prendi-scarti",
+                      etichetta: t("prendiMonte"),
+                      variante: "primaria",
+                      larga: false,
+                      onTocca: () => {
+                        setVediScarti(false);
+                        prendi();
+                      },
+                    },
+                    { id: "annulla-scarti", etichetta: t("annulla"), onTocca: chiudiScarti },
+                  ]}
+                />
+              )}
             </RiquadroDettaglio>
           )}
-          {conferma && !combAperta && (
-            <RiquadroDettaglio titolo={t(conferma === "mazzo" ? "confermaPescaTitolo" : "confermaPrendiTitolo")} onChiudi={() => setConferma(null)}>
+          {conferma === "mazzo" && !combAperta && (
+            <RiquadroDettaglio titolo={t("confermaPescaTitolo")} onChiudi={() => setConferma(null)}>
               <BarraAzioni
                 azioni={[
                   {
                     id: "conferma-pila",
-                    etichetta: t(conferma === "mazzo" ? "pescaDalMazzo" : "prendiMonte"),
+                    etichetta: t("pescaDalMazzo"),
                     variante: "primaria",
                     larga: false,
                     onTocca: () => {
                       setConferma(null);
-                      if (conferma === "mazzo") c.azione({ tipo: "pesca" });
-                      else prendi();
+                      c.azione({ tipo: "pesca" });
                     },
                   },
                   { id: "annulla-pila", etichetta: t("annulla"), onTocca: () => setConferma(null) },
