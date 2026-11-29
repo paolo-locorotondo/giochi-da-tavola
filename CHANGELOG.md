@@ -9,6 +9,12 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.4] - 2026-11-29
+
+### Corretto
+
+- **«Aggiorna» dell'avviso non faceva nulla nell'app installata**: la ricarica dipendeva da un evento di Workbox che non arriva quando la versione nuova era già in attesa prima di aprire l'app. Ora «Aggiorna» attiva la versione in attesa e ricarica comunque (stesso codice di «Verifica aggiornamenti»). Provato con due build in locale, riaprendo la pagina con la versione nuova già in attesa.
+
 ## [0.34.3] - 2026-11-29
 
 ### Aggiunto

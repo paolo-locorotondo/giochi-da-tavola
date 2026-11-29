@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "./testi";
+import { attivaVersioneNuova } from "./aggiornamento";
 
 /** Ogni quanto l'app installata controlla se c'è una versione nuova (oltre che a ogni apertura). */
 const CONTROLLO_MS = 60 * 60 * 1000;
@@ -15,9 +16,10 @@ const CONTROLLO_MS = 60 * 60 * 1000;
  */
 export function AvvisoAggiornamento() {
   const t = usaT(dizionari);
+  /** «Aggiorna» toccato: la pagina sta per ricaricarsi (il pulsante si spegne per non toccarlo due volte). */
+  const [inCorso, setInCorso] = useState(false);
   const {
     needRefresh: [nuova, setNuova],
-    updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registrazione) {
       if (!registrazione) return;
@@ -40,7 +42,7 @@ export function AvvisoAggiornamento() {
     <div className="avviso-aggiornamento" role="status" aria-live="polite" data-suono="no">
       <p>{t("aggiornamentoDisponibile", { versione: __APP_VERSION__ })}</p>
       <div className="avviso-aggiornamento-azioni">
-        <button id="avviso-aggiorna" type="button" className="btn primario" onClick={() => void updateServiceWorker(true)}>
+        <button id="avviso-aggiorna" type="button" className="btn primario" disabled={inCorso} onClick={() => { setInCorso(true); void attivaVersioneNuova(); }}>
           <RefreshCw size={18} aria-hidden="true" /> {t("aggiorna")}
         </button>
         <button type="button" className="btn" onClick={() => setNuova(false)}>

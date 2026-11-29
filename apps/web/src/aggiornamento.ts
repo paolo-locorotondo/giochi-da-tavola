@@ -42,6 +42,18 @@ function attivaERicarica(attesa: ServiceWorker): void {
   setTimeout(ricarica, 4000);
 }
 
+/**
+ * «Aggiorna» dell'avviso: attiva la versione in attesa e ricarica. Non si affida all'evento di Workbox (che non arriva
+ * quando la versione nuova era già in attesa da prima, come capita nell'app installata): se non c'è un worker in
+ * attesa ricarica comunque, così la pagina prende i file nuovi.
+ */
+export async function attivaVersioneNuova(): Promise<void> {
+  const reg = typeof navigator !== "undefined" && "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+  if (reg?.installing) await finisceInstallazione(reg.installing, 15000);
+  if (reg?.waiting) attivaERicarica(reg.waiting);
+  else window.location.reload();
+}
+
 export async function verificaAggiornamenti(): Promise<EsitoControllo> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return "nonDisponibile";
   const reg = await navigator.serviceWorker.getRegistration();
