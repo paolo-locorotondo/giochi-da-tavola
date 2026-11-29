@@ -15,6 +15,7 @@ import { applicaLingua, usaLingua, usaT, type Lingua, type TestiGioco } from "@g
 import { Icona, type NomeIcona } from "./Icona";
 import { dizionari } from "./testi";
 import { Impostazioni, PulsanteRegolamento, type GiocoConRegole } from "./Impostazioni";
+import { AvvisoAggiornamento } from "./AvvisoAggiornamento";
 
 /** Ogni gioco dà l'identità (`id`) e una funzione che ne restituisce i testi nella lingua scelta. */
 interface ManifestGioco {
@@ -224,6 +225,7 @@ export function App() {
         <Componente />
         {gioco.beta && <AvvisoBeta key={gioco.id} id={gioco.id} nome={gioco.nome} />}
         <Versione />
+        <AvvisoAggiornamento />
       </main>
     );
   }
@@ -369,6 +371,7 @@ export function App() {
       )}
       {elenco.length === 0 && <p className="muted" role="status">{t("nessunGioco")}</p>}
       <Versione />
+      <AvvisoAggiornamento />
     </main>
   );
 }

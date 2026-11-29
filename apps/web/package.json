@@ -1,7 +1,7 @@
 {
   "name": "@gdt/web",
   "private": true,
-  "version": "0.33.0",
+  "version": "0.34.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,14 +21,15 @@
     "@gdt/impostore": "workspace:*",
     "@gdt/lupus": "workspace:*",
     "@gdt/preferenze": "workspace:*",
+    "@gdt/scopa": "workspace:*",
     "@gdt/suoni": "workspace:*",
     "@gdt/tabu": "workspace:*",
     "@gdt/tic-tac-toe": "workspace:*",
-    "@gdt/scopa": "workspace:*",
     "@gdt/ultima": "workspace:*",
     "lucide-react": "^1.69.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "workbox-window": "7.4.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

@@ -9,6 +9,17 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.0] - 2026-11-29
+
+### Aggiunto
+
+- **Avviso di aggiornamento** dell'app installata: quando c'è una versione nuova, in fondo allo schermo compare «È disponibile una nuova versione» con «Aggiorna» (attiva la versione e ricarica la pagina) e «Più tardi». La versione nuova non si attiva mai da sola, così una partita a metà non si ricarica (`registerType: "prompt"`, controllo all'apertura, ogni ora e al ritorno in primo piano). Nuova dipendenza `workbox-window`.
+- **Scopa, pulsante «i»** accanto al riepilogo della mano: i punti e le mie prese del round (carte, denari, settebello, primiera, scope e la lista delle carte); dell'avversario solo quante carte e le scope, perché le sue prese restano coperte fino a fine round.
+
+### Modificato
+
+- Documentazione: nuovo piano dei giochi di carte a schermo intero (`docs/piano-carte-schermo-intero.md`); il piano del tavolo comune è chiuso (scelte e TODO in `docs/decisioni.md`) ed è eliminata la vecchia pagina di prova del solo tavolo; il README di Burraco descrive la matta che scorre.
+
 ## [0.33.0] - 2026-11-29
 
 ### Aggiunto

@@ -17,10 +17,12 @@ accesso ai file o ai contatti. Non passa dagli store e si toglie come qualsiasi 
 [architettura-tecnica.md](architettura-tecnica.md).
 
 Cosa significa nella pratica:
-- **Aggiornamenti.** Quando pubblichi una nuova versione, il service worker scarica i file nuovi in
-  background (`registerType: "autoUpdate"`). Il telefono può mostrare ancora la versione vecchia fino a
-  quando l'app viene chiusa e riaperta (a volte due volte). Se qualcosa sembra non aggiornato, chiudi l'app
-  del tutto e riaprila.
+- **Aggiornamenti.** Quando pubblichi una nuova versione, il service worker la scarica in background e
+  la tiene in attesa (`registerType: "prompt"`): in fondo allo schermo compare **«È disponibile una nuova
+  versione»** con **«Aggiorna»** (attiva la versione nuova e ricarica la pagina) e **«Più tardi»**. Così una
+  partita a metà non si ricarica mai da sola. Il controllo avviene all'apertura, ogni ora e quando l'app torna in
+  primo piano (`apps/web/src/AvvisoAggiornamento.tsx`). Se l'avviso non compare, chiudi l'app del tutto e
+  riaprila con la rete attiva; il numero in fondo alla pagina è la versione **in uso**, non quella pubblicata.
 - **Offline vale per i file, non per le partite in rete.** Senza internet si aprono l'app e i giochi "un solo
   telefono". "Ognuno col suo telefono" ha comunque bisogno del collegamento al server di gioco (WebSocket),
   che il service worker non mette in cache.

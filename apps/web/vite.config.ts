@@ -11,7 +11,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      // «prompt»: la versione nuova si scarica ma resta in attesa; si attiva solo con «Aggiorna» (AvvisoAggiornamento.tsx).
+      registerType: "prompt",
       manifest: {
         name: "Giochi da tavola",
         short_name: "Giochi",

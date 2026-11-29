@@ -34,6 +34,9 @@ const it = {
   betaTitolo: "Beta testing",
   betaAvviso: "Questa versione del gioco è in fase di testing, se scopri errori o problemi di qualsiasi tipo segnalalo all'amministratore.",
   betaCapito: "Ho capito",
+  aggiornamentoDisponibile: "È disponibile una nuova versione dell'app (v{versione} è quella in uso). Aggiorna per averla: la pagina si ricarica.",
+  aggiorna: "Aggiorna",
+  piuTardi: "Più tardi",
 } as const;
 
 export const dizionari: Dizionari<typeof it> = {
@@ -71,6 +74,9 @@ export const dizionari: Dizionari<typeof it> = {
     inBeta: "Beta testing: trial version",
     betaTitolo: "Beta testing",
     betaAvviso: "This version of the game is being tested. If you find errors or problems of any kind, please report them to the administrator.",
+    aggiornamentoDisponibile: "A new version of the app is available (you are on v{versione}). Update to get it: the page reloads.",
+    aggiorna: "Update",
+    piuTardi: "Later",
     betaCapito: "Got it",
   },
 };
