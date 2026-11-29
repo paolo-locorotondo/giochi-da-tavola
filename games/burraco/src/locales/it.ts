@@ -176,6 +176,7 @@ export const it = {
   siChiudiMano: "Sì, chiudi",
   annulla: "Annulla",
   deseleziona: "Togli la scelta",
+  azioniMano: "Azioni con le carte scelte",
   attaccaAiuto: "Per attaccare, tocca una combinazione della tua squadra evidenziata, poi «Attacca qui».",
   combAria: { one: "{nome}, 1 carta: tocca per i dettagli", other: "{nome}, {n} carte: tocca per i dettagli" },
   combAttaccabile: "si possono attaccare le carte scelte",

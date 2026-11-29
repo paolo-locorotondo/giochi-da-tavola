@@ -170,6 +170,7 @@ export const en: Dizionario<typeof it> = {
   chiudiConferma: "Discard {carta} and go out?",
   siChiudiMano: "Yes, go out",
   annulla: "Cancel",
+  azioniMano: "Actions with the chosen cards",
   deseleziona: "Clear the choice",
   attaccaAiuto: "To add cards, tap a highlighted meld of your team, then «Add here».",
   combAria: { one: "{nome}, 1 card: tap for details", other: "{nome}, {n} cards: tap for details" },

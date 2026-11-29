@@ -42,6 +42,8 @@ export interface PropsMano {
   diTurno?: boolean;
   /** Una riga sotto la mano (es. mazzo, prese, scope). Testo già scritto dal gioco. */
   riepilogo?: ReactNode;
+  /** Azioni della mano (es. «Cala», «Scarta»), nella riga del titolo accanto all'ordinamento: serve a stare in una schermata. */
+  azioni?: ReactNode;
   /**
    * Dimensione delle carte del ventaglio (base: `piccola`, 44 px). `grande`: 72 px sul telefono e 80 px dai 480 px
    * di larghezza, con almeno 32 px visibili per carta (stessa misura di Ultima!).
@@ -69,6 +71,7 @@ export function Mano({
   cartePerRiga = CARTE_PER_RIGA,
   diTurno = false,
   riepilogo,
+  azioni,
   dimensione = "piccola",
 }: PropsMano) {
   const t = usaT(dizionari);
@@ -150,6 +153,7 @@ export function Mano({
             <span aria-hidden="true">{ordine ? nomeOrdine(ordine) : t("manoOrdina")}</span>
           </button>
         )}
+        {azioni}
       </div>
       {mostrate.length === 0 ? (
         <p className="cg-mano-vuota">{t("manoVuota")}</p>

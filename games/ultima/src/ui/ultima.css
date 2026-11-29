@@ -180,6 +180,40 @@ button.ul-carta:focus-visible {
   justify-items: start;
 }
 
+/*
+ * Telefono (sotto i 30rem): scarto e mazzo più piccoli, affiancati sulla stessa riga, e sotto le due righe
+ * «colore» e «verso» a tutta larghezza. Così il centro del tavolo non occupa due file e non serve scorrere.
+ * Sopra i 30rem restano le misure normali (6rem × 8,5rem).
+ */
+@media (max-width: 29.99rem) {
+  .ul-centro {
+    gap: 0.5rem 0.75rem;
+  }
+  .ul-centro .ul-grande,
+  .ul-mazzo {
+    width: 4.5rem;
+    height: 6.5rem;
+  }
+  .ul-centro .ul-grande {
+    font-size: 1.6rem;
+  }
+  .ul-centro .ul-grande .ul-nome {
+    font-size: 0.65rem;
+  }
+  .ul-mazzo {
+    font-size: 0.85rem;
+    padding: 0.25rem;
+  }
+  .ul-info {
+    flex-basis: 100%;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+}
+
 .ul-info .muted {
   color: var(--tavolo-testo);
 }
