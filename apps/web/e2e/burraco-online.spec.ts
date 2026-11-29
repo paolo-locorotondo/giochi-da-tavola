@@ -46,7 +46,7 @@ test("burraco online: quattro telefoni, mano segreta, bot e mano finita", async 
     await expect(host.getByRole("button", { name: "Inizia la partita" })).toBeEnabled();
     await expect(pagine[1]!.getByText("L'organizzatore avvierà la partita.")).toBeVisible();
     await host.getByRole("button", { name: "Inizia la partita" }).click();
-    for (const p of pagine) await expect(p.getByText(/La tua mano.*: 11 carte/)).toBeVisible();
+    for (const p of pagine) await expect(p.getByText(/^11 carte in mano/)).toBeVisible();
     // Ognuno vede solo le proprie carte e i nomi di tutti.
     await expect(pagine[1]!.getByRole("group", { name: /^Anna, compagno/ }).or(pagine[1]!.getByRole("group", { name: /^Anna, avversario/ }))).toBeVisible();
     await expect(pagine[1]!.getByRole("button", { name: /Sollecita/ })).toHaveCount(0);

@@ -49,9 +49,10 @@ export const it = {
   cartaNuova: "{carta}, nuova",
   jollyScritta: "JOLLY",
   // Mano
-  manoTitolo: { one: "La tua mano: {n} carta", other: "La tua mano: {n} carte" },
-  manoTitoloCompito: { one: "Tocca a te: {compito} · {n} carta", other: "Tocca a te: {compito} · {n} carte" },
-  manoTitoloTurno: { one: "La tua mano (tocca a te): {n} carta", other: "La tua mano (tocca a te): {n} carte" },
+  manoTitolo: "La tua mano",
+  manoTitoloCompito: "Tocca a te: {compito}",
+  manoCarteInMano: { one: "1 carta in mano", other: "{n} carte in mano" },
+  manoTitoloTurno: "La tua mano (tocca a te)",
   manoVuota: "Nessuna carta in mano.",
   manoOrdina: "Ordina",
   manoOrdineAria: "Ordine: {ordine}. Tocca per ordinare {altro}",
@@ -60,6 +61,7 @@ export const it = {
   manoPerSeme: "Per seme",
   manoPerValore: "Per valore",
   manoSelezionate: { zero: "Nessuna carta selezionata", one: "1 carta selezionata", other: "{n} carte selezionate" },
+  manoRiga: "{carte} · {scelte}",
   // Posto al tavolo
   postoCarte: { zero: "nessuna carta", one: "1 carta", other: "{n} carte" },
   postoDiTurno: "Di turno",

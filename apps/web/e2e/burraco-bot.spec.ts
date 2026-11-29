@@ -29,7 +29,7 @@ test("burraco contro i bot: una mano a 4 si gioca fino in fondo, anche offline",
   // Dopo il caricamento non serve più la rete: i bot giocano sul telefono.
   await context.setOffline(true);
   await page.getByRole("button", { name: "Inizia la partita" }).click();
-  await expect(page.getByText(/La tua mano.*: 11 carte/)).toBeVisible();
+  await expect(page.getByText(/^11 carte in mano/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Sollecita/ })).toHaveCount(0);
   await controllaMobile(page);

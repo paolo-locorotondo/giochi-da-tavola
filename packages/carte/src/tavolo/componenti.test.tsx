@@ -73,13 +73,24 @@ describe("Mano in turno", () => {
 
   it("di turno: titolo «tocca a te» e bordo", () => {
     const html = renderToStaticMarkup(<Mano carte={carte} selezione={[]} onSeleziona={niente} diTurno riordino={false} />);
-    expect(html).toContain("La tua mano (tocca a te): 1 carta");
+    expect(html).toContain("La tua mano (tocca a te)");
     expect(html).toContain("cg-mano-turno");
+    // il numero di carte sta sotto, non nel titolo
+    expect(html).toContain("1 carta in mano · Nessuna carta selezionata");
+  });
+
+  it("di turno con il compito: il titolo dice cosa fare, breve e lungo", () => {
+    const html = renderToStaticMarkup(
+      <Mano carte={carte} selezione={[]} onSeleziona={niente} diTurno riordino={false} turno={{ breve: "scarta", lungo: "scarta una carta per finire il turno" }} />,
+    );
+    expect(html).toContain("Tocca a te: scarta</span>");
+    expect(html).toContain("Tocca a te: scarta una carta per finire il turno");
+    expect(html).not.toMatch(/Tocca a te:[^<]*carte?/);
   });
 
   it("non di turno: titolo di sempre, nessun bordo", () => {
     const html = renderToStaticMarkup(<Mano carte={carte} selezione={[]} onSeleziona={niente} riordino={false} />);
-    expect(html).toContain("La tua mano: 1 carta");
+    expect(html).toContain("La tua mano</h3>");
     expect(html).not.toContain("cg-mano-turno");
   });
 

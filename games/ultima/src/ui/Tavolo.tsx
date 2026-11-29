@@ -433,7 +433,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
       {v.io !== null && (
         <section className={`cg-mano${v.mioTurno && inRound ? " cg-mano-turno" : ""}`} aria-label={t("tuaMano")}>
-          <h3 className="cg-mano-titolo">{tc(v.mioTurno && inRound ? "manoTitoloTurno" : "manoTitolo", { n: manoVista.length })}</h3>
+          <h3 className="cg-mano-titolo">{tc(v.mioTurno && inRound ? "manoTitoloTurno" : "manoTitolo")}</h3>
           {gruppiMano.length > 0 && !gruppo && (
             <button type="button" className="btn" onClick={() => setGruppo({ ids: [] })}>
               <Copy size={18} aria-hidden="true" /> {t("piuCarteBtn")}
@@ -486,6 +486,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               );
             }}
           />
+          <p className="cg-mano-stato">{tc("manoCarteInMano", { n: manoVista.length })}</p>
         </section>
       )}
 

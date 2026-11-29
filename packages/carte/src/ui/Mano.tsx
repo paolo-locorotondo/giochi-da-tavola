@@ -85,8 +85,9 @@ export function Mano({
   dimensione = "piccola",
 }: PropsMano) {
   const t = usaT(dizionari);
-  const titoloMano =
-    diTurno && turno ? t("manoTitoloCompito", { compito: turno.lungo, n: carte.length }) : t(diTurno ? "manoTitoloTurno" : "manoTitolo", { n: carte.length });
+  // Il titolo dice cosa fare (o solo «La tua mano»); quante carte ho in mano sta sotto, con le scelte.
+  const titoloMano = diTurno && turno ? t("manoTitoloCompito", { compito: turno.lungo }) : t(diTurno ? "manoTitoloTurno" : "manoTitolo");
+  const titoloLettori = diTurno && turno ? t("manoTitoloCompito", { compito: turno.lungo }) : titoloMano;
   const [ordine, setOrdine] = useState<OrdineMano | null>(ordineIniziale ?? (ventaglio ? "seme" : null));
 
   const mostrate = useMemo(() => {
@@ -155,9 +156,9 @@ export function Mano({
       <div className="cg-mano-testa">
         {titolo &&
           (diTurno && turno ? (
-            <h3 className="cg-mano-titolo" aria-label={titoloMano}>
+            <h3 className="cg-mano-titolo" aria-label={titoloLettori}>
               <span className="cg-solo-stretto" aria-hidden="true">
-                {t("manoTitoloCompito", { compito: turno.breve, n: carte.length })}
+                {t("manoTitoloCompito", { compito: turno.breve })}
               </span>
               <span className="cg-solo-largo" aria-hidden="true">
                 {titoloMano}
@@ -200,7 +201,7 @@ export function Mano({
         </ul>
       )}
       <p className="cg-mano-stato" role="status" aria-live="polite">
-        {t("manoSelezionate", { n: selezione.length })}
+        {t("manoRiga", { carte: t("manoCarteInMano", { n: carte.length }), scelte: t("manoSelezionate", { n: selezione.length }) })}
       </p>
       {riepilogo && <p className="cg-mano-riepilogo">{riepilogo}</p>}
     </section>

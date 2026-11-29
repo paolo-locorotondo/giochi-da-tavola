@@ -35,7 +35,7 @@ test("largo: un tavolo di carte usa tutta la larghezza", async ({ page }) => {
   await page.getByRole("button", { name: /Contro i bot/ }).click();
   await page.getByLabel("Il tuo nome").fill("Anna");
   await page.getByRole("button", { name: "Inizia la partita" }).click();
-  await expect(page.getByText(/La tua mano.*: 11 carte/)).toBeVisible();
+  await expect(page.getByText(/^11 carte in mano/)).toBeVisible();
   await senzaScorrimentoOrizzontale(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("tavolo-burraco.png", { fullPage: true, maxDiffPixelRatio: 0.02 });
