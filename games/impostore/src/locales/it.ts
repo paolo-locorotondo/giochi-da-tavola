@@ -163,6 +163,9 @@ export const it = {
   votiDi: "{nome} {voti}",
   votoConteggio: { one: "{n} voto", other: "{n} voti" },
   nuovaStessaSala: "Nuova partita (stessa sala)",
+  categoriaProssima: "Categoria della prossima partita",
+  tuVoto: "Tu",
+  votiSuDiTe: { zero: "Tu: nessun voto", one: "Tu: 1 voto", other: "Tu: {n} voti" },
   altraPartita: "L'organizzatore può avviare un'altra partita.",
 
   // Errori delle regole (la logica lancia solo il codice)

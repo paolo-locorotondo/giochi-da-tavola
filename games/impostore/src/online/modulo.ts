@@ -27,7 +27,7 @@ export const impostoreOnline: GiocoOnline<StatoOnline, AzioneOnline, Vista> = {
         return { tipo: "avanti" };
       case "nuova":
         soloHost();
-        return { tipo: "nuova" };
+        return typeof a.categoria === "string" ? { tipo: "nuova", categoria: a.categoria as never } : { tipo: "nuova" };
       case "visto":
         return mio === null ? null : { tipo: "visto", posto: mio };
       case "indizio":

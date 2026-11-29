@@ -150,11 +150,32 @@ h1 {
   cursor: pointer;
 }
 
-/* Impostazioni: finestra modale (<dialog>) a scheda centrata */
+/*
+ * Impostazioni e regolamento: scheda modale standard (niente <dialog>, vedi Scheda in Impostazioni.tsx).
+ * Lo sfondo copre tutto lo schermo e centra la scheda; la scheda è una colonna con testata ferma e corpo che scorre.
+ */
+.scheda-sfondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  /* riserva senza color-mix (Safari più vecchi), poi il colore del tema */
+  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
 .impostazioni {
-  width: min(32rem, calc(100% - 2rem));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  /* riserva per i browser senza dvh, poi l'altezza visibile vera */
+  max-height: 85vh;
   max-height: 85dvh;
-  margin: auto;
   padding: 1rem;
   overflow: hidden;
   color: var(--fg);
@@ -164,20 +185,11 @@ h1 {
   box-shadow: var(--sh);
 }
 
-/* Colonna: testata fissa in alto, corpo che scorre (display solo da aperto, altrimenti il dialog non si nasconde) */
-.impostazioni[open] {
-  display: flex;
-  flex-direction: column;
-}
-
 .impostazioni-corpo {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-}
-
-.impostazioni::backdrop {
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-overflow-scrolling: touch;
 }
 
 .impostazioni-testata {

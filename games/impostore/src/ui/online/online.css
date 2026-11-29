@@ -88,6 +88,10 @@
   gap: 0.5rem;
 }
 
+/* Il mio contatore nella votazione: stessa grafica dei pulsanti, ma non si tocca (non si vota per sé). */
+.btn.voto.voto-mio { cursor: default; border-style: dashed; }
+.prossima-partita { display: grid; gap: 0.75rem; }
+
 .contatore {
   background: var(--ac);
   color: var(--on-ac);

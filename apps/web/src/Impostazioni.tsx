@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ripartiDaZero, verificaAggiornamenti, type EsitoControllo } from "./aggiornamento";
 import { Bandiera } from "./Bandiera";
 import { Icona, type NomeIcona } from "./Icona";
@@ -249,57 +250,100 @@ function SceltaLingua() {
   );
 }
 
-/** Scheda modale (<dialog> nativo): Esc, X o un tocco sullo sfondo la chiudono. */
+/**
+ * Scheda modale standard, senza <dialog> (che su un Safari recente di iPhone non si apriva): un riquadro disegnato
+ * con un portale direttamente nel <body>, fuori dalla barra fissa (`position: sticky`, che su Safari può tagliare o
+ * nascondere ciò che contiene). Sfondo scuro, fuoco dentro la scheda finché è aperta, la pagina sotto non scorre.
+ * Esc, la X o un tocco sullo sfondo la chiudono; alla chiusura il fuoco torna dove era.
+ */
 function Scheda({
-  finestra,
+  aperta,
+  onChiudi,
   titolo,
   indietro,
   children,
 }: {
-  finestra: React.RefObject<HTMLDialogElement>;
+  aperta: boolean;
+  onChiudi: () => void;
   titolo: string;
   indietro?: () => void;
   children: ReactNode;
 }) {
   const t = usaT(dizionari);
-  const chiudi = () => finestra.current?.close();
-  const sulloSfondo = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) chiudi();
-  };
-  return (
-    <dialog ref={finestra} className="impostazioni" aria-labelledby="impostazioni-titolo" onClick={sulloSfondo}>
-      <div className="impostazioni-testata">
-        {indietro ? (
-          <button type="button" className="tema-btn" aria-label={t("tornaAlleImpostazioni")} onClick={indietro}>
-            <Icona nome="indietro" />
+  const scheda = useRef<HTMLDivElement>(null);
+  const idTitolo = useId();
+  const chiudi = useRef(onChiudi);
+  chiudi.current = onChiudi;
+
+  useEffect(() => {
+    if (!aperta) return;
+    const prima = document.activeElement as HTMLElement | null;
+    // la pagina sotto non scorre mentre la scheda è aperta
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    // fuoco sul primo pulsante della scheda
+    scheda.current?.querySelector<HTMLElement>("button, [href], input, select, textarea")?.focus({ preventScroll: true });
+    const tasti = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        chiudi.current();
+        return;
+      }
+      if (e.key !== "Tab" || !scheda.current) return;
+      // il Tab resta dentro la scheda
+      const elementi = [...scheda.current.querySelectorAll<HTMLElement>("button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary")].filter((el) => el.offsetParent !== null);
+      if (elementi.length === 0) return;
+      const primo = elementi[0]!;
+      const ultimo = elementi[elementi.length - 1]!;
+      if (e.shiftKey && document.activeElement === primo) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault();
+        primo.focus();
+      }
+    };
+    document.addEventListener("keydown", tasti);
+    return () => {
+      document.removeEventListener("keydown", tasti);
+      document.body.style.overflow = overflow;
+      prima?.focus?.({ preventScroll: true });
+    };
+  }, [aperta]);
+
+  if (!aperta) return null;
+  return createPortal(
+    <div className="scheda-sfondo" onClick={(e) => e.target === e.currentTarget && onChiudi()}>
+      <div ref={scheda} className="impostazioni" role="dialog" aria-modal="true" aria-labelledby={idTitolo}>
+        <div className="impostazioni-testata">
+          {indietro ? (
+            <button type="button" className="tema-btn" aria-label={t("tornaAlleImpostazioni")} onClick={indietro}>
+              <Icona nome="indietro" />
+            </button>
+          ) : null}
+          <h2 id={idTitolo}>{titolo}</h2>
+          <button type="button" className="tema-btn" aria-label={t("chiudi")} onClick={onChiudi}>
+            <Icona nome="chiudi" />
           </button>
-        ) : null}
-        <h2 id="impostazioni-titolo">{titolo}</h2>
-        <button type="button" className="tema-btn" aria-label={t("chiudi")} onClick={chiudi}>
-          <Icona nome="chiudi" />
-        </button>
+        </div>
+        {/* Titolo e X restano fermi: scorre solo il contenuto (elenco puntato e note). */}
+        <div className="impostazioni-corpo">{children}</div>
       </div>
-      {/* Titolo e X restano fermi: scorre solo il contenuto (elenco puntato e note). */}
-      <div className="impostazioni-corpo">{children}</div>
-    </dialog>
+    </div>,
+    document.body,
   );
 }
 
 /** Libro accanto a un gioco nell'elenco: apre direttamente il regolamento di quel gioco. */
 export function PulsanteRegolamento({ gioco }: { gioco: GiocoConRegole }) {
-  const finestra = useRef<HTMLDialogElement>(null);
+  const [aperta, setAperta] = useState(false);
   const t = usaT(dizionari);
   return (
     <>
-      <button
-        type="button"
-        className="tema-btn"
-        aria-label={t("regolamentoDi", { gioco: gioco.nome })}
-        onClick={() => finestra.current?.showModal()}
-      >
+      <button type="button" className="tema-btn" aria-label={t("regolamentoDi", { gioco: gioco.nome })} onClick={() => setAperta(true)}>
         <Icona nome="regolamento" />
       </button>
-      <Scheda finestra={finestra} titolo={t("regolamentoTitolo", { gioco: gioco.nome })}>
+      <Scheda aperta={aperta} onChiudi={() => setAperta(false)} titolo={t("regolamentoTitolo", { gioco: gioco.nome })}>
         <Regole gioco={gioco} />
       </Scheda>
     </>
@@ -311,7 +355,7 @@ export function PulsanteRegolamento({ gioco }: { gioco: GiocoConRegole }) {
  * Dentro un gioco (`gioco`): anche le impostazioni di quel gioco e il suo regolamento.
  */
 export function Impostazioni({ gioco }: { gioco?: GiocoConRegole }) {
-  const finestra = useRef<HTMLDialogElement>(null);
+  const [aperta, setAperta] = useState(false);
   const t = usaT(dizionari);
   const [tema, setTema] = useState<Tema>(temaAttuale);
   const [vista, setVista] = useState<"voci" | "regole">("voci");
@@ -322,7 +366,7 @@ export function Impostazioni({ gioco }: { gioco?: GiocoConRegole }) {
     setTema(temaAttuale());
     setAudio(audioAttivo());
     setVista("voci");
-    finestra.current?.showModal();
+    setAperta(true);
   };
 
   return (
@@ -331,7 +375,8 @@ export function Impostazioni({ gioco }: { gioco?: GiocoConRegole }) {
         <Icona nome="impostazioni" />
       </button>
       <Scheda
-        finestra={finestra}
+        aperta={aperta}
+        onChiudi={() => setAperta(false)}
         titolo={vista === "regole" ? t("regolamentoDiGioco") : t("impostazioni")}
         indietro={vista === "regole" ? () => setVista("voci") : undefined}
       >

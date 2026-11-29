@@ -53,6 +53,11 @@ describe("lingua scelta", () => {
     expect(linguaDelTelefono()).toBe("it");
   });
 
+  it("senza scelta salvata la lingua è l'italiano, qualunque sia quella del telefono", () => {
+    Object.defineProperty(globalThis, "navigator", { value: { language: "en-GB" }, configurable: true });
+    expect(leggiLingua()).toBe("it");
+  });
+
   it("la scelta dell'utente vince e imposta lang", () => {
     scriviLingua("en");
     expect(leggiLingua()).toBe("en");

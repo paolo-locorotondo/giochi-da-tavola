@@ -9,6 +9,20 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.6] - 2026-11-29
+
+### Corretto
+
+- **Impostazioni e regolamento su Safari (iPhone)**: la scheda non si apriva. Ora è una scheda standard disegnata sopra la pagina, senza l'elemento `<dialog>`: si apre e si chiude (X, Esc, tocco sullo sfondo), il Tab resta dentro e la pagina sotto non scorre. Provata con il motore di Safari (WebKit) su iPhone 13 e 15 Pro; confermata su iPhone 17.
+
+### Modificato
+
+- **Impostore, indizi durante il tentativo**: con gli indizi scritti, chi deve indovinare la parola (e chi aspetta) vede gli indizi dati, in un accordion come nella votazione.
+- **Impostore, votazione online**: un contatore «Tu» con i voti che ricevi tu, con la stessa grafica degli altri (solo con i voti in diretta).
+- **Impostore online, categoria della prossima partita**: a fine round l'organizzatore sceglie la categoria, poi «Nuova partita (stessa sala)».
+- **Tabù, torna indietro**: annulla l'ultima carta (indovinata, vietata o passata), la rimette in gioco e corregge il punteggio; si può tornare indietro più volte. Il tempo continua a scorrere.
+- **Impostazioni di partenza**: tema scuro, lingua italiana (non più quelli del telefono), audio spento.
+
 ## [0.34.5] - 2026-11-29
 
 ### Modificato

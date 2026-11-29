@@ -11,6 +11,8 @@
   width: 100%;
 }
 
+.indietro-carta { justify-self: center; min-width: 50%; }
+
 .comandi .passa {
   grid-column: 1 / -1;
   justify-self: center;

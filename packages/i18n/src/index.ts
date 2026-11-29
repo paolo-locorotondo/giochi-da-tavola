@@ -38,7 +38,7 @@ export function linguaDelTelefono(): Lingua {
   return eLingua(codice) ? codice : LINGUA_PREDEFINITA;
 }
 
-/** Lingua scelta dall'utente su questo telefono; se non ha scelto, quella del telefono. */
+/** Lingua scelta dall'utente su questo telefono; se non ha scelto, l'italiano (non più quella del telefono). */
 export function leggiLingua(): Lingua {
   try {
     const v = localStorage.getItem(CHIAVE);
@@ -46,7 +46,7 @@ export function leggiLingua(): Lingua {
   } catch {
     /* storage non disponibile */
   }
-  return linguaDelTelefono();
+  return LINGUA_PREDEFINITA;
 }
 
 export function scriviLingua(lingua: Lingua): void {

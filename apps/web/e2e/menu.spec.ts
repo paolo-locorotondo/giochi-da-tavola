@@ -153,7 +153,7 @@ test("menu: il libro accanto a ogni gioco apre il suo regolamento", async ({ pag
   await expect(page.getByRole("heading", { name: "I personaggi" })).toBeVisible();
   await schermata(page, "regolamento-menu");
   await page.getByRole("button", { name: "Chiudi" }).click();
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("impostazioni dentro un gioco: tema, audio e regolamento di quel gioco", async ({ page }) => {
@@ -163,7 +163,7 @@ test("impostazioni dentro un gioco: tema, audio e regolamento di quel gioco", as
   await expect(page.getByText("cinque parole vietate")).toBeVisible();
   await schermata(page, "regolamento-tabu");
   await page.keyboard.press("Escape");
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("impostazioni: nell'elenco solo quelle dell'app, dentro Lupus anche quelle del gioco (modificabili)", async ({ page }) => {

@@ -70,7 +70,8 @@ export type AzioneOnline =
   | { tipo: "indizio"; chi: number; testo: string }
   | { tipo: "vota"; chi: number; posto: number }
   | { tipo: "tenta"; testo: string }
-  | { tipo: "nuova" };
+  /** Nuova partita nella stessa sala; `categoria` (facoltativa) cambia la categoria delle parole. */
+  | { tipo: "nuova"; categoria?: Categoria };
 
 export function nuovoStato(nomi: string[], config: ConfigOnline): StatoOnline {
   const puliti = nomi.map((n) => limitaTesto(n.trim(), MAX_CARATTERI_NOME)).filter(Boolean);
@@ -222,7 +223,8 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
 
     case "nuova":
       if (s.fase !== "fine") throw new ErroreGioco("nonFinita");
-      return { ...s, fase: "sala", partita: null, inGioco: [], viste: [], voti: {}, indizi: [], candidati: null, ultimoEsito: null, eliminato: null, indovinato: false };
+      if (a.categoria !== undefined && !categorie.includes(a.categoria)) throw new ErroreGioco("categoriaNonValida");
+      return { ...s, config: a.categoria !== undefined ? { ...s.config, categoria: a.categoria } : s.config, fase: "sala", partita: null, inGioco: [], viste: [], voti: {}, indizi: [], candidati: null, ultimoEsito: null, eliminato: null, indovinato: false };
   }
 }
 

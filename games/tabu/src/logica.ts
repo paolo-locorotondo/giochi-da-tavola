@@ -26,6 +26,43 @@ export interface Turno {
   saltate: string[];
   /** Parole vietate pronunciate (penalità). */
   errori: string[];
+  /**
+   * L'ordine delle scelte del turno, dalla prima all'ultima: serve a «Torna indietro», che le annulla una alla volta.
+   * Assente nei turni salvati prima di questa versione (lì non si torna indietro).
+   */
+  scelte?: Scelta[];
+}
+
+export type EsitoCarta = "corretta" | "errore" | "saltata";
+export interface Scelta {
+  parola: string;
+  esito: EsitoCarta;
+}
+
+const LISTA = { corretta: "corrette", errore: "errori", saltata: "saltate" } as const;
+
+/** Registra la scelta su una carta (nella sua lista e nell'ordine delle scelte). Pura. */
+export function scegliCarta(t: Turno, parola: string, esito: EsitoCarta): Turno {
+  const lista = LISTA[esito];
+  return { ...t, [lista]: [...t[lista], parola], scelte: [...(t.scelte ?? []), { parola, esito }] };
+}
+
+/** Quante scelte del turno si possono annullare (0 se il turno non ha l'ordine delle scelte). */
+export const scelteAnnullabili = (t: Turno): number => t.scelte?.length ?? 0;
+
+/**
+ * Annulla l'ultima scelta del turno: la toglie dalla sua lista (l'ultima occorrenza, che è quella) e dall'ordine.
+ * La carta torna in gioco con `tornaACarta`. Null se non c'è nulla da annullare. Pura.
+ */
+export function annullaUltima(t: Turno): { turno: Turno; scelta: Scelta } | null {
+  const scelte = t.scelte ?? [];
+  const ultima = scelte[scelte.length - 1];
+  if (!ultima) return null;
+  const lista = LISTA[ultima.esito];
+  const valori = [...t[lista]];
+  const i = valori.lastIndexOf(ultima.parola);
+  if (i >= 0) valori.splice(i, 1);
+  return { turno: { ...t, [lista]: valori, scelte: scelte.slice(0, -1) }, scelta: ultima };
 }
 
 export function nuovaPartita(
@@ -71,6 +108,11 @@ export function cartaCorrente(p: Partita): Carta {
 
 export function avanzaCarta(p: Partita): Partita {
   return { ...p, prossima: p.prossima + 1 };
+}
+
+/** Torna alla carta precedente del mazzo (dopo `annullaUltima`): mai prima della prima carta. Pura. */
+export function tornaACarta(p: Partita): Partita {
+  return { ...p, prossima: Math.max(0, p.prossima - 1) };
 }
 
 export function punteggioTurno(t: Turno): number {

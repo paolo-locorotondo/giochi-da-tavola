@@ -240,6 +240,16 @@ describe("azioni riservate all'organizzatore", () => {
     expect(s.stato.fase).toBe("sala");
     expect(s.telefoni.get("t2")).toBe(2);
   });
+
+  it("nuova può cambiare la categoria della prossima partita (solo con una categoria valida)", () => {
+    const s = avviata(4);
+    s.stato = { ...s.stato, fase: "fine" };
+    expect(() => eseguiAzione(s, "host", { tipo: "nuova", categoria: "inventata" })).toThrow("categoriaNonValida");
+    expect((s.stato as { config: { categoria: string } }).config.categoria).toBe("cibi");
+    eseguiAzione(s, "host", { tipo: "nuova", categoria: "animali" });
+    expect(s.stato.fase).toBe("sala");
+    expect((s.stato as { config: { categoria: string } }).config.categoria).toBe("animali");
+  });
 });
 
 describe("visto", () => {

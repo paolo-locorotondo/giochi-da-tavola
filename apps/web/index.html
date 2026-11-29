@@ -20,9 +20,8 @@
         var stile = leggi("gdt-stile");
         var scelta = leggi("gdt-tema");
         if (stile !== "tavolo") stile = "tavolo";
-        if (scelta !== "light" && scelta !== "dark") {
-          scelta = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        }
+        // Di base tema scuro (scelta dell'utente): il telefono non lo cambia. Vale la scelta salvata, se c'è.
+        if (scelta !== "light" && scelta !== "dark") scelta = "dark";
         d.setAttribute("data-stile", stile);
         d.setAttribute("data-tema", scelta);
         d.style.colorScheme = scelta;

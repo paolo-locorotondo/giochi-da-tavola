@@ -13,6 +13,10 @@ import {
   squadraDiTurno,
   vincitrice,
   type Turno,
+  annullaUltima,
+  scegliCarta,
+  scelteAnnullabili,
+  tornaACarta,
 } from "./logica";
 
 describe("carte", () => {
@@ -196,5 +200,36 @@ describe("tempo del turno dopo un refresh", () => {
     const fine = fineTurnoDa(0, 60);
     expect(secondiRimasti(fine, 60_000)).toBe(0);
     expect(secondiRimasti(fine, 3_600_000)).toBe(0);
+  });
+});
+
+describe("torna indietro", () => {
+  const vuoto: Turno = { corrette: [], saltate: [], errori: [], scelte: [] };
+  it("annulla le scelte una alla volta, dall'ultima, e corregge il punteggio", () => {
+    let t = scegliCarta(vuoto, "mare", "corretta");
+    t = scegliCarta(t, "sole", "errore");
+    t = scegliCarta(t, "luna", "saltata");
+    expect(punteggioTurno(t)).toBe(0);
+    expect(scelteAnnullabili(t)).toBe(3);
+    const a = annullaUltima(t)!;
+    expect(a.scelta).toEqual({ parola: "luna", esito: "saltata" });
+    expect(a.turno.saltate).toEqual([]);
+    const b = annullaUltima(a.turno)!;
+    // il «vietata detta» per sbaglio sparisce: il −1 non c'è più
+    expect(b.scelta).toEqual({ parola: "sole", esito: "errore" });
+    expect(b.turno.errori).toEqual([]);
+    expect(punteggioTurno(b.turno)).toBe(1);
+    const c = annullaUltima(b.turno)!;
+    expect(c.turno).toEqual(vuoto);
+    expect(annullaUltima(c.turno)).toBeNull();
+  });
+  it("un turno salvato senza l'ordine delle scelte non si annulla", () => {
+    expect(scelteAnnullabili({ corrette: ["mare"], saltate: [], errori: [] })).toBe(0);
+    expect(annullaUltima({ corrette: ["mare"], saltate: [], errori: [] })).toBeNull();
+  });
+  it("la carta torna indietro nel mazzo, mai prima della prima", () => {
+    const p = nuovaPartita(["A", "B"], 2, 60, [{ parola: "x", vietate: [] }, { parola: "y", vietate: [] }] as never, 1);
+    expect(tornaACarta(p).prossima).toBe(0);
+    expect(tornaACarta(avanzaCarta(avanzaCarta(p))).prossima).toBe(1);
   });
 });

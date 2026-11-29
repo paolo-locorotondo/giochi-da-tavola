@@ -162,6 +162,9 @@ export const en: Dizionario<typeof it> = {
   votiDi: "{nome} {voti}",
   votoConteggio: { one: "{n} vote", other: "{n} votes" },
   nuovaStessaSala: "New game (same room)",
+  categoriaProssima: "Category for the next game",
+  tuVoto: "You",
+  votiSuDiTe: { zero: "You: no votes", one: "You: 1 vote", other: "You: {n} votes" },
   altraPartita: "The host can start another game.",
 
   // Rule errors (the logic only throws the code)

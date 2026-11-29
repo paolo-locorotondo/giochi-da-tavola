@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Undo2 } from "lucide-react";
 import { CampoTesto } from "@gdt/collegamento";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
 import { suona } from "@gdt/suoni";
@@ -8,7 +9,11 @@ import { carteDi, type Carta } from "../carte";
 import { dizionari } from "../locales";
 import type { it as dizionarioIt } from "../locales/it";
 import {
+  annullaUltima,
   avanzaCarta,
+  scegliCarta,
+  scelteAnnullabili,
+  tornaACarta,
   cartaCorrente,
   chiudiTurno,
   eFinita,
@@ -147,6 +152,12 @@ export function TabuApp() {
           setTurno(t);
           setPartita(avanzaCarta(partita));
         }}
+        onIndietro={() => {
+          const annullata = annullaUltima(turno);
+          if (!annullata) return;
+          setTurno(annullata.turno);
+          setPartita(tornaACarta(partita));
+        }}
         onTempoFinito={() => setFase("riepilogo")}
       />
     );
@@ -229,12 +240,15 @@ function Gioco({
   turno,
   fineTurno,
   onCambia,
+  onIndietro,
   onTempoFinito,
 }: {
   partita: Partita;
   turno: Turno;
   fineTurno: number;
   onCambia: (t: Turno) => void;
+  /** Annulla l'ultima scelta e torna a quella carta (il tempo continua a scorrere). */
+  onIndietro: () => void;
   onTempoFinito: () => void;
 }) {
   const t = usaT(dizionari);
@@ -279,7 +293,7 @@ function Gioco({
           data-suono="no"
           onClick={() => {
             suonoIndovinata();
-            onCambia({ ...turno, corrette: [...turno.corrette, c.parola] });
+            onCambia(scegliCarta(turno, c.parola, "corretta"));
           }}
         >
           {t("btnIndovinata")}
@@ -289,7 +303,7 @@ function Gioco({
           data-suono="no"
           onClick={() => {
             suonoVietata();
-            onCambia({ ...turno, errori: [...turno.errori, c.parola] });
+            onCambia(scegliCarta(turno, c.parola, "errore"));
           }}
         >
           {t("btnVietata")}
@@ -299,12 +313,24 @@ function Gioco({
           data-suono="no"
           onClick={() => {
             suonoPassa();
-            onCambia({ ...turno, saltate: [...turno.saltate, c.parola] });
+            onCambia(scegliCarta(turno, c.parola, "saltata"));
           }}
         >
           {t("btnPassa")}
         </button>
       </div>
+      <button
+        type="button"
+        className="btn indietro-carta"
+        disabled={scelteAnnullabili(turno) === 0}
+        onClick={() => onIndietro()}
+        aria-describedby="tabu-indietro-aiuto"
+      >
+        <Undo2 size={18} aria-hidden="true" /> {t("tornaIndietro")}
+      </button>
+      <p className="muted" id="tabu-indietro-aiuto">
+        {scelteAnnullabili(turno) === 0 ? t("tornaIndietroNiente") : t("tornaIndietroAiuto", { carte: scelteAnnullabili(turno) })}
+      </p>
       <p className="muted">{t("puntiDelTurno", { punti: punteggioTurno(turno) })}</p>
       <RiepilogoCarte turno={turno} mazzo={partita.mazzo} />
     </section>

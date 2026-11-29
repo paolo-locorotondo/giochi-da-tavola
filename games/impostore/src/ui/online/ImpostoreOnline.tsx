@@ -672,6 +672,14 @@ function Voto({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number | nu
                 {voto.conteggi && <span className="contatore">{voto.conteggi[p] ?? 0}</span>}
               </button>
             ))}
+          {voto.conteggi && v.io !== null && voto.candidati.includes(v.io) && (
+            <div className="btn voto voto-mio" aria-label={t("votiSuDiTe", { n: voto.conteggi[v.io] ?? 0 })}>
+              <span aria-hidden="true">{t("tuVoto")}</span>
+              <span className="contatore" aria-hidden="true">
+                {voto.conteggi[v.io] ?? 0}
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         <p className="muted">{t("nonPartecipi")}</p>
@@ -712,6 +720,14 @@ function Tentativo({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number
     >
       <h2>{t("seiStatoScoperto")}</h2>
       <p>{t("indovinaParola")}</p>
+      {v.indizi && v.indizi.scritti.length > 0 && (
+        <details className="accordion">
+          <summary>{t("indiziDati")}</summary>
+          <div className="accordion-corpo">
+            <ElencoIndizi v={v} nome={nome} />
+          </div>
+        </details>
+      )}
       <CampoTesto aria-label={t("indovinaParola")} autoFocus autoComplete="off" maxLength={MAX_CARATTERI_PAROLA} autoCapitalize="none" value={testo} onChange={setTesto} />
       <button className="btn primario" type="submit">
         {t("conferma")}
@@ -721,7 +737,39 @@ function Tentativo({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number
     <section className="schermata">
       <h2>{t("eLImpostore", { nome: nome(v.eliminato) })}</h2>
       <p className="muted">{t("staIndovinando")}</p>
+      {v.indizi && v.indizi.scritti.length > 0 && (
+        <details className="accordion">
+          <summary>{t("indiziDati")}</summary>
+          <div className="accordion-corpo">
+            <ElencoIndizi v={v} nome={nome} />
+          </div>
+        </details>
+      )}
     </section>
+  );
+}
+
+/** Solo per l'organizzatore, a fine round: la categoria della prossima partita, poi «Nuova partita (stessa sala)». */
+function ProssimaPartita({ c, v }: { c: Collegamento; v: Vista }) {
+  const t = usaT(dizionari);
+  const lingua = usaLingua();
+  const [categoria, setCategoria] = useState<Categoria>(v.config.categoria);
+  return (
+    <div className="prossima-partita">
+      <label className="campo">
+        {t("categoriaProssima")}
+        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)}>
+          {categorie.map((k) => (
+            <option key={k} value={k}>
+              {nomeCategoria(k, lingua)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="btn primario" onClick={() => c.azione({ tipo: "nuova", categoria })}>
+        {t("nuovaStessaSala")}
+      </button>
+    </div>
   );
 }
 
@@ -754,9 +802,7 @@ function Fine({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number | nu
         </p>
       )}
       {v.host ? (
-        <button className="btn primario" onClick={() => c.azione({ tipo: "nuova" })}>
-          {t("nuovaStessaSala")}
-        </button>
+        <ProssimaPartita c={c} v={v} />
       ) : (
         <p className="muted">{t("altraPartita")}</p>
       )}
