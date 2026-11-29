@@ -212,6 +212,13 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   })();
 
   const turnoGiocatore = v.nomi.find((n) => n.posto === turno);
+  /** Cosa fare adesso, nel titolo della mano (al posto di «Tocca a te» in alto). Le richieste speciali hanno il loro riquadro. */
+  const compito =
+    !inRound || !v.mioTurno
+      ? undefined
+      : v.haPescato
+        ? { breve: t("compitoDopoPescaBreve"), lungo: t("compitoDopoPesca") }
+        : { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") };
   const aperte = v.ultime.filter((u) => !u.dichiarata && u.posto !== v.io);
   const ultimaAperta = aperte[0] ?? null;
   const mia = v.ultime.find((u) => u.posto === v.io);
@@ -267,7 +274,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
   return (
     <section className="schermata allineata ul-tavolo">
-      <p className="ul-stato" role="status" aria-live="polite">
+      <p className={`ul-stato${inRound && v.mioTurno ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
         {stato}
       </p>
       <p className="muted" style={{ margin: 0, textAlign: "center" }}>
@@ -433,7 +440,18 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
 
       {v.io !== null && (
         <section className={`cg-mano${v.mioTurno && inRound ? " cg-mano-turno" : ""}`} aria-label={t("tuaMano")}>
-          <h3 className="cg-mano-titolo">{tc(v.mioTurno && inRound ? "manoTitoloTurno" : "manoTitolo")}</h3>
+          {compito ? (
+            <h3 className="cg-mano-titolo" aria-label={tc("manoTitoloCompito", { compito: compito.lungo })}>
+              <span className="cg-solo-stretto" aria-hidden="true">
+                {tc("manoTitoloCompito", { compito: compito.breve })}
+              </span>
+              <span className="cg-solo-largo" aria-hidden="true">
+                {tc("manoTitoloCompito", { compito: compito.lungo })}
+              </span>
+            </h3>
+          ) : (
+            <h3 className="cg-mano-titolo">{tc("manoTitolo")}</h3>
+          )}
           {gruppiMano.length > 0 && !gruppo && (
             <button type="button" className="btn" onClick={() => setGruppo({ ids: [] })}>
               <Copy size={18} aria-hidden="true" /> {t("piuCarteBtn")}

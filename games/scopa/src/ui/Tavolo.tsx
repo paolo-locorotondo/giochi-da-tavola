@@ -152,7 +152,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   return (
     <section className="schermata allineata sc-tavolo">
       <div className="sc-testa">
-        <p className="sc-stato" role="status" aria-live="polite">
+        <p className={`sc-stato${inRound && v.mioTurno ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
           {stato}
         </p>
         <p className="sc-sotto">
@@ -196,6 +196,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           riordino={false}
           disabilitata={() => !v.mioTurno}
           diTurno={v.mioTurno}
+          turno={v.mioTurno ? (scelta ? { breve: t("compitoPrendiBreve"), lungo: t("compitoPrendi") } : { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }) : undefined}
           riepilogo={
             io && (
               <span className="sc-riepilogo-mano">

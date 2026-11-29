@@ -9,6 +9,12 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.1] - 2026-11-29
+
+### Modificato
+
+- **Scopa e Ultima!, il turno lo dice la mano** (come Burraco): la riga «Tocca a te» in alto sparisce durante il proprio turno e il titolo della mano dice cosa fare, breve sul telefono e per intero sugli schermi larghi. Scopa: «gioca una carta», poi «prendi o posa» dopo aver scelto la carta. Ultima!: «gioca o pesca», poi «gioca o passa» dopo aver pescato. Per i lettori di schermo la riga in alto resta.
+
 ## [0.34.0] - 2026-11-29
 
 ### Aggiunto
