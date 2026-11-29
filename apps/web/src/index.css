@@ -30,11 +30,20 @@ body {
 /* Sezione «Velocità dei bot» sotto il tavolo dei giochi di carte: stesso distacco delle altre sezioni. */
 .velocita-bot { margin-top: 1rem; }
 
+/* Schermo largo: la scelta della velocità resta a larghezza di barra di pulsanti, al centro (breakpoint 48rem). */
+@media (min-width: 48rem) {
+  .velocita-bot {
+    width: 100%;
+    max-width: var(--larghezza-pulsanti);
+    margin-inline: auto;
+  }
+}
+
 .app {
-  max-width: 32rem;
+  max-width: var(--larghezza-app);
   margin: 0 auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: max(1.5rem, env(safe-area-inset-top)) max(var(--margine-app), env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(var(--margine-app), env(safe-area-inset-left));
 }
 
 h1 {
@@ -86,8 +95,8 @@ h1 {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: calc(-1 * max(1.5rem, env(safe-area-inset-top))) -1rem 0;
-  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.75rem;
+  margin: calc(-1 * max(1.5rem, env(safe-area-inset-top))) calc(-1 * var(--margine-app)) 0;
+  padding: max(0.75rem, env(safe-area-inset-top)) var(--margine-app) 0.75rem;
   background: var(--bg);
   border-bottom: var(--bw) solid var(--bd);
 }
@@ -520,6 +529,19 @@ a.tema-btn {
   gap: 0.75rem;
 }
 
+/* Tablet: due colonne; PC: tre (i breakpoint 48rem e 64rem si scrivono a mano, vedi tema.css) */
+@media (min-width: 48rem) {
+  .lista-giochi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .lista-giochi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Riga dell'elenco: il gioco (link) e, staccato a destra, il libro del regolamento */
 .riga-gioco {
   display: flex;
@@ -530,6 +552,7 @@ a.tema-btn {
 .riga-gioco > .gioco {
   flex: 1;
   min-width: 0;
+  align-self: stretch; /* schede della stessa altezza nelle righe a più colonne */
 }
 
 .gioco {
@@ -736,7 +759,7 @@ a.tema-btn {
 
 /*
  * Pulsanti dell'ordinamento, fissi in fondo allo schermo: si salva senza scorrere fino alla fine.
- * Larghi quanto il contenuto (32rem al massimo); la pagina lascia sotto lo spazio che occupano,
+ * Larghi quanto il contenuto; la pagina lascia sotto lo spazio che occupano,
  * così non coprono mai l'ultimo gioco. Stile dei pulsanti dell'app, in griglia.
  */
 .ordina-azioni {
@@ -748,9 +771,11 @@ a.tema-btn {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  max-width: 32rem;
+  max-width: var(--larghezza-app);
   margin: 0 auto;
-  padding: 0.6rem max(1rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  /* sopra 48rem i pulsanti restano a larghezza di barra di pulsanti, al centro */
+  padding: 0.6rem max(var(--margine-app), env(safe-area-inset-right), calc((100% - var(--larghezza-pulsanti)) / 2)) max(0.6rem, env(safe-area-inset-bottom))
+    max(var(--margine-app), env(safe-area-inset-left), calc((100% - var(--larghezza-pulsanti)) / 2));
   background: var(--bg);
   border-top: var(--bw) solid var(--bd);
   box-shadow: var(--sh);

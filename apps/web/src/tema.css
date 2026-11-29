@@ -14,6 +14,19 @@
   --tocco: 44px;
   --durata-tocco: 120ms;
   --durata-apri: 200ms;
+  /* Larghezze (schermo largo). Le media query non leggono var(): i breakpoint 48rem (tablet) e 64rem (PC)
+     si scrivono a mano nei CSS e sono elencati nella skill ui-giochi-da-tavola. */
+  --larghezza-app: 120rem; /* tetto di sicurezza per monitor ultra-larghi; sotto usa tutta la finestra */
+  --larghezza-testo: 40rem; /* testi lunghi: regole, registri, avvisi */
+  --larghezza-form: 32rem; /* form e schermate di configurazione */
+  --larghezza-pulsanti: 40rem; /* barre di pulsanti: 3-4 per riga al massimo */
+  --margine-app: 1rem; /* margine laterale della pagina (sale a 2rem da 48rem) */
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --margine-app: 2rem;
+  }
 }
 
 /* Tavolo · scuro */

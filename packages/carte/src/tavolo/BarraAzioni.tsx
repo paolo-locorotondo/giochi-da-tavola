@@ -17,8 +17,40 @@ export interface AzioneTavolo {
   piena?: boolean;
   /** Nome parlato, se diverso dal testo visibile (es. «Scarta sette di cuori» per «Scarta»). */
   nomeAria?: string;
+  /**
+   * Sul telefono (sotto i 30rem) il pulsante mostra solo l'icona: il testo resta come nome per i lettori di schermo.
+   * Serve a stare nello spazio accanto al titolo della mano. Richiede `icona`.
+   */
+  soloIconaStretto?: boolean;
   /** Id di un testo che spiega l'azione (`aria-describedby`). */
   descrittaDa?: string;
+}
+
+/** Una riga compatta di azioni (dentro `Mano`, accanto al titolo): pulsanti da 44 px, con testo o solo icona. */
+export function AzioniCompatte({ azioni, etichetta }: PropsBarraAzioni) {
+  if (azioni.length === 0) return null;
+  return (
+    <div className="cg-azioni-compatte" role="group" aria-label={etichetta}>
+      {azioni.map((a) => (
+        <button
+          key={a.id}
+          type="button"
+          className={`cg-azione cg-azione-${a.variante ?? "secondaria"} cg-azione-compatta${a.soloIconaStretto && a.icona ? " cg-solo-icona" : ""}`}
+          disabled={a.disabilitata}
+          aria-label={a.nomeAria ?? (a.soloIconaStretto ? a.etichetta : undefined)}
+          aria-describedby={a.descrittaDa}
+          onClick={a.onTocca}
+        >
+          {a.icona && (
+            <span className="cg-azione-icona" aria-hidden="true">
+              {a.icona}
+            </span>
+          )}
+          <span className="cg-azione-testo">{a.etichetta}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export interface PropsBarraAzioni {

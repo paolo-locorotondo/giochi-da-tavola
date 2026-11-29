@@ -206,3 +206,21 @@
   justify-content: center;
   margin-top: 1.25rem;
 }
+
+/*
+ * Schermo largo: le schermate (form, configurazioni, esiti) restano a larghezza di form, al centro della
+ * pagina; i tavoli di carte e i tabelloni usano tutta la larghezza. Breakpoint 48rem, vedi tema.css.
+ */
+@media (min-width: 48rem) {
+  .schermata {
+    width: 100%;
+    max-width: var(--larghezza-form);
+    margin-inline: auto;
+  }
+
+  .schermata.sc-tavolo,
+  .schermata.ul-tavolo,
+  .schermata.bu-tavolo {
+    max-width: none;
+  }
+}

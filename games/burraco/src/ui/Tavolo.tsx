@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, Bot, Plus } from "lucide-react";
+import { ArrowDownToLine, Bell, Bot, Layers, Plus, X } from "lucide-react";
 import { CARTE_PER_RIGA, CartaGrafica, Mano, Ventaglio, dizionariCarte, impaginaMano, nomeCarta, type OrdineMano } from "@gdt/carte";
-import { BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { valorePunti, type Carta } from "../carte";
@@ -127,6 +127,23 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const [conferma, setConferma] = useState<"mazzo" | "scarti" | null>(null);
   /** Il riquadro con tutta la pila degli scarti (pulsante «i»). */
   const [vediScarti, setVediScarti] = useState(false);
+  /**
+   * Quando diventa il mio turno la pagina scorre fino a mostrare mazzo, scarti e la mia mano (dal centro del tavolo
+   * in giù): le combinazioni possono essere tante, quindi non tutto sta in una schermata, ma quello che serve per
+   * muovere sì. Una volta per turno, solo se la parte non è già visibile; con il movimento ridotto senza animazione.
+   */
+  const centroRif = useRef<HTMLDivElement>(null);
+  const mioTurnoAdesso = v.fase === "partita" && v.fineMano === null && v.mioTurno;
+  useEffect(() => {
+    if (!mioTurnoAdesso) return;
+    const el = centroRif.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const visibile = r.top >= 0 && r.top < window.innerHeight * 0.5;
+    if (visibile) return;
+    const ridotto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: ridotto ? "auto" : "smooth" });
+  }, [mioTurnoAdesso]);
   const chiudiScarti = useCallback(() => setVediScarti(false), []);
   useEffect(() => {
     const prima = precedenti.current;
@@ -153,9 +170,20 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const stato = (() => {
     if (v.fase === "fine") return t("fineTitolo");
     if (v.fase === "fineMano") return t("fineManoTitolo");
+    // Quando tocca a me lo dice la mia mano (con cosa fare): qui resta il nome di chi gioca solo per gli altri turni.
     if (v.mioTurno) return v.fasePasso === "pescare" ? t("toccaATePesca") : t("toccaATeGioca");
     return t("toccaANome", { nome: nome(v.turno) });
   })();
+  /** Posso ancora calare o attaccare qualcosa? Lo dice il server (regole di chiusura comprese): se no, resta lo scarto. */
+  const possoCalare = gioca && v.possoCalare;
+  const compito =
+    !inMano || !v.mioTurno
+      ? undefined
+      : pesca
+        ? { breve: t("compitoPescaBreve"), lungo: t("compitoPesca") }
+        : possoCalare
+          ? { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }
+          : { breve: t("compitoScartaBreve"), lungo: t("compitoScarta") };
 
   const nomeSquadra = (sq: number) =>
     mia !== null ? (sq === mia ? t("noi") : t("loro")) : v.nomi.filter((n) => n.squadra === sq).map((n) => n.nome).join(" · ");
@@ -217,22 +245,40 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   }
 
   const azioni: AzioneTavolo[] = [];
+  /** Cala, Scarta e Togli la scelta: stanno nella riga della mano (sul telefono solo con l'icona) per non dover scorrere. */
+  const azioniMano: AzioneTavolo[] = [];
   if (v.io !== null && inMano) {
     if (confermaChiusura && unaScelta) {
       azioni.push({ id: "si-chiudi", etichetta: t("siChiudiMano"), variante: "primaria", larga: false, onTocca: scarta });
       azioni.push({ id: "annulla", etichetta: t("annulla"), onTocca: () => setConfermaChiusura(false) });
     } else {
-      azioni.push({ id: "cala", etichetta: t("cala"), variante: gioca && lettura ? "primaria" : "secondaria", larga: false, disabilitata: !gioca || !lettura, onTocca: cala });
-      azioni.push({
+      azioniMano.push({
+        id: "cala",
+        etichetta: t("cala"),
+        icona: <Layers size={18} />,
+        soloIconaStretto: true,
+        variante: gioca && lettura ? "primaria" : "secondaria",
+        disabilitata: !gioca || !lettura,
+        onTocca: cala,
+      });
+      azioniMano.push({
         id: "scarta",
         etichetta: chiudeScartando ? t("chiudiMano") : t("scarta"),
+        icona: <ArrowDownToLine size={18} />,
+        soloIconaStretto: true,
         nomeAria: !chiudeScartando && unaScelta ? t("scartaAria", { carta: nomeCarta(tc, unaScelta) }) : undefined,
         variante: gioca && unaScelta ? "primaria" : "secondaria",
-        larga: false,
         disabilitata: !gioca || !unaScelta,
         onTocca: scarta,
       });
-      azioni.push({ id: "deseleziona", etichetta: t("deseleziona"), disabilitata: scelte.length === 0, onTocca: () => setScelte([]) });
+      azioniMano.push({
+        id: "deseleziona",
+        etichetta: t("deseleziona"),
+        icona: <X size={18} />,
+        soloIconaStretto: true,
+        disabilitata: scelte.length === 0,
+        onTocca: () => setScelte([]),
+      });
     }
   }
   if (inMano && v.host && c.conBot && turnoGiocatore) {
@@ -254,7 +300,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <p className="muted bu-riga-mano">
           {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
         </p>
-        <p className="bu-stato" role="status" aria-live="polite">
+        <p className={`bu-stato${v.mioTurno && inMano ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
           {stato}
         </p>
       </div>
@@ -290,7 +336,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             etichettaGruppo={etichettaGruppo(mie)}
             gruppiEvidenziati={indiciAttaccabili}
           />
-          <div className="bu-centro">
+          <div className="bu-centro" ref={centroRif}>
             <ZonaCarte
               titolo={t("tallone")}
               disposizione="pila"
@@ -388,6 +434,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <Mano
           ventaglio
           dimensione="grande"
+          cartePerRiga={14}
           carte={v.carte}
           selezione={scelte}
           onSeleziona={setScelte}
@@ -395,6 +442,8 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           onOrdine={scriviOrdine}
           nuove={nuove}
           diTurno={inMano && v.mioTurno}
+          turno={compito}
+          azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
         />
       )}
 
@@ -402,7 +451,9 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         <div className="bu-barra">
           <p className="bu-anteprima" aria-live="polite">
             {carteScelte.length === 0
-              ? t("selezione", { n: 0 })
+              ? gioca
+                ? t("finisciScartando")
+                : t("selezione", { n: 0 })
               : `${t("selezione", { n: carteScelte.length })} · ${
                   lettura ? testoAnteprima(t, tc, lettura) : carteScelte.length < 3 ? t("anteprimaPoche") : t("anteprimaNonValida")
                 }`}

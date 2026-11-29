@@ -1,5 +1,5 @@
 import { MAX_CARATTERI_NOME, creaRng, limitaTesto, type GiocoOnline, type Rng } from "@gdt/engine";
-import { eseguiMossa, mossaBotLivello, type Livello } from "../bot";
+import { eseguiMossa, mossaBotLivello, puoCalare, type Livello } from "../bot";
 import { LIVELLI } from "../bot";
 import type { Carta } from "../carte";
 import type { Combinazione } from "../combinazioni";
@@ -263,6 +263,8 @@ export interface Vista {
   fasePasso: "pescare" | "giocare" | null;
   /** Posso prendere il monte adesso (con la pila bloccata dipende dalla mia mano). */
   possoPrendere: boolean;
+  /** Posso ancora calare o attaccare qualcosa (regole di chiusura comprese)? Se no, resta solo lo scarto. */
+  possoCalare: boolean;
   pilaBloccata: boolean;
   /** Carta che non posso riscartare subito. */
   vietata: number | null;
@@ -306,6 +308,7 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
     mioTurno,
     fasePasso: mioTurno && p ? p.fase : null,
     possoPrendere: mioTurno && p !== null && posto !== null ? puoPrendere(p, posto) : false,
+    possoCalare: mioTurno && p !== null && posto !== null ? puoCalare(p, posto) : false,
     pilaBloccata: p ? pilaBloccata(p) : false,
     vietata: mioTurno && p ? p.vietata : null,
     eventi: p ? p.eventi : [],

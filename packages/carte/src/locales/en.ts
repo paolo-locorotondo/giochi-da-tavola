@@ -2,7 +2,9 @@ import type { Dizionario } from "@gdt/i18n";
 import type { it } from "./it";
 
 export const en: Dizionario<typeof it> = {
-  manoTitoloTurno: { one: "Your hand (your turn): {n} card", other: "Your hand (your turn): {n} cards" },
+  manoTitoloCompito: "Your turn: {compito}",
+  manoCarteInMano: { one: "1 card in hand", other: "{n} cards in hand" },
+  manoTitoloTurno: "Your hand (your turn)",
   postoCarte: { zero: "no cards", one: "1 card", other: "{n} cards" },
   postoDiTurno: "Turn",
   postoNonCollegato: "Offline",
@@ -58,7 +60,7 @@ export const en: Dizionario<typeof it> = {
   cartaSelezionata: "{carta}, selected",
   cartaNuova: "{carta}, new",
   jollyScritta: "JOKER",
-  manoTitolo: { one: "Your hand: {n} card", other: "Your hand: {n} cards" },
+  manoTitolo: "Your hand",
   manoVuota: "No cards in hand.",
   manoOrdina: "Sort",
   manoOrdineAria: "Order: {ordine}. Tap to sort {altro}",
@@ -67,4 +69,5 @@ export const en: Dizionario<typeof it> = {
   manoPerSeme: "By suit",
   manoPerValore: "By rank",
   manoSelezionate: { zero: "No cards selected", one: "1 card selected", other: "{n} cards selected" },
+  manoRiga: "{carte} · {scelte}",
 };

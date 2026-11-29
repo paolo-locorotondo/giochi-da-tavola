@@ -60,6 +60,8 @@
 
 /* Centro: mazzo, scarti e il pulsante «i» */
 .bu-centro {
+  /* Quando tocca a me la pagina scorre fin qui: lascio spazio per la barra fissa in alto. */
+  scroll-margin-top: 5rem;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;

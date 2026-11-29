@@ -928,3 +928,22 @@ div.dl-zona {
     transform: none;
   }
 }
+
+/* Schermo largo (breakpoint 48rem): le istruzioni e i pulsanti restano a larghezza di lettura, al centro.
+   I mini giochi non cambiano: crescono con lo spazio (100cqw / 100cqh) già nelle loro regole. */
+@media (min-width: 48rem) {
+  .dl-corpo > .dl-regola,
+  .dl-corpo > .dl-dettagli,
+  .dl-corpo > .muted {
+    width: 100%;
+    max-width: var(--larghezza-testo);
+    align-self: center;
+  }
+
+  .dl-corpo > .dl-grande,
+  .dl-corpo > .dl-azioni {
+    width: 100%;
+    max-width: var(--larghezza-form);
+    align-self: center;
+  }
+}

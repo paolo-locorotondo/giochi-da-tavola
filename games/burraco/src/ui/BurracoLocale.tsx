@@ -210,6 +210,10 @@ function Partita({
 }) {
   const t = usaT(dizionari);
   const [errore, setErrore] = useState<string | null>(null);
+  /** Errore del passo di un bot: si mostra in alto (non è una mossa mia) e il bot riprova. */
+  const [erroreBot, setErroreBot] = useState<string | null>(null);
+  /** Cresce a ogni tentativo fallito di un bot: fa ripartire l'effetto anche se lo stato non è cambiato. */
+  const [tentativo, setTentativo] = useState(0);
   const [conferma, setConferma] = useState(false);
   /** Sempre l'ultima partita: i passi dei bot e i miei non devono sovrapporsi. */
   const corrente = useRef(partita);
@@ -221,13 +225,17 @@ function Partita({
     const id = setTimeout(() => {
       try {
         onPartita(muoviBot(corrente.current));
+        setErroreBot(null);
       } catch (e) {
-        setErrore(e instanceof Error ? e.message : "sconosciuto");
+        // Il passo non è riuscito e lo stato non cambia: senza riprovare il bot resterebbe fermo per sempre.
+        console.error("Burraco, passo del bot non riuscito:", e);
+        setErroreBot(e instanceof Error ? e.message : "sconosciuto");
+        setTentativo((n) => n + 1);
       }
     }, pausaBot(partita, velocita));
     return () => clearTimeout(id);
-    // Si riparte a ogni cambio di stato (nuovo passo) o di velocità.
-  }, [partita.stato, velocita]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Si riparte a ogni cambio di stato (nuovo passo), di velocità o dopo un tentativo fallito.
+  }, [partita.stato, velocita, tentativo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gli errori transitori spariscono dopo qualche secondo.
   useEffect(() => {
@@ -249,6 +257,11 @@ function Partita({
   const turnoBot = botDiTurno(partita);
   return (
     <>
+      {erroreBot && (
+        <p className="errore" role="alert">
+          {testoMessaggio(t, erroreBot)}
+        </p>
+      )}
       {turnoBot !== null && (
         <p className="avviso" role="status">
           {t("botPensa", { nome: v.nomi.find((n) => n.posto === turnoBot)?.nome ?? "" })}

@@ -298,6 +298,37 @@
 
 .cg-azione:active:not(:disabled) { transform: translateY(2px); }
 
+/* Azioni compatte (accanto al titolo della mano): pulsanti da 44 px, a capo se non stanno. */
+.cg-azioni-compatte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cg-azione-compatta {
+  min-height: var(--tocco);
+  min-width: var(--tocco);
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+.cg-azioni-compatte .cg-azione-primaria { grid-column: auto; }
+
+/* Telefono: i pulsanti con icona mostrano solo l'icona (il testo resta come nome per i lettori di schermo). */
+@media (max-width: 29.99rem) {
+  .cg-azione-compatta.cg-solo-icona { padding: 0; }
+  .cg-azione-compatta.cg-solo-icona .cg-azione-testo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* L'icona sta in un riquadro che la centra sulla riga del testo (altrimenti l'SVG si appoggia alla linea di base). */
 .cg-azione-icona { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
 .cg-azione-icona > svg { display: block; }
@@ -418,4 +449,13 @@
 @media (prefers-reduced-motion: reduce) {
   .cg-posto, .cg-segnaposto, .cg-azione { transition: none; }
   .cg-colonna-btn:active, .cg-pila-btn:active { transform: none; }
+}
+
+/* Schermo largo: la barra azioni non si stira, 3-4 pulsanti per riga al massimo, centrata (breakpoint 48rem). */
+@media (min-width: 48rem) {
+  .cg-azioni {
+    width: 100%;
+    max-width: var(--larghezza-pulsanti);
+    margin-inline: auto;
+  }
 }
