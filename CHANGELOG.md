@@ -9,6 +9,20 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.33.0] - 2026-11-29
+
+### Aggiunto
+
+- **Schermo largo (tablet e PC)**: l'app usa tutta la larghezza della pagina (tetto di sicurezza 120rem), sul telefono resta com'era. Lista giochi a 2 colonne da 768 px e a 3 da 1024 px; form e configurazioni a larghezza di modulo, centrati; barre di pulsanti e «Velocità dei bot» non si stirano. Tris con il tabellone più grande, Duello Lampo con istruzioni a larghezza di lettura. Token `--larghezza-app`, `--larghezza-testo`, `--larghezza-form`, `--larghezza-pulsanti`, `--margine-app`; progetti e2e `largo-scuro` / `largo-chiaro` (1280×800), senza snapshot ancora.
+- **Mano a ventaglio adattiva**: le carte «grandi» crescono con lo spazio della mano (72, 80, 96, 112 px) e la mano va a capo in base alla larghezza vera, mai oltre il bordo (Burraco fino a 14 carte per riga sul PC).
+
+### Modificato
+
+- **Burraco, tutto in una schermata**: «Cala», «Scarta» e «Togli la scelta» stanno nella riga del titolo della mano (sul telefono solo con l'icona); il titolo dice cosa fare (`pesca` / `cala o scarta` / `scarta`, per intero sugli schermi larghi, «scarta» quando le regole non lasciano calare nulla) e la riga «Tocca a te» in alto sparisce durante il proprio turno; quando tocca a te la pagina scorre fino a mazzo, scarti e mano. I bot riprovano se un loro passo non riesce.
+- **Numero di carte in mano** sotto la mano («11 carte in mano · nessuna carta selezionata») e non più nel titolo, in Burraco, Scopa e Ultima!.
+- **Ultima!**: sul telefono scarto e mazzo più piccoli e affiancati; tolto l'ovale «Colore in corso» (il colore si legge sulla carta scoperta), il verso resta con una freccia.
+- Interno: `AzioniCompatte` e `soloIconaStretto` in `@gdt/carte/tavolo`, `turno` e `azioni` in `Mano`, `useCartePerRiga` / `carteCheStanno` (con test), `possoCalare` nella vista di Burraco. Ancora sul `@media 30rem`: le colonne delle combinazioni di Burraco e le carte fuori dal ventaglio (`carte.css`).
+
 ## [0.32.0] - 2026-11-27
 
 ### Aggiunto
