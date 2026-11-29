@@ -35,6 +35,13 @@
 /* Il tavolo, i posti, la mano e le azioni sono di @gdt/carte/tavolo. Qui restano solo l'aiuto e il rifiuto. */
 .sc-aiuto { margin: 0; }
 
+/* Riepilogo della mano con il pulsante «i» (punti e prese durante il round) */
+.sc-riepilogo-mano { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.sc-pannello-punti { display: grid; gap: 0.6rem; }
+.sc-pannello-punti p, .sc-pannello-punti h4 { margin: 0; }
+.sc-pannello-punti h4 { font-family: var(--font-titoli); font-size: 0.95rem; }
+.sc-altro { overflow-wrap: anywhere; }
+
 /* Riepilogo */
 .sc-riepilogo {
   display: grid;

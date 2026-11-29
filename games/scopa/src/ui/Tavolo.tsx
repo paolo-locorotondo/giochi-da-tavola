@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, Bot } from "lucide-react";
 import { Mano, dizionariCarte, nomeCarta, type Carta } from "@gdt/carte";
-import { BarraAzioni, RegistroEventi, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { avanza } from "../logica";
 import type { Vista } from "../online";
 import { Riepilogo, nomeSquadra } from "./Riepilogo";
+import { PannelloPunti } from "./PannelloPunti";
 import { carteDiPresa, presaPronta, toccaTavolo } from "./composizione";
 import { testoEvento } from "./testoEvento";
 
@@ -99,6 +100,9 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   };
 
   const io = v.nomi.find((n) => n.posto === v.io);
+  /** Il riquadro dei punti e delle mie prese (pulsante «i» accanto al riepilogo della mano). */
+  const [vediPunti, setVediPunti] = useState(false);
+  const chiudiPunti = useCallback(() => setVediPunti(false), []);
   const turnoGiocatore = v.nomi.find((n) => n.posto === v.turno);
   const a4 = v.nomi.length === 4;
 
@@ -173,6 +177,11 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             onTocca={scelta ? toccaTerra : undefined}
           />
           {scelta && combinazioni.length === 0 && <SegnapostoPosa onTocca={() => gioca()} />}
+          {vediPunti && v.io !== null && (
+            <RiquadroDettaglio titolo={t("puntiInfo")} onChiudi={chiudiPunti}>
+              <PannelloPunti v={v} />
+            </RiquadroDettaglio>
+          )}
         </TavoloCarte>
       )}
 
@@ -187,7 +196,14 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           riordino={false}
           disabilitata={() => !v.mioTurno}
           diTurno={v.mioTurno}
-          riepilogo={io && `${t("mazzo", { n: v.mazzo })} · ${t("preseN", { n: io.prese })} · ${t("scopeN", { n: io.scope })}`}
+          riepilogo={
+            io && (
+              <span className="sc-riepilogo-mano">
+                <span>{`${t("mazzo", { n: v.mazzo })} · ${t("preseN", { n: io.prese })} · ${t("scopeN", { n: io.scope })}`}</span>
+                <BottoneInfo titolo={t("puntiInfo")} aperto={vediPunti} onTocca={() => setVediPunti((a) => !a)} />
+              </span>
+            )
+          }
         />
       )}
 

@@ -222,6 +222,8 @@ export interface Vista {
   miaSquadra: Squadra | null;
   /** La mia mano; vuota per chi guarda. */
   mano: Carta[];
+  /** Le MIE prese durante il round (quelle degli altri restano coperte fino al riepilogo): serve al pannello «i». */
+  miePrese: Carta[];
   /** Le prese possibili per ogni carta della mia mano (vuoto = resta sul tavolo): serve a scegliere la presa. Solo nel mio turno. */
   prese: Record<number, number[][]>;
   tavolo: Carta[];
@@ -264,6 +266,7 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
     squadre: s.squadre,
     miaSquadra: posto !== null ? s.squadre[posto - 1]! : null,
     mano,
+    miePrese: p && posto !== null && !p.fine ? p.prese[posto - 1]! : [],
     prese,
     tavolo: p ? p.tavolo : [],
     mazzo: p ? p.mazzo.length : 0,
