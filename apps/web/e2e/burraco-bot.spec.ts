@@ -35,29 +35,30 @@ test("burraco contro i bot: una mano a 4 si gioca fino in fondo, anche offline",
   await controllaMobile(page);
 
   // Io: pesco, scarto la prima carta. I bot (anche il mio compagno) fanno il resto.
-  // Un limite di tempo (non di giri) e una sola attesa per giro: il test non resta mai appeso.
-  const finita = page.getByRole("heading", { name: "Partita finita" });
+  // Lo stato si legge con una sola page.evaluate per giro, che non aspetta niente: isEnabled e
+  // getAttribute di Playwright invece aspettano che l'elemento esista (senza actionTimeout per sempre),
+  // e la pila del mazzo esiste solo quando tocca a me pescare. Ogni azione ha un timeout esplicito.
+  const pila = /^Mazzo, \d+ carte?: tocca per pescare/;
   const inizio = Date.now();
-  while (Date.now() - inizio < 240_000 && !(await finita.isVisible())) {
-    await page
-      .getByText(/Partita finita|Tocca a te/)
-      .first()
-      .waitFor({ state: "visible", timeout: 3000 })
-      .catch(() => {});
-    if (await finita.isVisible()) break;
-    const pesca = page.getByRole("button", { name: /^Mazzo, \d+ carte?: tocca per pescare/ });
-    if (await pesca.isEnabled().catch(() => false)) {
-      await pesca.click({ timeout: 1000 }).catch(() => {});
-      await page.getByRole("button", { name: "Pesca dal mazzo" }).click({ timeout: 3000 }).catch(() => {});
-      continue;
-    }
-    if (await page.getByText(/Tocca a te: cala, attacca o scarta/).isVisible().catch(() => false)) {
+  while (Date.now() - inizio < 240_000) {
+    const stato = await page.evaluate((sorgente) => {
+      const re = new RegExp(sorgente);
+      const bottoni = [...document.querySelectorAll("button")];
+      if ([...document.querySelectorAll("h1, h2, h3")].some((h) => h.textContent?.trim() === "Partita finita")) return "fine";
+      if (bottoni.some((b) => b.textContent?.trim() === "Pesca dal mazzo")) return "conferma";
+      if (bottoni.some((b) => re.test(b.getAttribute("aria-label") ?? "") && !b.disabled)) return "pesca";
+      if (document.body.innerText.includes("Tocca a te: cala, attacca o scarta")) return "gioca";
+      return "attesa";
+    }, pila.source);
+    if (stato === "fine") break;
+    if (stato === "attesa") await page.waitForTimeout(150);
+    else if (stato === "pesca") await page.getByRole("button", { name: pila }).click({ timeout: 1500 }).catch(() => {});
+    else if (stato === "conferma") await page.getByRole("button", { name: "Pesca dal mazzo" }).click({ timeout: 1500 }).catch(() => {});
+    else {
       const prima = page.locator(".cg-ventaglio button").first();
-      if ((await prima.getAttribute("aria-pressed").catch(() => null)) === "false") await prima.click({ position: { x: 16, y: 24 }, timeout: 1000 }).catch(() => {});
-      const scarta = page.getByRole("button", { name: /^Scarta |^Chiudi la mano/ });
-      if (await scarta.isEnabled().catch(() => false)) await scarta.click({ timeout: 1000 }).catch(() => {});
-      const si = page.getByRole("button", { name: "Sì, chiudi" });
-      if (await si.isVisible().catch(() => false)) await si.click({ timeout: 1000 }).catch(() => {});
+      if ((await prima.getAttribute("aria-pressed", { timeout: 1000 }).catch(() => null)) === "false") await prima.click({ position: { x: 16, y: 24 }, timeout: 1500 }).catch(() => {});
+      await page.getByRole("button", { name: /^Scarta |^Chiudi la mano/ }).click({ timeout: 1500 }).catch(() => {});
+      await page.getByRole("button", { name: "Sì, chiudi" }).click({ timeout: 300 }).catch(() => {});
     }
   }
   await expect(page.getByRole("heading", { name: "Partita finita" })).toBeVisible();

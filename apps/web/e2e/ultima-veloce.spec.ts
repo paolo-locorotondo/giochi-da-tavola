@@ -70,7 +70,7 @@ test("ultima veloce: Anna apre, Bruno e Carla entrano, Anna apre con 3 su 4", as
 
     // L'organizzatore apre prima che la stanza sia piena.
     await anna.getByRole("button", { name: "Apri adesso con 3 giocatori" }).click();
-    for (const p of pagine) await expect(p.getByRole("heading", { name: "La tua mano" })).toBeVisible();
+    for (const p of pagine) await expect(p.getByRole("group", { name: "La tua mano" })).toBeVisible();
     // 7 carte, o 9 se la prima carta scoperta è un +2 (il primo giocatore ne pesca 2).
     await expect.poll(async () => anna.locator(".ul-mano .ul-carta").count()).toBeGreaterThanOrEqual(7);
   } finally {
@@ -90,7 +90,7 @@ test("ultima veloce: la partita parte da sola quando la stanza è piena", async 
       await allaPartitaVeloce(p, nome);
       await p.getByRole("button", { name: "Entra nella stanza" }).click();
     }
-    for (const p of pagine) await expect(p.getByRole("heading", { name: "La tua mano" })).toBeVisible();
+    for (const p of pagine) await expect(p.getByRole("group", { name: "La tua mano" })).toBeVisible();
   } finally {
     await chiudi();
   }

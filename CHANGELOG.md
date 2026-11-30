@@ -11,6 +11,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ### Interno
 
+- **Test e2e riallineati all'interfaccia attuale**: screenshot di riferimento rigenerati (campi con contatore, tavoli di Burraco, Scopa e Ultima!, sale veloci) e primi riferimenti dei progetti a schermo largo (`largo-*`); selettori corretti per i Dadi (`.dado-esito`), la pesca di Burraco (pila del mazzo) e «La tua mano» di Ultima! (ora un `group`); il ciclo del test lungo di Burraco non resta più appeso su `isEnabled()`.
+
 - **`decisioni.md`, punti aperti**: i FATTO sono tutti nella sezione «Fatti», i TODO riletti sul codice (Impostore partita veloce, branch, punteggi accanto ai posti, ventaglio di Scopa).
 
 ## [0.34.8] - 2026-11-30
