@@ -12,7 +12,7 @@ export const en: Dizionario<typeof it> = {
   ],
   regolamentoNote: [
     "Levels against the phone: easy plays at random, medium often slips, hard never loses.",
-    "The score stays until you change mode or tap “Reset the score”.",
+    "The score stays until you change mode, level or sign, or tap “Reset the score”.",
   ],
   modalita: "How do you play?",
   contro: "Against the phone",

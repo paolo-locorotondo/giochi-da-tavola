@@ -9,7 +9,7 @@ export const it = {
   ],
   regolamentoNote: [
     "Livelli contro il telefono: facile gioca a caso, medio sbaglia spesso, difficile non perde mai.",
-    "Il punteggio resta finché non cambi modalità o tocchi «Azzera il punteggio».",
+    "Il punteggio resta finché non cambi modalità, livello o segno, o tocchi «Azzera il punteggio».",
   ],
   modalita: "Come giochi?",
   contro: "Contro il telefono",

@@ -9,9 +9,16 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.34.8] - 2026-11-30
+
+### Corretto
+
+- **Lupus, regolamento**: il passo della notte elenca i ruoli nell'ordine in cui il narratore li chiama (medium, massoni, gufo, medico, veggente, lupi, mitomane), in italiano e in inglese.
+- **Tris, regolamento**: il punteggio resta finché non cambi modalità, livello o segno, o azzeri; il testo ora lo dice (italiano e inglese).
+
 ### Interno
 
-- **Documentazione allineata al codice**: README di `@gdt/carte` e skill `ui-giochi-da-tavola` aggiornati; altri documenti in revisione.
+- **Documentazione allineata al codice**: README di tutti i giochi e di `@gdt/carte`, `decisioni`, `architettura-tecnica`, `sviluppo`, `test`, guida di deploy, piani e skill `ui-giochi-da-tavola` riportati allo stato attuale.
 
 ## [0.34.7] - 2026-11-29
 
