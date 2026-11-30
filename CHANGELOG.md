@@ -9,6 +9,10 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+### Interno
+
+- **`decisioni.md`, punti aperti**: i FATTO sono tutti nella sezione «Fatti», i TODO riletti sul codice (Impostore partita veloce, branch, punteggi accanto ai posti, ventaglio di Scopa).
+
 ## [0.34.8] - 2026-11-30
 
 ### Corretto
