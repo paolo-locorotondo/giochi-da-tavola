@@ -10,8 +10,8 @@ test("dadi: si sceglie il dado, si lancia e il risultato entra nello storico", a
 
   await page.getByRole("button", { name: "Lancia" }).click();
   await expect(page.getByRole("button", { name: "Lancia" })).toBeDisabled();
-  await expect(page.getByRole("status")).toHaveText("Lancio in corso…");
-  await expect(page.getByRole("status")).toHaveText(/^Risultato: [1-6]$/);
+  await expect(page.locator(".dado-esito")).toHaveText("Lancio in corso…");
+  await expect(page.locator(".dado-esito")).toHaveText(/^Risultato: [1-6]$/);
   await expect(page.locator(".dadi-storico .chip")).toHaveCount(1);
   await schermata(page, "risultato");
 
@@ -27,7 +27,7 @@ test("dadi: con due valori personalizzati diventa una moneta", async ({ page }) 
   await expect(page.locator(".dado-moneta")).toBeVisible();
   await expect(page.getByRole("button", { name: "Lancia" })).toBeEnabled();
   await page.getByRole("button", { name: "Lancia" }).click();
-  await expect(page.getByRole("status")).toHaveText(/^Risultato: (Sì|No)$/);
+  await expect(page.locator(".dado-esito")).toHaveText(/^Risultato: (Sì|No)$/);
   await schermata(page, "moneta");
 
   await page.getByLabel("Valori, uno per riga").fill("Sì\nNo\nForse");
@@ -46,7 +46,7 @@ test("dadi: con riduci movimento il risultato è immediato", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/dadi");
   await page.getByRole("button", { name: "Lancia" }).click();
-  await expect(page.getByRole("status")).toHaveText(/^Risultato: [1-6]$/);
+  await expect(page.locator(".dado-esito")).toHaveText(/^Risultato: [1-6]$/);
 });
 
 test("dadi: ogni valore ha un massimo di caratteri e il testo resta dentro il dado", async ({ page }) => {
@@ -56,7 +56,7 @@ test("dadi: ogni valore ha un massimo di caratteri e il testo resta dentro il da
   await campo.fill(`${"W".repeat(40)}\n${"W".repeat(19)}`);
   await expect(campo).toHaveValue(`${"W".repeat(20)}\n${"W".repeat(19)}`);
   await page.getByRole("button", { name: "Lancia" }).click();
-  await expect(page.getByRole("status")).toHaveText(/^Risultato: W+$/);
+  await expect(page.locator(".dado-esito")).toHaveText(/^Risultato: W+$/);
   const dentro = await page.evaluate(() => {
     const s = document.querySelector(".dado-scena")!.getBoundingClientRect();
     const f = document.querySelector(".dado-faccia")!.getBoundingClientRect();

@@ -45,9 +45,10 @@ test("burraco contro i bot: una mano a 4 si gioca fino in fondo, anche offline",
       .waitFor({ state: "visible", timeout: 3000 })
       .catch(() => {});
     if (await finita.isVisible()) break;
-    const pesca = page.getByRole("button", { name: "Pesca", exact: true });
+    const pesca = page.getByRole("button", { name: /^Mazzo, \d+ carte?: tocca per pescare/ });
     if (await pesca.isEnabled().catch(() => false)) {
       await pesca.click({ timeout: 1000 }).catch(() => {});
+      await page.getByRole("button", { name: "Pesca dal mazzo" }).click({ timeout: 3000 }).catch(() => {});
       continue;
     }
     if (await page.getByText(/Tocca a te: cala, attacca o scarta/).isVisible().catch(() => false)) {

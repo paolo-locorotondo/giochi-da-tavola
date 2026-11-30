@@ -57,11 +57,13 @@ test("burraco contro i bot: dopo il refresh la mano è la stessa e si continua",
   await page.getByRole("radio", { name: /Veloce/ }).check();
   await page.getByRole("radio", { name: /Facile/ }).check();
   await page.getByRole("button", { name: "Inizia la partita" }).click();
-  const pesca = page.getByRole("button", { name: "Pesca", exact: true });
+  // Dalla 0.32.0 il mazzo è una pila da toccare, poi si conferma «Pesca dal mazzo».
+  const pesca = page.getByRole("button", { name: /^Mazzo, \d+ carte?: tocca per pescare/ });
   // Pesco e scarto la prima carta: un turno mio, poi i bot.
   const giocaUnTurno = async () => {
     await expect(pesca).toBeEnabled({ timeout: 20_000 });
     await pesca.click();
+    await page.getByRole("button", { name: "Pesca dal mazzo" }).click();
     await expect(page.getByText(/Tocca a te: cala, attacca o scarta/)).toBeVisible();
     await page.locator(".cg-ventaglio button").first().click({ position: { x: 16, y: 24 } });
     await page.getByRole("button", { name: /^Scarta / }).click();
