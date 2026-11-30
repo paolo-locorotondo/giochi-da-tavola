@@ -9,6 +9,10 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+### Interno
+
+- **Documentazione allineata al codice**: README di `@gdt/carte` e skill `ui-giochi-da-tavola` aggiornati; altri documenti in revisione.
+
 ## [0.34.7] - 2026-11-29
 
 ### Modificato

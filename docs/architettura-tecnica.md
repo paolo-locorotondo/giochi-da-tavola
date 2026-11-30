@@ -1,7 +1,7 @@
 # Architettura tecnica: stanze, dati sul browser e sicurezza
 
 Per chi vuole capire cosa succede dietro le quinte quando si gioca "ognuno col suo telefono".
-Vale per Impostore e per i futuri giochi online (Lupus). Le modalità "un solo telefono" non usano il server.
+Vale per i giochi online: Impostore, Tris, Ultima!, Scopa e Burraco (Lupus online non c'è ancora). Le modalità "un solo telefono" non usano il server.
 
 ## I pezzi
 
@@ -81,19 +81,26 @@ Solo `localStorage` (niente cookie, niente account, niente dati inviati a terzi)
 
 | Chiave | Contenuto | Quando sparisce |
 |---|---|---|
-| `gdt.impostore.token.<CODICE>` | il token del telefono per quella partita | alla chiusura della partita; altrimenti resta (pochi byte) finché non cancelli i dati del sito |
+| `gdt.<gioco>.token.<CODICE>` | il token del telefono per quella partita online | alla chiusura della partita; altrimenti resta (pochi byte) finché non cancelli i dati del sito |
+| `gdt.<gioco>.ultimaVeloce` | l'ultima partita veloce aperta da questo telefono (per riprenderla) | finché non cancelli i dati del sito |
+| `gdt.<gioco>.partitaInCorso` | partita a un telefono in corso per i giochi di carte (Scopa, Burraco, Ultima!, Tris) | a fine partita o con "Chiudi la partita" |
 | `gdt.impostore.recenti` | ultime parole uscite per categoria (modalità un telefono) | finché non cancelli i dati del sito |
 | `gdt-impostore-locale` | partita Impostore a un telefono in corso | a fine partita o con "Chiudi la partita" |
 | `gdt-lupus-partita` | partita Lupus in corso | a fine partita o con "Chiudi la partita" |
 | `gdt-tabu-partita` | partita Tabù in corso (un turno a metà riparte da "Via!": il timer non si riprende) | a fine partita o con "Chiudi la partita" |
-| `gdt-tema`, `gdt-stile` | tema scuro/chiaro scelto e stile grafico | finché non cancelli i dati del sito |
+| `gdt-tema` | tema scuro/chiaro scelto | finché non cancelli i dati del sito |
+| `gdt-lingua` | lingua scelta (it/en) | finché non cancelli i dati del sito |
+| `gdt-audio` | audio acceso/spento | finché non cancelli i dati del sito |
+| `gdt-pref-<gioco>-<chiave>`, `gdt-ordine-<nome>` | impostazioni dei giochi e ordine della home | finché non cancelli i dati del sito |
+
+`gdt-stile` viene letta all'avvio (`apps/web/index.html`), ma oggi nessuna schermata la scrive: lo stile è fisso a «tavolo».
 
 Il service worker della PWA mette in cache i file dell'app per farla funzionare offline. Il browser, se
 l'archivio è bloccato (navigazione privata), continua a funzionare senza memoria: il refresh in quel caso fa perdere il posto.
 
 ## Cosa vede ogni telefono
 
-Il server, per ogni telefono, chiama `vistaPer(stato, posto, èOrganizzatore)` e manda **solo quel risultato**.
+Il server, per ogni telefono, chiama `vistaPer(stato, posto, host, presenze)` e manda **solo quel risultato**.
 La parola e i ruoli altrui non viaggiano mai sulla rete verso chi non deve vederli: non si possono leggere dagli
 strumenti del browser. L'organizzatore vede in più chi non ha ancora votato; non vede le carte degli altri.
 

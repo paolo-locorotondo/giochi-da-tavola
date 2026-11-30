@@ -25,7 +25,7 @@ Serve il server di gioco ([giocare con il PC](../../docs/guida-giocare-con-il-pc
 - Si muove solo dal proprio telefono e al proprio turno: lo controlla il server, non l'app.
 - Finita la partita la **rivincita** parte quando la chiedono entrambi; chi inizia alterna e il punteggio della serie continua.
 - Un terzo telefono che entra guarda la partita; può prendere il posto di un giocatore caduto («Eri già in questa partita?»).
-- **Partita veloce** (senza codici): ognuno scrive solo il proprio nome e tocca «Cerca un avversario». Il primo apre una **sala d'attesa** (l'indirizzo mostra già il codice) e vede «Aspetto un altro giocatore»; appena arriva il secondo la partita parte da sola: il primo è X e organizzatore. Due nomi uguali diventano «Anna» e «Anna (2)». «Esci dalla sala» libera il posto; dopo 2 minuti senza avversario l'organizzatore sceglie «Aspetta ancora», «Gioca con un solo telefono» o «Chiudi la stanza». Refresh o schermo bloccato (fino a 30 secondi) non fanno perdere il posto. Le stanze veloci sono in memoria, come le altre.
+- **Partita veloce** (senza codici): ognuno scrive solo il proprio nome e tocca «Cerca un avversario». Il primo apre una **sala d'attesa** (l'indirizzo mostra già il codice) e vede «Aspetto un altro giocatore»; appena arriva il secondo la partita parte da sola: il primo è X e organizzatore. Due nomi uguali diventano «Anna» e «Anna (2)». «Esci dalla sala» libera il posto; dopo 2 minuti senza avversario la sala risulta scaduta e l'organizzatore sceglie «Aspetta ancora» o «Chiudi la stanza» (senza risposta, dopo 60 secondi la stanza si chiude). Dopo la scadenza, nella schermata di apertura compare anche l'alternativa «Gioca con un solo telefono». Refresh o schermo bloccato (fino a 30 secondi) non fanno perdere il posto. Le stanze veloci sono in memoria, come le altre.
 - Refresh o schermo bloccato non fanno perdere il posto. L'organizzatore può chiudere la partita per tutti. Se il server non risponde entro 8 secondi l'app propone la modalità a un telefono.
 
 Come funzionano stanze, token e sicurezza: [architettura-tecnica.md](../../docs/architettura-tecnica.md). La logica online sta in `src/online/gioco.ts` (pura, usata dal server).
@@ -74,4 +74,4 @@ Ricreato da zero seguendo le regole del progetto (logica pura, i18n, stile «Tav
 
 ## Deploy
 
-Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` apre direttamente `/tris`).
+Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` rimanda ogni percorso a `index.html`, quindi `/tris` si apre direttamente).

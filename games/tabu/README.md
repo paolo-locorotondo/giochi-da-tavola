@@ -9,11 +9,11 @@ Gioco a squadre con un solo telefono. Servono **almeno 4 persone**, divise in du
 1. Le squadre si alternano. Nel proprio turno un giocatore **descrive** a voce la parola in cima alla carta, i compagni cercano di indovinarla.
 2. Non può dire la parola né le **cinque parole vietate**, né usare gesti, parti della parola o traduzioni.
 3. Una persona della squadra avversaria controlla: se sente una parola vietata, chi tiene il telefono tocca **Vietata detta (−1)**.
-4. Parola indovinata: **Indovinata (+1)**. Carta troppo difficile: **Passa** (nessun punto).
+4. Parola indovinata: **Indovinata (+1)**. Carta troppo difficile: **Passa** (nessun punto). Se hai toccato per sbaglio, **Torna indietro** annulla l'ultima carta e la rimette in gioco; il tempo continua a scorrere.
 5. Allo scadere del tempo si sommano i punti e tocca all'altra squadra.
 6. Dopo i turni scelti vince la squadra con più punti.
 
-Le carte sono **originali** (140 parole): non sono quelle del gioco commerciale.
+Le carte sono **originali** (140 parole in italiano, 122 in inglese): non sono quelle del gioco commerciale.
 
 ## Modalità di gioco
 
@@ -32,11 +32,12 @@ pnpm install     # solo la prima volta
 pnpm dev         # http://localhost:5173/tabu (anche dal telefono, vedi l'indirizzo "Network")
 ```
 
-Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs/provare-in-locale.md).
+Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs/provare-in-locale.md). Per provarlo offline: `pnpm --filter @gdt/web build`, apri il sito una volta, poi spegni la rete e ricarica.
 
 ## Cosa controllare
 
 - Con l'audio acceso (ingranaggio → Audio, spento di default): suoni diversi per Indovinata, Vietata detta e Passa, e un segnale a fine turno.
+- «Torna indietro» annulla l'ultima carta e la rimette in gioco; il tempo continua a scorrere; senza carte da annullare il pulsante lo dice.
 - Il timer scade e compare il riepilogo; il punteggio va alla squadra giusta.
 - Refresh a metà turno: il turno continua con il tempo rimasto (non riparte da capo) e le parole già fatte; se nel frattempo il tempo è finito compare subito il riepilogo. Il gesto «trascina giù per ricaricare» non c'è.
 - Le squadre si alternano e la partita finisce dopo i turni scelti.
@@ -74,4 +75,4 @@ Italiano e inglese. Le **carte non si traducono**: ogni lingua ha il proprio maz
 
 ## Deploy
 
-Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` apre direttamente `/tabu`).
+Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` rimanda ogni percorso a `index.html`, quindi `/tabu` si apre direttamente).

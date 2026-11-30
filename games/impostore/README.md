@@ -31,7 +31,7 @@ Serve il server di gioco ([giocare con il PC](../../docs/guida-giocare-con-il-pc
 
 Come funzionano stanze, token e sicurezza: [architettura-tecnica.md](../../docs/architettura-tecnica.md).
 
-TODO **Partita veloce**: Impostore non ha ancora la partita veloce a stanze aperte (chi tocca «Partita veloce» si aggancia alla prima stanza aperta). Si può aggiungere dichiarando `veloce` nel modulo online, dopo che la partita veloce sarà pronta per Tris e Ultima! (vedi la voce «Partita veloce a stanze aperte» in `docs/decisioni.md`).
+TODO **Partita veloce**: Impostore non ha ancora la partita veloce a stanze aperte (chi tocca «Partita veloce» si aggancia alla prima stanza aperta). La partita veloce è già pronta (la usano Tris, Ultima!, Scopa e Burraco): a Impostore basta dichiarare `veloce` nel modulo online (vedi la voce «Partita veloce a stanze aperte» in `docs/decisioni.md`).
 
 ## Provarlo
 
@@ -62,6 +62,7 @@ src/online/      partita online, logica pura usata anche dal server
 src/ui/          schermate React e parole recenti; ui/online/ per il collegamento WebSocket
 src/locales/     testi dell'interfaccia (it.ts, en.ts) e regolamento
 src/errori.ts    codici degli errori della logica (tradotti dalla UI)
+src/errori-ui.ts traduzione dei messaggi d'errore ricevuti dal server
 src/parole.ts    accesso alle parole (per lingua) e VERSIONE_DATI
 data/<lingua>/parole.json   categorie: nome da mostrare e parole (it, en)
 ```

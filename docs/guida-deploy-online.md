@@ -19,7 +19,7 @@ Non ho verificato se il piano gratuito accetti Docker: controlla nella pagina di
 (aprire o ricaricare il sito dal telefono) lo risveglia da sola: aspetta circa un minuto, finché la pagina si carica,
 poi ricarica. Nel frattempo il pulsante online avvisa che il server non risponde. Le partite in corso quando il servizio
 si spegne sono perse (dopo 15 minuti senza traffico non ce ne dovrebbero essere). Se dopo qualche minuto non riparte,
-solo allora guarda i log dalla dashboard (Manual Deploy → Restart).
+solo allora guarda i log dalla dashboard (Manual Deploy → Restart).
 Condizioni e prezzi cambiano: verifica sul sito prima di scegliere. Alternative simili: Fly.io, Railway, un VPS.
 
 1. Crea un account su render.com e collega il tuo account GitHub (il repo deve essere stato pubblicato da te con `git push`).
@@ -47,7 +47,7 @@ l'app lo dice dopo 8 secondi). Su [vercel.com](https://vercel.com): **Add New �
 | Build e Output Directory | quelli proposti |
 
 L'opzione **Include source files outside of the Root Directory** deve essere attiva (l'app usa le cartelle in `games/`).
-`apps/web/vercel.json` fa aprire direttamente `/impostore`, `/lupus`, `/tabu`. Se il deploy fallisce, leggi l'ultimo messaggio di errore.
+`apps/web/vercel.json` fa servire `index.html` per qualsiasi percorso, quindi si possono aprire direttamente indirizzi come `/impostore` o `/lupus`. Se il deploy fallisce, leggi l'ultimo messaggio di errore.
 
 ## Provare l'installazione sul telefono
 

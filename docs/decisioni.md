@@ -73,7 +73,7 @@ questo file):
 - La logica di partita è un modulo **puro** (contratto `GiocoOnline` in `@gdt/engine`:
   `nuovoStato`, `applica(azione)`, `traduci` con i permessi, `vistaPer(giocatore)`), senza
   rete: lo usa il server e si testa da solo. Il server è **generico**: ogni gioco online si
-  registra in `apps/server/src/giochi.ts` (oggi Impostore, Tris e Ultima!). Un gioco può abilitare
+  registra in `apps/server/src/giochi.ts` (oggi Impostore, Tris, Scopa, Ultima! e Burraco). Un gioco può abilitare
   anche la «partita veloce» a stanze aperte (`veloce`).
 - Il server è **autoritativo**: controlla chi può fare cosa e tiene lo stato **in memoria**.
   Se il processo si riavvia le partite si perdono (accettato: sono brevi). Le stanze
@@ -136,7 +136,7 @@ vede chi manca e può sollecitare. **Niente "escludi dal voto"** (rimosso il 202
   versioni sempre allineate, un'unica app "raccolta".
 - **Ogni gioco è un plugin** (`games/*`): esporta un `manifest`, la logica e la UI; l'app
   li carica in lazy loading.
-- **Ogni gioco ha un proprio indirizzo**: `/impostore`, `/lupus`, `/tabu`, `/dadi`, `/tris`, `/duello-lampo`.
+- **Ogni gioco ha un proprio indirizzo**: `/impostore`, `/lupus`, `/tabu`, `/dadi`, `/tris`, `/duello-lampo`, `/ultima`, `/scopa`, `/burraco`.
 - **Logica di gioco in TypeScript puro e deterministica**, separata dalla UI: testabile e
   identica nel browser (modalità A) e sul server (modalità B).
 - **Fasi come macchina a stati.**
@@ -162,6 +162,7 @@ giochi-da-tavola/
 │   └── server/     → server partite WebSocket (Node) generico per gioco, con sale d'attesa veloci; serve anche l'app
 ├── packages/
 │   ├── engine/     → RNG con seme, codice partita, contratto GiocoOnline, utilità comuni
+│   ├── carte/      → carte di gioco: mazzi, impaginazione, mano a ventaglio e tavolo comune (`tavolo/`)
 │   ├── collegamento/ → hook WebSocket condiviso (rientro con token, sala d'attesa e apertura della partita veloce)
 │   ├── i18n/       → lingue it/en con chiavi controllate dal compilatore
 │   ├── suoni/      → suoni sintetizzati e interruttore audio
@@ -172,7 +173,10 @@ giochi-da-tavola/
 │   ├── tabu/       → regole, carte e UI
 │   ├── dadi/       → lancio, modelli di dado (con spiegazione delle facce) e UI
 │   ├── tic-tac-toe/ → regole, telefono avversario (minimax), modulo online con partita veloce e UI
-│   └── duello-lampo/ → partita a punti, mini giochi di riflessi (regole + vista + impostazioni, con registro), ordine a caso o scelto, UI a schermo diviso
+│   ├── duello-lampo/ → partita a punti, mini giochi di riflessi (regole + vista + impostazioni, con registro), ordine a caso o scelto, UI a schermo diviso
+│   ├── scopa/      → regole, modulo online, UI con tavolo comune (`@gdt/carte/tavolo`)
+│   ├── burraco/    → regole, modulo online, UI con tavolo comune e prova (`src/prova.ts`)
+│   └── ultima/     → regole, modulo online, UI con tavolo comune
 ├── Dockerfile, docker-compose.yml
 └── docs/           → questo file e le guide
 ```
@@ -223,7 +227,7 @@ all'hosting che va in sleep (Render free dopo ~15 minuti: avvio lento).
 
 ## Punti aperti
 
-Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-11-23 (verso la 0.28.0).
+Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-11-30 (0.34.7).
 
 ### Fatti
 
@@ -286,8 +290,7 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
   - **Segnaposto**: omino (`lucide-react`), iniziali solo se due nomi coincidono.
   - **Registro**: accordion in basso («Cosa è successo»); se appesantisce, un tasto tra le azioni.
   - **Burraco, scarti**: pulsante «i» sulla pila (fatto). Scarti visibili di base.
-  - **Burraco, matta**: sostituzione fatta nella 0.32.0 (matta che scorre in alto o in basso, scala completa senza attacco, il burraco si rilegge con meno matte). Il Codice di gara art. 10 la prevede e non dice dove va la matta: il verso è convenzione nostra. Il README del gioco (righe 56 e 147) dice ancora «rimandata»: da correggere.
-  - **Dopo Briscola: Sette e mezzo** (banco, mazzo italiano da 40, carte coperte, puntate): può chiedere una zona o un posto «banco» in `TavoloCarte` / `PostoGiocatore`.
+  - **Burraco, matta**: sostituzione fatta nella 0.32.0 (matta che scorre in alto o in basso, scala completa senza attacco, il burraco si rilegge con meno matte). Il Codice di gara art. 10 la prevede e non dice dove va la matta: il verso è convenzione nostra.   - **Dopo Briscola: Sette e mezzo** (banco, mazzo italiano da 40, carte coperte, puntate): può chiedere una zona o un posto «banco» in `TavoloCarte` / `PostoGiocatore`.
 - TODO **Burraco, scarti visibili sì/no** come impostazione della partita: oggi `ConfigOnline` ha solo `obiettivo` e `pila` (libera/bloccata, regola di presa) e `vistaPer` manda a tutti l'intera pila (`games/burraco/src/online/gioco.ts`, campo `scarti`). Con scarti nascosti il server deve mandare solo la cima; nascondere rende la partita più difficile.
 - TODO **Punteggi accanto ai posti** (scelta del 2026-11-23, con «Mano 3 di 6 · a 11» come sottotitolo): oggi Burraco ha ancora il blocco `.bu-squadre` e Scopa `sc-punteggio`; si risolve dentro il piano della schermata senza scorrimento.
 - TODO **Carte, angolo del «10»**: l'angolo è stretto vicino ai pips (`packages/carte/src/ui/Disegni.tsx`); non verificato se sistemato.

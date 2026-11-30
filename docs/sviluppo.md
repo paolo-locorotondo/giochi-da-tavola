@@ -18,7 +18,7 @@ Su Windows, per aprirlo dal telefono serve la regola del firewall (vedi sotto).
 Prima volta: `pnpm install`.
 
 Controlli prima di pubblicare, in quest'ordine: `pnpm typecheck`, `pnpm test`, `pnpm build`.
-`pnpm test` fa test unitari e grafici: vedi [test.md](test.md).
+`pnpm test` fa test unitari e grafici: vedi [test.md](test.md). Per provare solo lo schermo largo (1280 × 800 px): `pnpm --filter @gdt/web test:e2e:largo`.
 
 Per fermare un comando: clicca nel terminale e premi **Ctrl + C**.
 
@@ -33,6 +33,10 @@ Ogni gioco ha la sua guida con cosa controllare e come provarlo: vedi la cartell
 apps/web/        app contenitore: menu dei giochi
 apps/server/     server di gioco WebSocket (serve anche l'app)
 packages/engine/ motore condiviso: numeri casuali con seme, giocatori, codice partita, fasi
+packages/carte/  carte di gioco: mazzi, impaginazione, mano a ventaglio, tavolo comune (`tavolo/`)
+packages/collegamento/ collegamento WebSocket condiviso: rientro con token, sala d'attesa, partita veloce
+packages/i18n/   lingue italiano e inglese con chiavi controllate dal compilatore
+packages/preferenze/ impostazioni dei giochi, ordine della home e partita in corso salvate sul telefono
 packages/suoni/  audio: interruttore unico (spento di default) e motore per suoni sintetizzati o file; i suoni di ogni gioco stanno in `games/<gioco>/src/suoni`
 games/           un gioco per cartella, ognuno con la sua guida
 apps/web/e2e/    test grafici (Playwright, 375 px, tema scuro e chiaro)

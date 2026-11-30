@@ -73,9 +73,9 @@ Idee per altri mini giochi: nessuna in programma (le precedenti, Bersagli e Il p
 - **Il rischio**: ogni telefono ha una rete diversa (50–300 ms e oltre). Se il server decidesse «chi ha toccato prima» dall'ordine dei messaggi, vincerebbe chi ha la rete più veloce.
 - **La soluzione**: misurare sempre sul telefono. Il server manda i parametri del round (anche il ritardo casuale), ogni telefono mostra lo stimolo e misura il proprio tempo, poi invia **solo la durata** (es. 312 ms). Il server confronta le durate: la rete lenta allunga l'attesa tra un round e l'altro, ma non cambia chi vince. I mini giochi sono già fatti così (`prepara` + `vincitore` in `src/minigiochi`), quindi la logica si riusa.
 - **Mini giochi esclusi**: quelli in cui si deve vedere l'altro in tempo reale (es. tiro alla fune). Via!, Raffica e Stop al centro vanno bene.
-- **Cosa cambia nel server**: oggi non c'è un timer per le partite (solo ping, scadenza della coda e pulizia delle stanze). Serve un'aggiunta al contratto `GiocoOnline`, per esempio `scadenze?(stato, ora)` controllata a intervalli, per chiudere un round se un telefono non risponde.
+- **Cosa cambia nel server**: oggi non c'è un timer per le partite (solo ping, il passo di tempo della sala veloce con la scadenza e i 30 secondi di grazia per chi si scollega, e la pulizia delle stanze). Serve un'aggiunta al contratto `GiocoOnline`, per esempio `scadenze?(stato, ora)` controllata a intervalli, per chiudere un round se un telefono non risponde.
 - **Da decidere allora**: soglia di pari merito per le differenze di hardware (schermi a 60 o 120 Hz, ritardo del tocco: qualche decina di ms); quanto fidarsi dei tempi inviati dal telefono (un telefono modificato potrebbe barare: tra amici si può accettare, con controlli minimi come scartare tempi sotto i 100 ms); round annullato e ripetuto se un telefono cade.
-- **Bonus**: il server sa già fare la «partita veloce» con coda a due (`coda: { giocatori: 2 }`).
+- **Bonus**: il server sa già fare la «partita veloce» a due: basta che il gioco online dichiari `veloce: { posti: [2], … }`, come fa Tris.
 
 ## Provarlo
 
@@ -133,4 +133,4 @@ Italiano e inglese. Cambiando lingua dall'ingranaggio cambiano tutti i testi.
 
 ## Deploy
 
-Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md). Il gioco è solo lato browser e non richiede il server di gioco (`apps/web/vercel.json` apre direttamente `/duello-lampo`).
+Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md). Il gioco è solo lato browser e non richiede il server di gioco (`apps/web/vercel.json` rimanda ogni percorso a `index.html`, quindi `/duello-lampo` si apre direttamente).

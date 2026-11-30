@@ -6,7 +6,7 @@ Le regole sono simili ai classici giochi di carte a colori e numeri. Il nome e l
 
 ## Regolamento
 
-1. Ognuno riceve 7 carte e la prima carta del mazzo va scoperta. Si gioca ognuno dal proprio telefono: la mano è segreta.
+1. Ognuno riceve 7 carte e la prima carta del mazzo va scoperta. La mano è segreta: si gioca contro i bot su un telefono, oppure ognuno dal proprio.
 2. Il mazzo ha 108 carte. Per ognuno dei 4 colori (rosso, giallo, verde, blu): uno 0, due per ogni numero da 1 a 9, due Salta, due Inverti e due +2, cioè 25 carte e 100 in tutto; poi 4 Jolly e 4 Jolly +4. Con la variante Scambio e Rotazione si aggiungono 2 Scambio e 2 Rotazione: 112 carte.
 3. Al tuo turno cali una carta dello stesso colore, numero o simbolo di quella scoperta, oppure un Jolly. Se non puoi, peschi una carta: se si può giocare la cali subito, altrimenti passi.
 4. Salta fa saltare il turno al prossimo. Inverti cambia il verso (in due vale come Salta). +2 fa pescare 2 carte al prossimo, che salta il turno. Jolly ti fa scegliere il colore. Jolly +4 fa scegliere il colore, il prossimo pesca 4 e salta il turno.
@@ -96,7 +96,7 @@ I test automatici (anche grafici) sono descritti in [test.md](../../docs/test.md
 - `src/online/gioco.ts`: stato della stanza (round, punti, soglia), azioni, permessi (`traduci`) e `vistaPer` (mai le carte altrui né l'esito segreto della sfida); registrato in `apps/server/src/giochi.ts`. Il seme di ogni mossa deriva dal seme del round, così con lo stesso seme la partita si ripete identica.
 - `src/locales/{it,en}.ts` e `src/manifest.ts`: tutti i testi e il regolamento.
 - `src/ui/`: `Ultima.tsx` (scelta della modalità), `UltimaLocale.tsx` (contro i bot), `UltimaOnline.tsx` (usa `@gdt/collegamento`), `Tavolo.tsx` (il tavolo, comune alle due modalità), `Varianti.tsx` (interruttori delle varianti, riusati da ogni creazione, e riepilogo), `Carta.tsx` e `ultima.css` (solo token del tema), `impaginaMano.ts` (ordine e chiave di gruppo della mano, puro, con `impaginaMano.test.ts`: oltre ai suoi test controlla che le righe siano uguali a quelle registrate prima della versione condivisa, `regressione.fixture.json`, e a quelle della funzione generica), `manoDiProva.ts` (solo sviluppo, vedi sotto).
-- Test: `logica.test.ts`, `bot.test.ts`, `online/gioco.test.ts`, `apps/server/src/ultima.test.ts` ed e2e in `apps/web/e2e/ultima-online.spec.ts` (tre telefoni) e `ultima-bot.spec.ts` (contro i bot, anche offline).
+- Test: `logica.test.ts`, `bot.test.ts`, `online/gioco.test.ts`, `apps/server/src/ultima.test.ts` ed e2e in `apps/web/e2e/ultima-online.spec.ts` (tre telefoni), `ultima-veloce.spec.ts` (partita veloce) e `ultima-bot.spec.ts` (contro i bot, anche offline).
 - Le carte sono fisse (le regole stanno nel codice): non c'è una cartella `data/`.
 
 ## La mano a ventaglio

@@ -57,6 +57,8 @@ export const lento: MiniGioco<ConfigLento, RisultatoLento> = {
 - `interruttore`: sì/no. Con `disattivo(valori)` si spegne quando un'altra impostazione lo rende inutile.
 - **Metti nel `Config` tutto ciò che serve alla vista** (es. `durataMs`, `caselle`): la vista non legge mai le impostazioni.
 - Il valore `base` deve dare lo stesso gioco di prima, così le sfide già salvate non cambiano.
+- `scelta` con `contatore: true`: si mostra come selettore − / + (come le mani) invece che come fila di opzioni, utile quando i valori sono tanti.
+- **Gli errori (facoltativo)**: se nel mini gioco si può sbagliare (es. toccare prima del via), aggiungi `errore?: (config, risultato) => boolean`, che dice se quel risultato è un errore, e metti `IMP_ERRORI` (da `./tipi`) tra le `impostazioni`: è l'interruttore «gli errori contano −1», acceso di base. Se è attivo l'errore costa un punto. Essere più lenti non è un errore. Esempio: `via.ts` ha `errore: (_config, r) => "anticipo" in r`. Raffica e Stop non lo usano.
 - Testi: `mg_<id>_imp_<chiave>` per il titolo (per le impostazioni a livelli, come la velocità, anche `mg_<id>_imp_<chiave>_<valore>`).
 - Test: `prepara` con ogni valore ammesso dà un `Config` coerente.
 

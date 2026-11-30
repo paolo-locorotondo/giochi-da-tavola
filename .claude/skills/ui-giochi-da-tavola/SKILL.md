@@ -16,7 +16,7 @@ Per i controlli tecnici e la checklist di consegna usa [ui-mobile-checklist](../
 - Uno script inline in `index.html` imposta gli attributi **prima** del render, per evitare il lampo del tema sbagliato. Aggiorna anche `<meta name="theme-color">` al colore di sfondo.
 - I componenti usano **solo** variabili CSS (`var(--…)`). Vietati colori, raggi, ombre e font scritti a mano nei componenti e nei CSS dei giochi (`games/*/src/ui/*.css`). Le differenze fra stili stanno **solo** nel file dei token.
 - File dei token unico, in `apps/web/src/` (es. `tema.css`), con un blocco per ogni combinazione `html[data-stile="…"][data-tema="…"]`. Per aggiungere uno stile si aggiungono due blocchi (scuro e chiaro) e una voce nelle impostazioni, nient'altro. Se serve altro, è un segnale che un componente ha un valore fisso: correggi il componente.
-- Il flag di tema è un'icona in alto a destra nella lista giochi; la scelta completa (stile e tema) andrà in una schermata Impostazioni quando ci sarà più di uno stile.
+- Il tema (automatico, scuro, chiaro) si sceglie nella schermata Impostazioni (`apps/web/src/Impostazioni.tsx`). Lo stile resta «Tavolo»: una scelta di stile arriverà solo quando ce ne sarà più di uno.
 - Gli altri stili previsti (da non realizzare ora): **Argilla** (angoli 24 px, nessun bordo, ombre morbide a più strati, viola/rosa) e **Quiz** (bordi neri 3 px, ombre dure, giallo/blu). I token che cambiano fra stili sono quelli della tabella sotto, più `--bw` (spessore bordo) e `--sh` / `--bshadow` (ombre).
 
 ## Token dello stile Tavolo
@@ -61,7 +61,7 @@ Tutti con bersagli ≥ 44 px (consigliato 48–52 px per i controlli principali)
 ## Icone
 
 - Libreria: **`lucide-react`** (SVG, tratto uniforme), importando solo le icone usate (nessuna icona intera). Dimensioni a token: `--icona-s` 20 px, `--icona-m` 24 px, `--icona-l` 28 px nei riquadri. Tratto 2 px, mai mischiare pieno e contorno nello stesso livello.
-- Icone dei giochi (provvisorie, da rivedere): Impostore `eye-off`, Lupus in fabula `moon`, Tabù `ban`. Per ogni nuovo gioco: un'icona sola, stessa famiglia, definita nel `manifest` del gioco.
+- Icone dei giochi (provvisorie, da rivedere): Impostore `eye-off`, Lupus in fabula `moon`, Tabù `ban`. Per ogni nuovo gioco: un'icona sola, stessa famiglia, associata al gioco nella mappa `ICONE_GIOCHI` di `apps/web/src/App.tsx` (le icone sono in `apps/web/src/Icona.tsx`, non nel manifest).
 - Mai emoji come icone strutturali. Icona accanto a testo: `aria-hidden="true"`; pulsante con sola icona: `aria-label`.
 
 ## Testi

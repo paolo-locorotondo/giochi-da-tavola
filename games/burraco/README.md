@@ -4,7 +4,7 @@ Il classico gioco di carte a coppie con pozzetti e matte. Due modi: **contro i b
 
 ## Regolamento
 
-1. Si gioca con due mazzi francesi e 4 jolly (108 carte). Ognuno riceve 11 carte; due pozzetti da 11 carte aspettano coperti, uno per squadra. In 4 si gioca a coppie, con il compagno di fronte.
+1. Si gioca con 108 carte (due serie francesi e 4 jolly). Ognuno riceve 11 carte; due pozzetti da 11 carte aspettano coperti, uno per squadra. In 4 si gioca a coppie, con il compagno di fronte.
 2. Al tuo turno peschi una carta dal mazzo (le carte coperte da cui si pesca) oppure prendi tutta la pila degli scarti (le carte scartate sul tavolo, a faccia in su). Poi, se vuoi, cali combinazioni o attacchi carte a quelle della tua squadra. Finisci scartando una carta.
 3. Le combinazioni sono il tris (3 o più carte dello stesso valore) e la scala (3 o più carte di fila dello stesso seme; l'asso va prima del 2 o dopo il K). Jolly e 2 sono matte: al massimo una per combinazione. Un 2 al suo posto in una scala del suo seme è una carta normale.
 4. Una combinazione di 7 o più carte è un burraco: pulito senza matte (+200), semipulito con la matta in testa o in coda a sette carte (+150), sporco con una matta in mezzo (+100).
@@ -114,6 +114,9 @@ I test automatici sono descritti in [test.md](../../docs/test.md).
 - `src/bot.ts`: `mossaBot` (un passo), `mossaBotLivello`, `eseguiMossa`.
 - `src/online/gioco.ts`: stato della stanza (mani, punti di squadra, obiettivo), azioni, permessi (`traduci`), `vistaPer` (mai carte altrui né pozzetti). Registrato in `apps/server/src/giochi.ts`.
 - `src/offline.ts`: la partita contro i bot sul telefono.
+- `src/prova.ts`: esportato come `./prova` in `package.json`, per la pagina di prova (vedi [docs/pagina-prova.md](../../docs/pagina-prova.md)).
+- `src/errori-ui.ts`: traduzione dei codici di errore in testi per l'interfaccia.
+- `src/ui/collegamento.ts`: ponte tra la schermata di Burraco e `@gdt/collegamento`.
 - `src/locales/{it,en}.ts`, `src/manifest.ts`: testi e regolamento.
 - `src/ui/`: `Burraco.tsx` (scelta della modalità), `BurracoLocale.tsx`, `BurracoOnline.tsx`, `Tavolo.tsx` (comune alle due modalità; usa `CartaGrafica` e `Mano ventaglio` di `@gdt/carte`), `burraco.css` (solo token; il segno «M» delle matte è qui).
 - Test: `combinazioni.test.ts`, `logica.test.ts`, `bot.test.ts` (200 mani complete solo bot a 2 e 4), `online/gioco.test.ts`, `apps/server/src/burraco.test.ts`; e2e in `apps/web/e2e/burraco-bot.spec.ts` e `burraco-online.spec.ts`.
@@ -121,12 +124,12 @@ I test automatici sono descritti in [test.md](../../docs/test.md).
 
 ## La mano a ventaglio
 
-La mano usa `<Mano ventaglio …>` di `@gdt/carte` (impaginazione e CSS condivisi con Ultima!, descritti nel [README di `@gdt/carte`](../../packages/carte/README.md)). Carte da 44×64 px, al più 9 per riga, sovrapposte in orizzontale (almeno 32 px visibili) e in verticale (passo 44 px).
+La mano usa `<Mano ventaglio …>` di `@gdt/carte` (impaginazione e CSS condivisi con Ultima!, descritti nel [README di `@gdt/carte`](../../packages/carte/README.md)). Carte «grandi» (`dimensione="grande"`): 72 px di larghezza nel caso base, e più larghe su schermi grandi (80, 96 e 112 px a partire da 26, 40 e 56 rem di spazio). Sono sovrapposte in orizzontale e in verticale; il numero di carte per riga dipende dalla larghezza misurata, fino a 14 (`cartePerRiga={14}`).
 
-- **Ordine di base: per seme, poi per valore** (cuori, quadri, fiori, picche; asso, 2 … re). I **jolly** vanno in fondo, in un gruppo a parte; le **matte** sono carte normali e stanno dove le mette il loro valore (un 2 è fra l'asso e il 3 del suo seme). Fra un seme e l'altro c'è uno stacco di 8 px, e le righe si interrompono di preferenza lì. «Per valore» resta: una sequenza sola, senza stacchi.
+- **Ordine di base: per seme, poi per valore** (cuori, fiori, picche, quadri; asso, 2 … re). I **jolly** vanno in fondo, in un gruppo a parte; le **matte** sono carte normali e stanno dove le mette il loro valore (un 2 è fra l'asso e il 3 del suo seme). Fra un seme e l'altro c'è uno stacco di 8 px, e le righe si interrompono di preferenza lì. «Per valore» resta: una sequenza sola, senza stacchi.
 - **Tasti e preferenza**: «Per seme» / «Per valore» e la memoria della scelta (`gdt.burraco.ordine`) non sono cambiati; senza scelta salvata si parte da «Per seme».
 - **Selezione e pulsanti**: toccare una carta la sceglie o la toglie (si può anche con Invio o Spazio); «Cala», «Scarta» e «Togli la scelta» e le combinazioni sul tavolo non sono cambiati. Le carte scelte hanno bordo d'accento e spunta; le appena arrivate il bordo tratteggiato. Ordine DOM = ordine visivo = ordine di tab, frecce e Home/Fine per spostarsi.
-- **Bersagli**: come in Ultima!, la parte visibile di una carta coperta è larga 32-37 px (invece di 44): eccezione dichiarata, perché 11 o più carte non stanno in una riga senza ventaglio. Negli e2e si tocca l'angolo in alto a sinistra (`position: { x: 16, y: 24 }`).
+- **Bersagli**: come in Ultima!, la parte visibile di una carta coperta è di almeno 32 px (`--cg-v-min`), meno della carta intera: eccezione dichiarata, perché 11 o più carte non stanno in una riga senza ventaglio. Negli e2e si tocca l'angolo in alto a sinistra (`position: { x: 16, y: 24 }`).
 - Per le carte, i colori e gli stati: [README di `@gdt/carte`](../../packages/carte/README.md).
 
 ## Partita veloce (punto di aggancio)

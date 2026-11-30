@@ -73,13 +73,10 @@ I modelli stanno in `data/it/modelli.json` (e `data/en/modelli.json`), uno per r
 
 - **Modificare o togliere**: cambia o cancella la riga. Attenzione alla virgola tra una riga e l'altra e niente virgola dopo l'ultima.
 - Aggiungi lo stesso `id` in **tutte** le lingue (`it` ed `en`): i test controllano che i modelli siano gli stessi, nello stesso ordine. Se aggiungi un modello cambia anche l'elenco atteso in `src/logica.test.ts`.
-- **Spiegazione delle facce (facoltativa)**: aggiungi `"info"` con un testo libero; gli a capo (`
-`) restano come scritti. Si legge dal tasto «i». Al massimo 1000 caratteri (`MAX_CARATTERI_INFO`). Esempio:
+- **Spiegazione delle facce (facoltativa)**: aggiungi `"info"` con un testo libero; gli a capo (`\n`) restano come scritti. Si legge dal tasto «i». Al massimo 1000 caratteri (`MAX_CARATTERI_INFO`). Esempio:
 
   ```json
-  {"id": "sino", "nome": "Sì / No / Forse", "facce": ["Sì", "No", "Forse"], "info": "• Sì: vai avanti
-• No: fermo
-• Forse: chiedi al gruppo"}
+  {"id": "sino", "nome": "Sì / No / Forse", "facce": ["Sì", "No", "Forse"], "info": "• Sì: vai avanti\n• No: fermo\n• Forse: chiedi al gruppo"}
   ```
 
 - Le facce sono testi: possono essere numeri, parole o frasi brevi, al massimo 20 caratteri (`MAX_CARATTERI_FACCIA` in `src/logica.ts`): oltre, il dado non ci sta.
@@ -94,4 +91,4 @@ Italiano e inglese. Cambiando lingua dall'ingranaggio cambiano testi e nomi dei 
 
 ## Deploy
 
-Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` apre direttamente `/dadi`).
+Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` rimanda ogni percorso a `index.html`, quindi `/dadi` si apre direttamente).

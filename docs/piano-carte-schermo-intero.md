@@ -1,6 +1,6 @@
 # Piano — giochi di carte a «schermo intero» (senza scorrimento)
 
-Stato: **da decidere con l'utente** (2026-11-29). Nessuna implementazione. Base: versione 0.33.0.
+Stato: **da decidere con l'utente** (2026-11-29). Nessuna implementazione. Base: versione 0.34.7. **Le misure di Burraco (colonne 3 e 4) sono precedenti alla 0.34.5 e vanno rimisurate**: da allora le schede «Noi»/«Loro» (`.bu-squadre`, 88 px) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo. Le misure di Scopa e Ultima! non sono state riverificate.
 Quando il lavoro è finito le scelte vanno nei README dei giochi e in [decisioni.md](decisioni.md), e questo file si elimina.
 
 **Obiettivo.** Mentre si gioca a carte (Scopa, Burraco, Ultima!, poi Briscola e Sette e mezzo) la pagina non scorre
@@ -29,14 +29,14 @@ bot appena iniziate, tema scuro; in px, altezza dell'elemento):
 |---|---|---|---|---|
 | Padding app + testata sticky (`.barra-gioco`, `index.css:42,435`) | ~24 + 73 | ~24 + 73 | ~24 + 73 | ~24 + 73 |
 | Stato / «Mano n · fino a» | 71 | 22 + 21 | 21 | 21 |
-| Punteggi squadre (`.bu-squadre`) | (nel 71) | — | 88 | 88 |
+| Punteggi squadre (`.bu-squadre`, tolti nella 0.34.5: ora in una riga sopra il tavolo) | (nel 71) | — | 88 (superato) | 88 (superato) |
 | Tavolo (`.cg-tavolo`, posti + zone) | 231 | 242 | 421 | 905 |
 | Mano (`.cg-mano`, ventaglio + titolo) | 231 | 203 | 337 | 337 |
 | Anteprima / barra azioni | 42 | (in mano) | 21 | 21 |
 | Registro «Cosa è successo» (chiuso) | 58 | 58 | 58 | 58 |
 | Velocità bot, «Esci», versione (sotto la sezione) | ~135 | ~135 | ~135 | ~135 |
-| **Altezza pagina** | **1029** | **942** | **1357** | **~1840** |
-| Eccedenza su 667 | +362 | +275 | +690 | ~+1170 |
+| **Altezza pagina** | **1029** | **942** | **1357** (da rimisurare) | **~1840** (da rimisurare) |
+| Eccedenza su 667 | +362 | +275 | +690 (da rimisurare) | ~+1170 (da rimisurare) |
 
 (*) Caso «Tanti tris e scale lunghe, a 4» di `prova-carte.html` (tavolo misurato lì, totale stimato: 1357 − 421 + 905): zona «Loro» 370 px, «Noi» 225 (poche comb.: 162 e 162);
 nella pagina di prova l'altezza totale è 1668 senza testata dell'app. Le colonne si sovrappongono già
@@ -111,7 +111,7 @@ Da provare a occhio prima di scegliere (passo 3 del §7): costruire la riga per 
 |---|---|---|
 | Scopa | Tante carte a terra (fino a ~10+) vanno a capo in `.cg-zona-fila` (`tavolo.css:160`); la mano da 3 carte e «Posa qui» occupano 231 + zona | Zona terra ad altezza fissa con riga che va a capo fino a 2 righe, oltre scroll interno o carte che si sovrappongono (come le colonne); «Posa qui» sempre nella stessa posizione; punteggio nella testata |
 | Ultima! | Fino a 10 giocatori: 3 posti per lato + sopra (`disponiPosti`); avvisi (taglio, cumulo, sfida, scelta colore, scambio, bersagli: `Tavolo.tsx:315-405`) si impilano sopra la mano e spingono giù tutto | **Un solo «avviso attivo»**: un foglio/banda con altezza fissa sopra la mano (o sopra le azioni) che mostra l'avviso in corso con le sue azioni; mai due insieme (la logica ne ha uno alla volta, tranne «in attesa di…» che diventa testo del posto). La scelta del colore diventa foglio con 4 pulsanti grandi |
-| Burraco | Punteggi in `.bu-squadre` (88 px); pozzetto da prendere; «Cosa fare» ripetuto in anteprima e titolo | Punteggi e pozzetti nella testata (una riga: «Noi 340 · Loro 215») e nel foglio «Punteggi»; anteprima della scelta dentro la riga del titolo della mano |
+| Burraco | (dopo la 0.34.5 i punti sono già in una riga sopra il tavolo e `.bu-squadre` non c'è più: da rivedere) Punteggi in `.bu-squadre` (88 px); pozzetto da prendere; «Cosa fare» ripetuto in anteprima e titolo | Punteggi e pozzetti nella testata (una riga: «Noi 340 · Loro 215») e nel foglio «Punteggi»; anteprima della scelta dentro la riga del titolo della mano |
 | Fine mano / fine partita | Oggi `FineMano` si impila sopra il tavolo | Foglio a tutto schermo (o pagina normale che scorre) con tabella dei punti; fuori dalla partita, quindi lo scorrimento è ammesso |
 | Briscola / Sette e mezzo | Pochi blocchi: mano 3 carte, presa al centro, banco | Usano subito `SchermataCarte` senza zone con scroll; il banco di Sette e mezzo è un posto speciale (già previsto) |
 
