@@ -164,6 +164,11 @@ function SalaDentro({ sala, c, riepilogo, testoErrore }: Props & { sala: VistaSa
   return (
     <section className="schermata allineata sv-sala">
       <h2>{t("salaAttesa")}</h2>
+      {c.errore && (
+        <p className="errore sv-errore" role="alert">
+          {testoErroreVeloce(t, c.errore, testoErrore ?? ((m) => m))}
+        </p>
+      )}
       <p className="muted sv-riepilogo">
         {[riepilogo(sala.config), t("attesaDi", { tempo: t("minuti", { n: minuti }) })].filter(Boolean).join(" · ")}
         {" · "}
@@ -244,12 +249,6 @@ function SalaDentro({ sala, c, riepilogo, testoErrore }: Props & { sala: VistaSa
           </ul>
           {sala.squadre === "caso" && <p className="muted">{t("daSorteggiare")}</p>}
         </>
-      )}
-
-      {c.errore && (
-        <p className="errore" role="alert">
-          {testoErroreVeloce(t, c.errore, testoErrore ?? ((m) => m))}
-        </p>
       )}
 
       <div className="azioni">

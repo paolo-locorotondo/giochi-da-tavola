@@ -256,7 +256,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
   const [scelta, setScelta] = useState<number | null>(null);
   const [categoria, setCategoria] = useState<Categoria>("cibi");
   const [votiVisibili, setVotiVisibili] = useState(true);
-  const [indiziScritti, setIndiziScritti] = useState(false);
+  const [indiziScritti, setIndiziScritti] = useState(true);
 
   const nomi = testo
     .split("\n")

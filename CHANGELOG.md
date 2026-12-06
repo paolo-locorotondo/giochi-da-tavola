@@ -9,6 +9,16 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Lupus in fabula, ognuno col suo telefono**: il server fa da narratore, ognuno vede il proprio ruolo e di notte agisce dal proprio telefono (i lupi scelgono insieme la vittima); voto a due turni dal telefono, diario segreto, fine partita e nuova partita nella stessa sala. Link `/lupus/CODICE` e QR. Nessun «sollecita»: un telefono che vibra direbbe chi ha ancora da fare.
+- **Impostore, partita veloce**: a stanze aperte da 3 a 10 giocatori, con avvio anticipato dell'organizzatore. Chi apre sceglie lingua e categoria, voti in diretta, indizi scritti (attivi di base) e tempo d'attesa; gli impostori si calcolano su chi parte davvero. Link `/impostore?veloce=1`.
+
+### Cambiato
+
+- **`/lupus`** apre «Come giocate?» (un solo telefono o ognuno col suo); la modalità a un telefono non cambia.
+- **Errore «la stanza si è riempita»** nella partita veloce: ora sta in cima alla schermata, in un riquadro ben visibile.
+
 ### Interno
 
 - **Modulo comune per il gioco contro i bot** (`@gdt/bot`): livelli e velocità dei bot, partita locale (`creaGiocoLocale`), turni dei bot, salvataggio e ripresa, scelta della velocità ed «Esci dalla partita» in un solo pacchetto; Scopa, Burraco e Ultima! non hanno più tre copie quasi uguali. Ora anche in Scopa e Ultima! un bot la cui mossa non riesce riprova invece di restare fermo (prima lo faceva solo Burraco).

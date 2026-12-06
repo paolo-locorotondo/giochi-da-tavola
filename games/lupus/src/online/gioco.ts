@@ -356,17 +356,7 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
   }
 }
 
-/** Posti che il gioco aspetta (per «sollecita»): chi non ha visto la carta, chi deve votare. */
-export function mancanti(s: StatoOnline): number[] {
-  const p = s.partita;
-  if (!p) return [];
-  if (p.fase === "carte") return s.inGioco.filter((x) => !s.pronti.includes(x));
-  // Di notte nessun sollecito: la vibrazione e il suono sul telefono di chi è sveglio direbbero a tutti il suo ruolo.
-  if (descrittoreNotte(p.fase)) return [];
-  const turno = turnoDiVoto(p, s.inGioco);
-  return turno ? turno.votanti.filter((x) => !(x in s.voti)) : [];
-}
-
+/** Nessun «sollecita» in Lupus: il gioco non dà `mancanti` al server (un telefono che vibra direbbe agli altri chi ha ancora da fare). */
 export type FaseVista = "sala" | "carte" | "notte" | "giorno" | "voto" | "arringhe" | "voto2" | "esito" | "fine";
 
 /** La mia azione di notte, solo se il mio ruolo è sveglio adesso. */
@@ -430,8 +420,6 @@ export interface Vista {
     mioVoto: number | null;
     hannoVotato: number;
     totale: number;
-    /** Solo per l'organizzatore: chi non ha ancora votato. */
-    mancanti: number[] | null;
   } | null;
   ultimoVoto: { turno: 1 | 2; conteggi: Record<number, number> } | null;
   eliminato: number | null;
@@ -544,7 +532,6 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
             mioVoto: io !== null ? (s.voti[io] ?? null) : null,
             hannoVotato: Object.keys(s.voti).length,
             totale: turno.votanti.length,
-            mancanti: host ? turno.votanti.filter((x) => !(x in s.voti)) : null,
           }
         : null,
     ultimoVoto: s.ultimoVoto,
@@ -566,7 +553,6 @@ export const lupusOnline: GiocoOnline<StatoOnline, AzioneOnline, Vista> = {
   applica,
   momento: (s) => (!s.partita ? "sala" : s.partita.fase === "fine" ? "fine" : "inCorso"),
   inGioco: (s) => (s.partita ? s.inGioco : []),
-  mancanti,
 
   traduci(_s, ctx, a) {
     const mio = ctx.posto;

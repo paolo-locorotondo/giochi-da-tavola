@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { usaT } from "@gdt/i18n";
 import {
@@ -60,6 +60,13 @@ export function ApriVeloce<C = unknown>({ c, veloce, impostazioni, riepilogo, te
   const [squadre, setSquadre] = useState<ModoSquadre>("arrivo");
   const [attesaMs, setAttesaMs] = useState<number>(ATTESA_VELOCE_PREDEFINITA_MS);
   const idAttesa = useId();
+  /** L'errore sta in cima (sotto il titolo): in fondo, sotto le impostazioni, sul telefono resterebbe fuori schermo. */
+  const rigaErrore = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!c.errore) return;
+    const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rigaErrore.current?.scrollIntoView({ block: "nearest", behavior: ridotto ? "auto" : "smooth" });
+  }, [c.errore]);
   const idSquadre = useId();
   const pulito = nome.trim();
 
@@ -94,6 +101,11 @@ export function ApriVeloce<C = unknown>({ c, veloce, impostazioni, riepilogo, te
       }}
     >
       <h2>{t("partitaVeloce")}</h2>
+      {c.errore && (
+        <p ref={rigaErrore} className="errore sv-errore" role="alert">
+          {testoErroreVeloce(t, c.errore, testoErrore ?? ((m) => m))}
+        </p>
+      )}
       <p className="muted">{t(semplice ? "veloceTestoSemplice" : "veloceTesto")}</p>
       {c.fuoriSala && c.fuoriSala !== "uscito" && (
         <p className="avviso" role="status">
@@ -197,12 +209,6 @@ export function ApriVeloce<C = unknown>({ c, veloce, impostazioni, riepilogo, te
             </div>
           </fieldset>
         </>
-      )}
-
-      {c.errore && (
-        <p className="errore" role="alert">
-          {testoErroreVeloce(t, c.errore, testoErrore ?? ((m) => m))}
-        </p>
       )}
 
       <button className="btn primario" type="submit" disabled={!pronto || (!semplice && anteprima === null && !valide)}>

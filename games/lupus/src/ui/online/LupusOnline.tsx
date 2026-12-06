@@ -94,7 +94,6 @@ export function LupusOnline({ codiceIniziale, onLocale }: { codiceIniziale: stri
   return (
     <>
       {c.nonRaggiungibile && !c.connesso ? <p className="avviso">{t("connessionePersa")}</p> : stato}
-      {c.sollecitato && <p className="avviso">{t("toccaATe")}</p>}
       {err}
       <Testata c={c} v={v} />
       <Fase c={c} v={v} />
@@ -521,11 +520,6 @@ function Carta({ c, v }: { c: Collegamento; v: Vista }) {
         </div>
       </div>
       <p className="suggerimento">{t("aspettaCarte")}</p>
-      {v.host && v.pronti.quanti < totale && (
-        <button className="btn" onClick={() => c.invia({ t: "sollecita" })}>
-          {t("sollecita")}
-        </button>
-      )}
     </section>
   );
 }
@@ -746,23 +740,6 @@ function Voto({ c, v }: { c: Collegamento; v: Vista }) {
         <p className="muted">{indiziato && secondo ? t("nonVoti") : t("nonPartecipi")}</p>
       )}
       {voto.possoVotare && voto.mioVoto !== null && <p className="muted">{t("haiVotato", { nome: nomeDi(v, voto.mioVoto) })}</p>}
-      {v.host && voto.mancanti && voto.mancanti.length > 0 && (
-        <div className="mancanti">
-          <p>{t("mancano")}</p>
-          <ul className="elenco">
-            {voto.mancanti.map((p) => (
-              <li key={p}>
-                <span>
-                  {nomeDi(v, p)} {v.nomi.find((n) => n.posto === p)?.collegato ? "" : t("scollegatoSuffisso")}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <button className="btn" onClick={() => c.invia({ t: "sollecita" })}>
-            {t("sollecita")}
-          </button>
-        </div>
-      )}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applica, lupusOnline, mancanti, nuovoStato, specialiPer, vistaPer, type StatoOnline, type Vista } from "./gioco";
+import { applica, lupusOnline, nuovoStato, specialiPer, vistaPer, type StatoOnline, type Vista } from "./gioco";
 import type { Ruolo } from "../logica";
 
 const NOMI = ["Anna", "Bruno", "Carla", "Dario", "Elena", "Fabio", "Gina", "Ivo", "Luca", "Marta", "Nino", "Olga", "Pia", "Rino", "Sara", "Teo"];
@@ -85,7 +85,6 @@ describe("Lupus online: carte e segreti", () => {
       expect(v.carta?.compagni).toEqual([]);
       expect(v.nomi.every((x) => x.ruolo === null)).toBe(true);
     }
-    expect(mancanti(s)).toHaveLength(8);
     for (const p of s.inGioco.slice(0, 7)) s = applica(s, { tipo: "pronto", chi: p });
     expect(vistaPer(s, 1, false).pronti.quanti).toBe(7);
     s = applica(s, { tipo: "pronto", chi: 8 });
@@ -179,10 +178,10 @@ describe("Lupus online: carte e segreti", () => {
     expect(vivi(s)).not.toContain(c1);
   });
 
-  it("di notte non si sollecita nessuno (il telefono che vibra direbbe chi è sveglio)", () => {
+  it("non c'è il sollecito: il gioco non dichiara chi manca (un telefono che vibra direbbe chi ha da fare)", () => {
     const s = inNotte(8);
     expect(vistaPer(s, null, false).fase).toBe("notte");
-    expect(mancanti(s)).toEqual([]);
+    expect(lupusOnline.mancanti).toBeUndefined();
   });
 
   it("i ruoli dei morti si vedono solo se la partita li svela", () => {
@@ -205,7 +204,6 @@ describe("Lupus online: giorno e voto", () => {
     s = applica(s, { tipo: "avanti" });
     expect(vistaPer(s, 1, true).voto).toMatchObject({ turno: 1, totale: 8, hannoVotato: 0 });
     let v: Vista;
-    expect(mancanti(s)).toHaveLength(8);
     expect(() => applica(s, { tipo: "vota", chi: 1, posto: 1 })).toThrow("votoNonValido");
     const bersaglio = con(s, "lupo")[0]!;
     s = votaTutti(s, bersaglio);

@@ -59,7 +59,8 @@ describe("stanza di Lupus sul server", () => {
       expect(v.carta?.ruolo).toBe(ruoloDi(s, p));
       expect(v.nomi.every((n) => n.ruolo === null)).toBe(true);
     }
-    expect(mancantiDi(s)).toHaveLength(8);
+    // Niente sollecito: il server non sa chi manca, così nessun telefono vibra e rivela chi ha ancora da fare.
+    expect(mancantiDi(s)).toEqual([]);
     for (const t of tutti(s).slice(1)) eseguiAzione(s, t, { tipo: "pronto" });
     expect(vistaDi(s, "host").fase).toBe("carte");
     eseguiAzione(s, "host", { tipo: "pronto", chi: 5 }); // il «chi» mandato dalla rete si ignora
@@ -128,9 +129,8 @@ describe("stanza di Lupus sul server", () => {
     expect(() => eseguiAzione(s, "t2", { tipo: "avanti" })).toThrow("soloHost");
     expect(() => eseguiAzione(s, "t2", { tipo: "vota", posto: 3 })).toThrow("nonSiVota");
     eseguiAzione(s, "host", { tipo: "avanti" });
-    expect(vistaDi(s, "host").voto?.mancanti).toHaveLength(8);
-    expect(vistaDi(s, "t2").voto?.mancanti).toBeNull();
-    expect(mancantiDi(s)).toHaveLength(8);
+    expect(vistaDi(s, "host").voto).not.toHaveProperty("mancanti");
+    expect(mancantiDi(s)).toEqual([]);
     expect(() => eseguiAzione(s, "t2", { tipo: "vota", posto: 2 })).toThrow("votoNonValido");
     eseguiAzione(s, "t2", { tipo: "vota", posto: 3, chi: 5 });
     eseguiAzione(s, "t2", { tipo: "vota", posto: 4 }); // cambia idea
@@ -139,7 +139,7 @@ describe("stanza di Lupus sul server", () => {
     expect(vistaDi(s, "t3").voto?.hannoVotato).toBe(1);
     // I voti degli altri non viaggiano: nella vista di t3 non compare il voto di t2.
     expect(JSON.stringify(vistaDi(s, "t3"))).not.toContain('"mioVoto":4');
-    expect(mancantiDi(s)).toHaveLength(7);
+    expect(mancantiDi(s)).toEqual([]);
   });
 
   it("il telefono caduto si riprende il posto da un altro e continua a vedere solo la sua carta", () => {

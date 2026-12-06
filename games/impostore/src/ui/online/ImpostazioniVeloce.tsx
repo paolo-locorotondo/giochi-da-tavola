@@ -50,6 +50,6 @@ function Campi({ config, cambia }: { config: ConfigApertura; cambia: (c: ConfigA
 
 /** Le stesse impostazioni di «Crea la partita», tranne il numero di impostori. */
 export const impostazioniVeloce: ImpostazioniVeloce<ConfigApertura> = {
-  iniziale: { categoria: "cibi", lingua: leggiLingua(), votiVisibili: true, indiziScritti: false },
+  iniziale: { categoria: "cibi", lingua: leggiLingua(), votiVisibili: true, indiziScritti: true },
   disegna: (config, cambia) => <Campi config={config} cambia={cambia} />,
 };
