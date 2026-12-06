@@ -1,4 +1,4 @@
-export { applica, mancanti, nuovoStato, vistaPer } from "./gioco";
+export { POSTI_VELOCE, applica, configVeloce, mancanti, nuovoStato, vistaPer } from "./gioco";
 export { impostoreOnline } from "./modulo";
 export type { AzioneOnline, ConfigOnline, EsitoRound, FaseOnline, Fine, Indizio, StatoOnline, Vista } from "./gioco";
 export { categorie, lingueParole, nomeCategoria } from "../parole";

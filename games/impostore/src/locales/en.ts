@@ -104,6 +104,11 @@ export const en: Dizionario<typeof it> = {
   hoUnCodice: "I have a code: join",
   oppureCrea: "or create a new game",
 
+  // Online: quick match
+  impostoriAutomatici: "The impostors are chosen automatically from the number of players who start: 1 up to 6, 2 from 7 to 10.",
+  riepilogoParole: "words in {lingua}",
+  riepilogoIndizi: "written clues",
+
   // Online: card
   nascondiCarta: "Hide my card",
   rivediCarta: "See my card again",

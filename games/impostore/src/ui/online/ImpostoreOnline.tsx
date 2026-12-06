@@ -1,16 +1,17 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MAX_CARATTERI_NOME, contaRighe, limitaRighe, superaRighe } from "@gdt/engine";
-import { CampoTesto, ContoRighe } from "@gdt/collegamento";
+import { ApriVeloce, CampoTesto, ContoRighe, SalaVeloce, usaTestiVeloce, veloceDaIndirizzo } from "@gdt/collegamento";
 import { MAX_GIOCATORI } from "../../logic/validazione";
 import { suonoFine } from "../../suoni";
 import QRCode from "qrcode";
 import { Copy, Eye, EyeOff } from "lucide-react";
-import { NOME_LINGUA, usaLingua, usaT, type Lingua } from "@gdt/i18n";
+import { NOME_LINGUA, usaLingua, usaT, type Lingua, type Traduttore } from "@gdt/i18n";
 import { dizionari } from "../../locales";
 import { testoMessaggio } from "../../errori-ui";
 import { g, Ricco } from "../Ricco";
-import { categorie, lingueParole, nomeCategoria, impostoriConsigliati, impostoriMassimi, type Categoria, type Vista } from "../../online";
+import { categorie, lingueParole, nomeCategoria, impostoriConsigliati, impostoriMassimi, impostoreOnline, type Categoria, type ConfigOnline, type Vista } from "../../online";
 import { MAX_CARATTERI_PAROLA } from "../../parole";
+import { impostazioniVeloce } from "./ImpostazioniVeloce";
 import { leggiToken, useCollegamento, type Collegamento } from "./collegamento";
 import "./online.css";
 
@@ -18,6 +19,12 @@ export function ImpostoreOnline({ codiceIniziale, onLocale }: { codiceIniziale: 
   const c = useCollegamento(codiceIniziale);
   const t = usaT(dizionari);
   const [inserisci, setInserisci] = useState(false);
+  const [veloce, setVeloce] = useState(() => !codiceIniziale && veloceDaIndirizzo());
+
+  // Uscito dalla sala (scaduta, chiusa, «Esci»): si torna alla schermata della partita veloce.
+  useEffect(() => {
+    if (c.fuoriSala) setVeloce(true);
+  }, [c.fuoriSala]);
 
   // Errori transitori (es. "nome già scelto") spariscono dopo qualche secondo.
   useEffect(() => {
@@ -55,7 +62,16 @@ export function ImpostoreOnline({ codiceIniziale, onLocale }: { codiceIniziale: 
   }
 
   if (!c.vista) {
-    if (codiceIniziale) {
+    // Sala d'attesa della partita veloce (anche dopo un refresh: si rientra con il token).
+    if (c.sala) {
+      return (
+        <>
+          {stato}
+          <SalaVeloce c={c} riepilogo={riepilogoConfig(t)} testoErrore={(m) => testoMessaggio(t, m)} />
+        </>
+      );
+    }
+    if (codiceIniziale && !c.fuoriSala) {
       return (
         <section className="schermata">
           {stato}
@@ -64,11 +80,24 @@ export function ImpostoreOnline({ codiceIniziale, onLocale }: { codiceIniziale: 
         </section>
       );
     }
+    if (veloce) {
+      return (
+        <ApriVeloce
+          c={c}
+          veloce={impostoreOnline.veloce!}
+          impostazioni={impostazioniVeloce}
+          riepilogo={riepilogoConfig(t)}
+          testoErrore={(m) => testoMessaggio(t, m)}
+          onIndietro={() => setVeloce(false)}
+          alternativa={{ testo: t("giocaUnTelefono"), onClick: onLocale }}
+        />
+      );
+    }
     if (inserisci) return <EntraConCodice c={c} onIndietro={() => setInserisci(false)} />;
     return (
       <>
         {stato}
-        <Crea c={c} onEntra={() => setInserisci(true)} />
+        <Crea c={c} onEntra={() => setInserisci(true)} onVeloce={() => setVeloce(true)} />
         {err}
       </>
     );
@@ -89,6 +118,14 @@ export function ImpostoreOnline({ codiceIniziale, onLocale }: { codiceIniziale: 
     </>
   );
 }
+
+/** Il riepilogo delle impostazioni, per la sala d'attesa e l'anteprima della partita veloce. */
+const riepilogoConfig = (t: Traduttore<typeof dizionari.it>) => (config: unknown) => {
+  const cfg = config as ConfigOnline;
+  return [nomeCategoria(cfg.categoria, cfg.lingua), t("riepilogoParole", { lingua: NOME_LINGUA[cfg.lingua] }), cfg.indiziScritti ? t("riepilogoIndizi") : ""]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 /** In cima a ogni schermata: chi sono io e, a richiesta, codice stanza e chi è collegato. */
 function Testata({ c, v }: { c: Collegamento; v: Vista }) {
@@ -210,8 +247,9 @@ function EntraConCodice({ c, onIndietro }: { c: Collegamento; onIndietro: () => 
   );
 }
 
-function Crea({ c, onEntra }: { c: Collegamento; onEntra: () => void }) {
+function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; onVeloce: () => void }) {
   const t = usaT(dizionari);
+  const tv = usaTestiVeloce();
   const linguaApp = usaLingua();
   const [lingua, setLingua] = useState<Lingua>(linguaApp);
   const [testo, setTesto] = useState("");
@@ -237,6 +275,9 @@ function Crea({ c, onEntra }: { c: Collegamento; onEntra: () => void }) {
         c.invia({ t: "crea", nomi, config: { numImpostori, categoria, lingua, votiVisibili, indiziScritti } });
       }}
     >
+      <button className="btn" type="button" onClick={onVeloce}>
+        {tv("partitaVeloce")}
+      </button>
       <button className="btn" type="button" onClick={onEntra}>
         {t("hoUnCodice")}
       </button>

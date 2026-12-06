@@ -105,6 +105,11 @@ export const it = {
   hoUnCodice: "Ho un codice: entra",
   oppureCrea: "oppure crea una nuova partita",
 
+  // Online: partita veloce
+  impostoriAutomatici: "Gli impostori si scelgono da soli in base a quanti giocatori partono: 1 fino a 6, 2 da 7 a 10.",
+  riepilogoParole: "parole in {lingua}",
+  riepilogoIndizi: "indizi scritti",
+
   // Online: carta
   nascondiCarta: "Nascondi la mia carta",
   rivediCarta: "Rivedi la mia carta",
