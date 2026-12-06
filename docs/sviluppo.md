@@ -33,6 +33,7 @@ Ogni gioco ha la sua guida con cosa controllare e come provarlo: vedi la cartell
 apps/web/        app contenitore: menu dei giochi
 apps/server/     server di gioco WebSocket (serve anche l'app)
 packages/engine/ motore condiviso: numeri casuali con seme, giocatori, codice partita, fasi
+packages/bot/    gioco contro i bot su un telefono: livelli, velocità, partita locale, turni dei bot, salvataggio
 packages/carte/  carte di gioco: mazzi, impaginazione, mano a ventaglio, tavolo comune (`tavolo/`)
 packages/collegamento/ collegamento WebSocket condiviso: rientro con token, sala d'attesa, partita veloce
 packages/i18n/   lingue italiano e inglese con chiavi controllate dal compilatore

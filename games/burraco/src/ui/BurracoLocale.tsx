@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { CampoTesto } from "@gdt/collegamento";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
 import { usaT } from "@gdt/i18n";
-import { cancellaPartita, leggiPartita, scriviPartita } from "@gdt/preferenze";
+import { EsciPartita, SceltaVelocita, caso, eVelocita, usaPartitaLocale, usaTurniBot } from "@gdt/bot";
 import { dizionari } from "../locales";
 import { testoMessaggio } from "../errori-ui";
 import { LIVELLI, type Livello } from "../bot";
 import { OBIETTIVI, OBIETTIVO_BASE, PILA_BASE, PILE, type Obiettivo, type Pila } from "../regole";
 import {
   VELOCITA,
-  VELOCITA_PREDEFINITA,
   VERSIONE_SALVATAGGIO,
   agisci,
   botDiTurno,
@@ -23,9 +22,6 @@ import {
   type Velocita,
 } from "../offline";
 import { Tavolo } from "./Tavolo";
-
-/** Un numero casuale a 32 bit per il seme di ogni mano. */
-const caso = () => Math.floor(Math.random() * 2 ** 32);
 
 const GIOCO = "burraco";
 const CHIAVE = "gdt.burraco.offline";
@@ -47,7 +43,7 @@ function leggiSalvate(): Salvate {
       nome: typeof g.nome === "string" ? g.nome.slice(0, MAX_CARATTERI_NOME) : undefined,
       giocatori: g.giocatori === 2 || g.giocatori === 4 ? g.giocatori : undefined,
       livello: LIVELLI.includes(g.livello as Livello) ? (g.livello as Livello) : undefined,
-      velocita: g.velocita === "lenta" || g.velocita === "normale" || g.velocita === "veloce" ? g.velocita : undefined,
+      velocita: eVelocita(g.velocita) ? g.velocita : undefined,
       obiettivo: (OBIETTIVI as readonly unknown[]).includes(g.obiettivo) ? (g.obiettivo as Obiettivo) : undefined,
       pila: (PILE as readonly unknown[]).includes(g.pila) ? (g.pila as Pila) : undefined,
     };
@@ -65,17 +61,13 @@ function salva(dati: Required<Salvate>) {
 
 /** Burraco su un solo telefono, contro i bot. */
 export function BurracoLocale() {
-  // Dopo un refresh si torna alla partita in corso (stato, turno, mani dei bot, velocità), senza domande.
-  const [ripresa] = useState(() => leggiPartita(GIOCO, VERSIONE_SALVATAGGIO, eSalvataggio));
-  const [partita, setPartita] = useState<PartitaLocale | null>(() => (ripresa ? riprendi(ripresa.partita) : null));
-  const [velocita, setVelocita] = useState<Velocita>(() => ripresa?.velocita ?? leggiSalvate().velocita ?? VELOCITA_PREDEFINITA);
-
-  // Si salva solo mentre la partita è in corso: a partita finita o con «Esci dalla partita» il salvataggio si cancella.
-  useEffect(() => {
-    if (partita && partita.stato.fase !== "fine") scriviPartita(GIOCO, VERSIONE_SALVATAGGIO, { partita, velocita });
-    else cancellaPartita(GIOCO);
-  }, [partita, velocita]);
-
+  const { partita, setPartita, velocita, setVelocita } = usaPartitaLocale({
+    gioco: GIOCO,
+    versione: VERSIONE_SALVATAGGIO,
+    eSalvataggio,
+    riprendi,
+    velocitaIniziale: leggiSalvate().velocita,
+  });
   if (!partita) return <Crea velocita={velocita} onVelocita={setVelocita} onAvvia={setPartita} />;
   return <Partita partita={partita} onPartita={setPartita} velocita={velocita} onVelocita={setVelocita} onEsci={() => setPartita(null)} />;
 }
@@ -195,6 +187,8 @@ export function Opzioni<V extends string>({
   );
 }
 
+const motore = { botDiTurno, pausaBot, muoviBot, agisci };
+
 function Partita({
   partita,
   onPartita,
@@ -209,49 +203,7 @@ function Partita({
   onEsci: () => void;
 }) {
   const t = usaT(dizionari);
-  const [errore, setErrore] = useState<string | null>(null);
-  /** Errore del passo di un bot: si mostra in alto (non è una mossa mia) e il bot riprova. */
-  const [erroreBot, setErroreBot] = useState<string | null>(null);
-  /** Cresce a ogni tentativo fallito di un bot: fa ripartire l'effetto anche se lo stato non è cambiato. */
-  const [tentativo, setTentativo] = useState(0);
-  const [conferma, setConferma] = useState(false);
-  /** Sempre l'ultima partita: i passi dei bot e i miei non devono sovrapporsi. */
-  const corrente = useRef(partita);
-  corrente.current = partita;
-
-  // Tocca a un bot: dopo una pausa fa un passo (e poi, se serve, il successivo).
-  useEffect(() => {
-    if (botDiTurno(partita) === null) return;
-    const id = setTimeout(() => {
-      try {
-        onPartita(muoviBot(corrente.current));
-        setErroreBot(null);
-      } catch (e) {
-        // Il passo non è riuscito e lo stato non cambia: senza riprovare il bot resterebbe fermo per sempre.
-        console.error("Burraco, passo del bot non riuscito:", e);
-        setErroreBot(e instanceof Error ? e.message : "sconosciuto");
-        setTentativo((n) => n + 1);
-      }
-    }, pausaBot(partita, velocita));
-    return () => clearTimeout(id);
-    // Si riparte a ogni cambio di stato (nuovo passo), di velocità o dopo un tentativo fallito.
-  }, [partita.stato, velocita, tentativo]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Gli errori transitori spariscono dopo qualche secondo.
-  useEffect(() => {
-    if (!errore) return;
-    const id = setTimeout(() => setErrore(null), 4000);
-    return () => clearTimeout(id);
-  }, [errore]);
-
-  const azione = (a: Record<string, unknown>) => {
-    try {
-      onPartita(agisci(corrente.current, a as { tipo: string }, caso));
-      setErrore(null);
-    } catch (e) {
-      setErrore(e instanceof Error ? e.message : "sconosciuto");
-    }
-  };
+  const { errore, erroreBot, azione } = usaTurniBot(partita, onPartita, velocita, motore);
 
   const v = vistaLocale(partita);
   const turnoBot = botDiTurno(partita);
@@ -268,33 +220,8 @@ function Partita({
         </p>
       )}
       <Tavolo v={v} comandi={{ azione, errore: errore ? testoMessaggio(t, errore) : null }} />
-      <fieldset className="bu-gruppo bu-senza-bordo velocita-bot">
-        <legend>{t("velocitaBot")}</legend>
-        <div className="bu-segmento">
-          {(Object.keys(VELOCITA) as Velocita[]).map((x) => (
-            <button key={x} type="button" className="btn" aria-pressed={x === velocita} onClick={() => onVelocita(x)}>
-              {t(`velocita_${x}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <section className="schermata allineata chiudi">
-        {conferma ? (
-          <>
-            <p>{t("esciPartitaTesto")}</p>
-            <button className="btn pericolo" onClick={onEsci}>
-              {t("siEsci")}
-            </button>
-            <button className="btn" onClick={() => setConferma(false)}>
-              {t("noContinua")}
-            </button>
-          </>
-        ) : (
-          <button className="btn pericolo-contorno" onClick={() => setConferma(true)}>
-            {t("esciPartita")}
-          </button>
-        )}
-      </section>
+      <SceltaVelocita valore={velocita} onCambia={onVelocita} />
+      <EsciPartita onEsci={onEsci} />
     </>
   );
 }

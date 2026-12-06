@@ -57,6 +57,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@gdt/bot':
+        specifier: workspace:*
+        version: link:../../packages/bot
       '@gdt/burraco':
         specifier: workspace:*
         version: link:../../games/burraco
@@ -130,6 +133,9 @@ importers:
 
   games/burraco:
     dependencies:
+      '@gdt/bot':
+        specifier: workspace:*
+        version: link:../../packages/bot
       '@gdt/carte':
         specifier: workspace:*
         version: link:../../packages/carte
@@ -288,6 +294,9 @@ importers:
 
   games/scopa:
     dependencies:
+      '@gdt/bot':
+        specifier: workspace:*
+        version: link:../../packages/bot
       '@gdt/carte':
         specifier: workspace:*
         version: link:../../packages/carte
@@ -390,6 +399,9 @@ importers:
 
   games/ultima:
     dependencies:
+      '@gdt/bot':
+        specifier: workspace:*
+        version: link:../../packages/bot
       '@gdt/carte':
         specifier: workspace:*
         version: link:../../packages/carte
@@ -421,6 +433,34 @@ importers:
       react:
         specifier: ^18.3.1
         version: 18.3.1
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@20.19.43)(terser@5.51.2)
+
+  packages/bot:
+    dependencies:
+      '@gdt/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@gdt/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@gdt/preferenze':
+        specifier: workspace:*
+        version: link:../preferenze
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.12
+        version: 18.3.31
+      '@types/react-dom':
+        specifier: ^18.3.1
+        version: 18.3.7(@types/react@18.3.31)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@20.19.43)(terser@5.51.2)

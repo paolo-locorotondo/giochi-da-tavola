@@ -11,6 +11,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ### Interno
 
+- **Modulo comune per il gioco contro i bot** (`@gdt/bot`): livelli e velocità dei bot, partita locale (`creaGiocoLocale`), turni dei bot, salvataggio e ripresa, scelta della velocità ed «Esci dalla partita» in un solo pacchetto; Scopa, Burraco e Ultima! non hanno più tre copie quasi uguali. Ora anche in Scopa e Ultima! un bot la cui mossa non riesce riprova invece di restare fermo (prima lo faceva solo Burraco).
+
 - **Test e2e riallineati all'interfaccia attuale**: screenshot di riferimento rigenerati (campi con contatore, tavoli di Burraco, Scopa e Ultima!, sale veloci) e primi riferimenti dei progetti a schermo largo (`largo-*`); selettori corretti per i Dadi (`.dado-esito`), la pesca di Burraco (pila del mazzo) e «La tua mano» di Ultima! (ora un `group`); il ciclo del test lungo di Burraco non resta più appeso su `isEnabled()`.
 
 - **`decisioni.md`, punti aperti**: i FATTO sono tutti nella sezione «Fatti», i TODO riletti sul codice (Impostore partita veloce, branch, punteggi accanto ai posti, ventaglio di Scopa).

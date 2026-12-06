@@ -27,18 +27,6 @@ body {
   font-family: var(--font-testo);
 }
 
-/* Sezione «Velocità dei bot» sotto il tavolo dei giochi di carte: stesso distacco delle altre sezioni. */
-.velocita-bot { margin-top: 1rem; }
-
-/* Schermo largo: la scelta della velocità resta a larghezza di barra di pulsanti, al centro (breakpoint 48rem). */
-@media (min-width: 48rem) {
-  .velocita-bot {
-    width: 100%;
-    max-width: var(--larghezza-pulsanti);
-    margin-inline: auto;
-  }
-}
-
 /* Avviso «nuova versione»: in fondo allo schermo, sopra tutto, con la safe area. */
 .avviso-aggiornamento {
   position: fixed;

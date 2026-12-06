@@ -470,20 +470,6 @@ button.ul-carta.ul-compatta:not(.ul-spenta) {
   min-width: 0;
 }
 
-/* Scelte a segmenti (velocità in partita): tre colonne uguali, nessun pulsante primario allargato */
-.ul-segmento {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.ul-segmento .btn[aria-pressed="true"] {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on-ac);
-  font-weight: 600;
-}
-
 /* Schermo largo: azioni a larghezza di barra di pulsanti, al centro (breakpoint 48rem). */
 @media (min-width: 48rem) {
   .ul-azioni {

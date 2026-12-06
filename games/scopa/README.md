@@ -57,7 +57,7 @@ Web search non era disponibile durante il lavoro: la verifica è stata fatta sol
 
 Su «Come giocate?» si sceglie **Contro i bot**: in 2 (tu contro un bot) o in 4 a coppie (tu e un bot compagno al posto 3 contro due bot), il tuo nome e quello dei bot, il livello, la velocità e i punti per vincere. Le ultime scelte restano salvate sul telefono.
 
-- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`, ha la stessa struttura di Ultima! e di Burraco (`VELOCITA`, `pausaBot`, `muoviBot`): ormai sono tre copie, da estrarre in un modulo comune). Si vede solo la propria mano; dei bot solo quante carte hanno.
+- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`, costruito con il modulo comune `@gdt/bot`, lo stesso di Ultima! e Burraco). Si vede solo la propria mano; dei bot solo quante carte hanno.
 - I bot giocano da soli, uno alla volta: **lenta** 2,2 s, **normale** 1,3 s, **veloce** 0,6 s (`VELOCITA`); si cambia anche in partita.
 - **Livelli** (`src/bot.ts`): **facile** gioca a caso tra le giocate lecite; **medio** gioca la migliore 55 volte su 100 (`PERCENTUALE_MEDIO`), senza memoria; **difficile** gioca sempre la migliore e ricorda le carte uscite (`uscite`, pubbliche) per stimare il rischio di lasciare una scopa o il settebello. Il bot guarda solo ciò che vedrebbe quel giocatore.
 

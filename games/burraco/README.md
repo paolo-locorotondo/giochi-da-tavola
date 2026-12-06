@@ -67,7 +67,7 @@ Tutte le regole sono costanti in `src/regole.ts` e `src/carte.ts`: correggerle c
 
 Su «Come giocate?» si sceglie **Contro i bot**: il proprio nome, in 2 o in 4, il livello, la velocità, fino a quanti punti e gli scarti (sempre liberi o bloccati). Le ultime scelte restano salvate sul telefono.
 
-- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`). Si vede solo la propria mano; degli altri solo quante carte hanno.
+- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`, costruito con il modulo comune `@gdt/bot`). Si vede solo la propria mano; degli altri solo quante carte hanno.
 - In 4 sei al posto 1, il tuo compagno (bot) al 3, gli avversari al 2 e al 4. Il compagno attacca anche alle tue combinazioni, ma non sa cosa hai in mano.
 - I bot fanno **un passo alla volta** (pesca, calata, scarto) con una pausa: lenta 2,2 s, normale 1,3 s, veloce 0,6 s (`VELOCITA`). La velocità si cambia anche in partita.
 - **Livelli**: **difficile** cala tutto ciò che può (scegliendo le combinazioni che valgono di più), attacca, prende gli scarti quando conviene e non scarta carte che servono ai tris avversari; **medio** fa la mossa migliore 55 volte su 100 (`PERCENTUALE_MEDIO`); **facile** cala poco e scarta a caso.

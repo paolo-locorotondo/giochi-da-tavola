@@ -1,3 +1,4 @@
+import { LIVELLI, type Livello } from "@gdt/bot/logica";
 import type { Rng } from "@gdt/engine";
 import {
   COLORI,
@@ -231,8 +232,7 @@ export function mossaTaglioBot(p: Partita, posto: number, livello: Livello, rng:
 }
 
 /** Come gioca un bot: come in Tris, facile a caso, medio sbaglia spesso, difficile gioca sempre la mossa migliore. */
-export type Livello = "facile" | "medio" | "difficile";
-export const LIVELLI: readonly Livello[] = ["facile", "medio", "difficile"];
+export { LIVELLI, type Livello };
 
 /** A «medio» il bot gioca la mossa migliore 55 volte su 100 (come in Tris). */
 export const PERCENTUALE_MEDIO = 0.55;

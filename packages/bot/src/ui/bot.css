@@ -1,0 +1,33 @@
+/* Comandi comuni della partita contro i bot (velocità, «Esci dalla partita»). Token dell'app (`apps/web`). */
+
+/* Velocità in partita: tre colonne uguali, la scelta in colore d'accento. */
+.bot-segmento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bot-segmento .btn[aria-pressed="true"] {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--on-ac);
+  font-weight: 600;
+}
+
+.bot-velocita {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* Schermo largo: a larghezza di barra di pulsanti, al centro (breakpoint 48rem). */
+@media (min-width: 48rem) {
+  .bot-velocita {
+    width: 100%;
+    max-width: var(--larghezza-pulsanti);
+    margin-inline: auto;
+  }
+}

@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@gdt/bot": "workspace:*",
     "@gdt/carte": "workspace:*",
     "@gdt/collegamento": "workspace:*",
     "@gdt/engine": "workspace:*",

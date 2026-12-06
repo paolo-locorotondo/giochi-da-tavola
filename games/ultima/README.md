@@ -38,7 +38,7 @@ Il mazzo è di 108 carte: per ogni colore (rosso, giallo, verde, blu) uno `0`, d
 
 Su «Come giocate?» si sceglie **Contro i bot**. Si scrivono il proprio nome e da 1 a 9 bot (con nomi modificabili, di base «Bot 1», «Bot 2»…), il livello, la velocità e come si vince. Le ultime scelte restano salvate sul telefono.
 
-- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`). Si vede solo la propria mano; dei bot solo quante carte hanno.
+- Il telefono fa da server per sé: usa la stessa macchina a stati dell'online (`src/offline.ts`, costruito con il modulo comune `@gdt/bot`). Si vede solo la propria mano; dei bot solo quante carte hanno.
 - I bot giocano da soli, uno alla volta, con una pausa: **lenta** 2,2 s, **normale** 1,3 s, **veloce** 0,6 s (`VELOCITA`). La velocità si cambia anche in partita.
 - **Livelli** (come Tris): **facile** gioca carte lecite a caso; **medio** gioca la mossa migliore 55 volte su 100 (`PERCENTUALE_MEDIO`); **difficile** gioca sempre la mossa migliore. A ogni livello cambiano anche le probabilità di dire «Ultima!» (50 / 85 / 100 %, `PROB_ULTIMA`) e di beccare chi lo dimentica (60 / 90 / 100 %, `PROB_BECCA`).
 - Se dimentichi «Ultima!» i bot ti possono beccare, ma prima ti lasciano almeno 1,8 s per dirlo (`RITARDO_BECCATO_MS`), anche alla velocità più alta.
@@ -92,7 +92,7 @@ I test automatici (anche grafici) sono descritti in [test.md](../../docs/test.md
 
 - `src/logica.ts`: mazzo, giocabilità, effetti, sfida del +4, «Ultima!»/«Beccato!», rimescolo e punteggio di un round. Puro e deterministico (il caso arriva da `Rng`); gli errori sono codici (`ErroreUltima`).
 - `src/bot.ts`: `mossaBot(stato, n, posto)`, i livelli (`mossaBotLivello`) e `eseguiMossa`; usa solo ciò che vedrebbe quel giocatore.
-- `src/offline.ts`: la partita contro i bot sul telefono (`nuovaPartitaLocale`, `agisci`, `muoviBot`, `pausaBot`, `vistaLocale`), con test in `offline.test.ts`.
+- `src/offline.ts`: la partita contro i bot sul telefono (`nuovaPartitaLocale`, `agisci`, `muoviBot`, `pausaBot`, `vistaLocale`), con test in `offline.test.ts`; in più rispetto a `@gdt/bot`: pausa per lasciare il tempo di dire «Ultima!», taglio dei bot, finestra di taglio chiusa dopo un refresh.
 - `src/online/gioco.ts`: stato della stanza (round, punti, soglia), azioni, permessi (`traduci`) e `vistaPer` (mai le carte altrui né l'esito segreto della sfida); registrato in `apps/server/src/giochi.ts`. Il seme di ogni mossa deriva dal seme del round, così con lo stesso seme la partita si ripete identica.
 - `src/locales/{it,en}.ts` e `src/manifest.ts`: tutti i testi e il regolamento.
 - `src/ui/`: `Ultima.tsx` (scelta della modalità), `UltimaLocale.tsx` (contro i bot), `UltimaOnline.tsx` (usa `@gdt/collegamento`), `Tavolo.tsx` (il tavolo, comune alle due modalità), `Varianti.tsx` (interruttori delle varianti, riusati da ogni creazione, e riepilogo), `Carta.tsx` e `ultima.css` (solo token del tema), `impaginaMano.ts` (ordine e chiave di gruppo della mano, puro, con `impaginaMano.test.ts`: oltre ai suoi test controlla che le righe siano uguali a quelle registrate prima della versione condivisa, `regressione.fixture.json`, e a quelle della funzione generica), `manoDiProva.ts` (solo sviluppo, vedi sotto).

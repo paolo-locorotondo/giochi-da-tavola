@@ -128,8 +128,8 @@ Comune in `packages/carte/src/tavolo/` (riusa i componenti esistenti):
 | `RegistroEventi` | Da accordion a contenuto di `FoglioCarte`, con indicatore di novità |
 
 Restano ai giochi: regole e testi (`locales/{it,en}.ts`), il contenuto delle zone, gli avvisi e le loro azioni, i punteggi,
-l'ordine delle squadre, i testi brevi delle pillole. Il modulo `offline.ts` comune dei bot (TODO in decisioni.md) non è
-parte di questo lavoro.
+l'ordine delle squadre, i testi brevi delle pillole. Il modulo comune dei bot (`packages/bot`) è già fatto: «Esci» e «velocità dei bot» sono
+`EsciPartita` e `SceltaVelocita`, da spostare nel menu «⋯».
 
 ## 7. Passi (piccoli e verificabili)
 

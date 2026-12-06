@@ -143,15 +143,3 @@
 .bu-opzione:has(input:checked) { border: 2px solid var(--ac); }
 .bu-opzione input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--ac); }
 
-.bu-segmento {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.bu-segmento .btn[aria-pressed="true"] {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on-ac);
-  font-weight: 600;
-}

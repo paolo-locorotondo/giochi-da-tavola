@@ -65,7 +65,7 @@ describe("turni", () => {
     expect(muoviBot(dopo).stato.mosse).toBe(2);
   });
   it("la pausa dei bot segue la velocità", () => {
-    for (const v of Object.keys(VELOCITA) as Velocita[]) expect(pausaBot(v)).toBe(VELOCITA[v]);
+    for (const v of Object.keys(VELOCITA) as Velocita[]) expect(pausaBot(partita(), v)).toBe(VELOCITA[v]);
   });
   it("partita intera a ogni livello, a 2 e a 4 posti", () => {
     for (const livello of LIVELLI) {

@@ -1,4 +1,5 @@
 import type { Carta } from "@gdt/carte/logica";
+import { LIVELLI, type Livello } from "@gdt/bot/logica";
 import type { Rng } from "@gdt/engine";
 import { ErroreScopa, gioca, mazzoCompleto, presePossibili, type Partita } from "./logica";
 import { valorePrimiera } from "./punti";
@@ -10,8 +11,7 @@ import { SEME_DENARI, SETTEBELLO } from "./regole";
  * uscite (pubbliche) e i conteggi. Non guarda le mani altrui.
  */
 
-export type Livello = "facile" | "medio" | "difficile";
-export const LIVELLI: readonly Livello[] = ["facile", "medio", "difficile"];
+export { LIVELLI, type Livello };
 
 /** A «medio» il bot gioca la mossa migliore 55 volte su 100 (come in Ultima! e in Tris). */
 export const PERCENTUALE_MEDIO = 0.55;

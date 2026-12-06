@@ -1,4 +1,5 @@
 import { SEMI_FRANCESI, type SemeFrancese } from "@gdt/carte/logica";
+import { LIVELLI, type Livello } from "@gdt/bot/logica";
 import type { Rng } from "@gdt/engine";
 import { eMatta, valorePunti, type Carta } from "./carte";
 import { attacca, leggi, type Combinazione } from "./combinazioni";
@@ -29,8 +30,7 @@ export type MossaBot =
   | { tipo: "scarta"; carta: number };
 
 /** Come gioca un bot: facile a caso, medio sbaglia spesso, difficile gioca sempre la mossa migliore. */
-export type Livello = "facile" | "medio" | "difficile";
-export const LIVELLI: readonly Livello[] = ["facile", "medio", "difficile"];
+export { LIVELLI, type Livello };
 
 /** A «medio» il bot gioca la mossa migliore 55 volte su 100 (come in Ultima!). */
 export const PERCENTUALE_MEDIO = 0.55;

@@ -95,15 +95,6 @@
 .sc-opzione:has(input:checked) { border: 2px solid var(--ac); }
 .sc-opzione input { width: 1.4rem; height: 1.4rem; flex: none; }
 
-.sc-segmento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-
-.sc-segmento .btn[aria-pressed="true"] {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on-ac);
-  font-weight: 600;
-}
-
 .sc-coppie { display: grid; gap: 0.6rem; }
 .sc-coppie h3 { margin: 0; }
 .sc-coppie-lista { margin: 0; padding: 0 0 0 1.2rem; display: grid; gap: 0.25rem; font-weight: 700; }
