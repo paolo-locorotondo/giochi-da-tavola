@@ -239,7 +239,7 @@ describe("stanze veloci sul server", () => {
     expect(v.io).toBe(2);
     expect(v.nomi.map((n: { nome: string }) => n.nome)).toEqual(["Anna", "ANNA (2)"]);
     expect(vistaDi(a.stanza, "ta").mioTurno).toBe(true);
-    expect(() => entra(m, "impostore", "tc", "Carla")).toThrow("noPartitaVeloce");
+    expect(() => entra(m, "tabu", "tc", "Carla")).toThrow("giocoNonDisponibile");
     expect(() => entra(m, "tris", "tc", "  ")).toThrow("nomiNonValidi");
   });
 
@@ -265,6 +265,49 @@ describe("stanze veloci sul server", () => {
     // Dopo l'avvio chi arriva col codice è uno spettatore, come per ogni stanza.
     const spett = vistaDi(a.stanza, "nuovo");
     expect(spett.io).toBeNull();
+  });
+
+  it("Impostore: 5 in sala di 8, apriAdesso → partita a 5 con 1 impostore, carte segrete e config dell'apertura", () => {
+    const m = nuove();
+    const a = entra(m, "impostore", "ta", "Anna", { apri: { posti: 8, config: { categoria: "animali", lingua: "en", indiziScritti: true } } });
+    expect(anteprimaDi(m, "impostore")).toMatchObject({ organizzatore: "Anna", posti: 8, occupati: 1 });
+    for (const [t, n] of [["tb", "Bruno"], ["tc", "Carla"], ["td", "Dario"], ["te", "Elena"]]) entra(m, "impostore", t!, n!);
+    expect(() => comando(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "tb", { comando: "apriAdesso" }, 0)).toThrow("soloHostSala");
+    expect(comando(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "ta", { comando: "apriAdesso" }, 0).t).toBe("avvia");
+    avviaSala(a.stanza);
+    expect(a.stanza.stato.config).toEqual({ numImpostori: 1, categoria: "animali", lingua: "en", votiVisibili: true, indiziScritti: true });
+    expect(a.stanza.stato.nomi).toEqual(["Anna", "Bruno", "Carla", "Dario", "Elena"]);
+    const v = vistaDi(a.stanza, "tc");
+    expect(v.fase).toBe("carte");
+    expect(v.io).toBe(3);
+    expect(v.carta).not.toBeNull();
+    expect(JSON.stringify(v)).not.toContain('"impostori"');
+  });
+
+  it("Impostore: gli impostori seguono i giocatori che partono; con meno di 3 non si apre", () => {
+    const m = nuove();
+    const a = entra(m, "impostore", "ta", "Anna", { apri: { posti: 10 } });
+    for (let i = 1; i < 7; i++) entra(m, "impostore", `t${i}`, `G${i}`);
+    expect(() => comando(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "ta", { comando: "apriAdesso" }, 0)).not.toThrow();
+    avviaSala(a.stanza);
+    // 7 giocatori: 2 impostori.
+    expect(a.stanza.stato.config.numImpostori).toBe(2);
+    const b = entra(m, "impostore", "x1", "Uno", { apri: { posti: 5 } });
+    entra(m, "impostore", "x2", "Due");
+    expect(() => comando(b.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "x1", { comando: "apriAdesso" }, 0)).toThrow("pochiPerAprire");
+    expect(() => entra(m, "impostore", "x3", "Tre", { apri: { posti: 11 } })).toThrow();
+    expect(() => entra(nuove(), "impostore", "y", "Y", { apri: { posti: 5, config: { categoria: "boh" } } })).toThrow("categoriaNonValida");
+  });
+
+  it("Impostore: chi esce dalla sala libera il posto e l'organizzatore passa al prossimo", () => {
+    const m = nuove();
+    const a = entra(m, "impostore", "ta", "Anna", { apri: { posti: 4 } });
+    entra(m, "impostore", "tb", "Bruno");
+    entra(m, "impostore", "tc", "Carla");
+    esci(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "ta", 0);
+    expect(a.stanza.sala!.arrivati.map((x) => x.nome)).toEqual(["Bruno", "Carla"]);
+    expect(vistaSalaDi(a.stanza, "tb", 0).host).toBe(true);
+    expect(anteprimaDi(m, "impostore")).toMatchObject({ organizzatore: "Bruno", occupati: 2 });
   });
 
   it("Scopa: 4 a coppie, config completata con i posti, coppie 1+3 e 2+4 nell'ordine d'arrivo", () => {

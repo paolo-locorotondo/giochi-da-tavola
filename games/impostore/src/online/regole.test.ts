@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applica,
+  configVeloce,
   mancanti,
   nuovoStato,
   ordineIndizi,
@@ -573,5 +574,32 @@ describe("tipi", () => {
   it("AzioneOnline copre tutte le azioni usate dal server", () => {
     const azioni: AzioneOnline["tipo"][] = ["occupa", "libera", "avvia", "avanti", "visto", "indizio", "vota", "tenta", "nuova"];
     expect(new Set(azioni).size).toBe(9);
+  });
+});
+
+describe("partita veloce: configVeloce", () => {
+  it("assente = impostazioni di base; gli impostori seguono i giocatori che partono", () => {
+    expect(configVeloce(undefined, 3)).toEqual({ numImpostori: 1, categoria: "cibi", lingua: "it", votiVisibili: true, indiziScritti: false });
+    expect(configVeloce({}, 6).numImpostori).toBe(1);
+    expect(configVeloce({}, 7).numImpostori).toBe(2);
+    expect(configVeloce({}, 10).numImpostori).toBe(2);
+  });
+  it("il numero di impostori che arriva dalla rete è ignorato", () => {
+    expect(configVeloce({ numImpostori: 9 }, 4).numImpostori).toBe(1);
+  });
+  it("controlla categoria, lingua e interruttori", () => {
+    expect(() => configVeloce({ categoria: "boh" }, 3)).toThrow("categoriaNonValida");
+    expect(() => configVeloce({ lingua: "fr" }, 3)).toThrow("linguaNonValida");
+    expect(() => configVeloce({ votiVisibili: "si" }, 3)).toThrow("configNonValida");
+    expect(() => configVeloce({ indiziScritti: 1 }, 3)).toThrow("configNonValida");
+    expect(configVeloce({ categoria: "cibi", lingua: "en", votiVisibili: false, indiziScritti: true }, 3)).toMatchObject({
+      categoria: "cibi", lingua: "en", votiVisibili: false, indiziScritti: true,
+    });
+  });
+  it("il risultato è sempre accettato da nuovoStato per 3..10 giocatori", () => {
+    for (let n = 3; n <= 10; n++) {
+      const nomiN = Array.from({ length: n }, (_, i) => `G${i + 1}`);
+      expect(() => nuovoStato(nomiN, configVeloce({}, n))).not.toThrow();
+    }
   });
 });

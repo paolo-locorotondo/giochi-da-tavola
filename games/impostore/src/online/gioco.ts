@@ -1,7 +1,7 @@
 import type { Lingua } from "@gdt/i18n";
 import { ErroreGioco } from "../errori";
 import { MAX_CARATTERI_NOME, limitaTesto, type Giocatore } from "@gdt/engine";
-import { carta, creaPartita, eImpostore, impostoriMassimi, verificaTentativo, type Carta, type Partita } from "../logic/partita";
+import { carta, creaPartita, eImpostore, impostoriConsigliati, impostoriMassimi, verificaTentativo, type Carta, type Partita } from "../logic/partita";
 import { vincitore, type Vincitore } from "../logic/fasi";
 import { paroleDi, categorie, lingueParole, type Categoria } from "../parole";
 
@@ -72,6 +72,33 @@ export type AzioneOnline =
   | { tipo: "tenta"; testo: string }
   /** Nuova partita nella stessa sala; `categoria` (facoltativa) cambia la categoria delle parole. */
   | { tipo: "nuova"; categoria?: Categoria };
+
+/** Partita veloce: da 3 a 10 giocatori (si può aprire con la sala parziale, dal minimo). */
+export const POSTI_VELOCE = { min: 3, max: 10 } as const;
+
+/**
+ * Impostazioni scelte da chi apre una stanza veloce (arrivano dalla rete: si controllano campo per
+ * campo; i campi assenti hanno il valore di base). Gli impostori non si scelgono: sono quelli
+ * consigliati per il numero di giocatori che partono (`giocatori`), così con la sala aperta
+ * prima del tempo restano in proporzione.
+ */
+export function configVeloce(grezza: unknown, giocatori: number): ConfigOnline {
+  const c = (typeof grezza === "object" && grezza !== null && !Array.isArray(grezza) ? grezza : {}) as Record<string, unknown>;
+  const categoria = c.categoria === undefined ? categorie[0]! : c.categoria;
+  if (typeof categoria !== "string" || !categorie.includes(categoria as Categoria)) throw new ErroreGioco("categoriaNonValida");
+  const lingua = c.lingua === undefined ? "it" : c.lingua;
+  if (typeof lingua !== "string" || !lingueParole.includes(lingua as Lingua)) throw new ErroreGioco("linguaNonValida");
+  const votiVisibili = c.votiVisibili === undefined ? true : c.votiVisibili;
+  const indiziScritti = c.indiziScritti === undefined ? false : c.indiziScritti;
+  if (typeof votiVisibili !== "boolean" || typeof indiziScritti !== "boolean") throw new ErroreGioco("configNonValida");
+  return {
+    numImpostori: impostoriConsigliati(giocatori),
+    categoria: categoria as Categoria,
+    lingua: lingua as Lingua,
+    votiVisibili,
+    indiziScritti,
+  };
+}
 
 export function nuovoStato(nomi: string[], config: ConfigOnline): StatoOnline {
   const puliti = nomi.map((n) => limitaTesto(n.trim(), MAX_CARATTERI_NOME)).filter(Boolean);

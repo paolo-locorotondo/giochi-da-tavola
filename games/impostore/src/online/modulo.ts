@@ -1,5 +1,5 @@
-import type { GiocoOnline } from "@gdt/engine";
-import { applica, mancanti, nuovoStato, vistaPer, type AzioneOnline, type ConfigOnline, type StatoOnline, type Vista } from "./gioco";
+import { intervalloPosti, type GiocoOnline } from "@gdt/engine";
+import { POSTI_VELOCE, applica, configVeloce, mancanti, nuovoStato, vistaPer, type AzioneOnline, type ConfigOnline, type StatoOnline, type Vista } from "./gioco";
 
 /**
  * Impostore per il server comune: le regole di `gioco.ts` più i permessi (chi può chiedere cosa).
@@ -12,6 +12,8 @@ export const impostoreOnline: GiocoOnline<StatoOnline, AzioneOnline, Vista> = {
   momento: (s) => (s.fase === "sala" ? "sala" : s.fase === "fine" ? "fine" : "inCorso"),
   inGioco: (s) => s.inGioco,
   mancanti,
+  /** Partita veloce: da 3 a 10, l'organizzatore può aprire prima; gli impostori seguono il numero di giocatori. */
+  veloce: { posti: intervalloPosti(POSTI_VELOCE.min, POSTI_VELOCE.max), anticipato: true, configVeloce },
 
   traduci(s, ctx, a) {
     const mio = ctx.posto;

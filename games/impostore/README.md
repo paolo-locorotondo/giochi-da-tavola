@@ -31,7 +31,16 @@ Serve il server di gioco ([giocare con il PC](../../docs/guida-giocare-con-il-pc
 
 Come funzionano stanze, token e sicurezza: [architettura-tecnica.md](../../docs/architettura-tecnica.md).
 
-TODO **Partita veloce**: Impostore non ha ancora la partita veloce a stanze aperte (chi tocca «Partita veloce» si aggancia alla prima stanza aperta). La partita veloce è già pronta (la usano Tris, Ultima!, Scopa e Burraco): a Impostore basta dichiarare `veloce` nel modulo online (vedi la voce «Partita veloce a stanze aperte» in `docs/decisioni.md`).
+### Partita veloce (ognuno col suo telefono, senza scrivere i nomi)
+
+Dalla schermata di creazione online, «Partita veloce»: ognuno scrive solo il suo nome. Se c'è già una stanza aperta di Impostore con posti liberi se ne vede la scheda («Stanza di Anna · 1 posto su 5 · Cibi · parole in Italiano») e si tocca «Entra nella stanza»; altrimenti chi tocca sceglie e apre la sua: **quanti giocatori** (da 3 a 10), **lingua e categoria delle parole**, **voti in diretta**, **indizi scritti** e il **tempo d'attesa** (1, 2, 3 o 5 minuti), e ne diventa l'organizzatore. Chi entra accetta le impostazioni.
+
+Nella sala d'attesa tutti vedono chi c'è e il tempo che resta. La partita parte da sola a stanza piena; l'organizzatore può aprire prima («Apri adesso con 4 giocatori») con almeno 3. Scaduto il tempo con almeno 3 giocatori parte un avviso di 10 secondi («Apri adesso» / «Continua ad aspettare»); con meno di 3 l'organizzatore sceglie «Aspetta ancora» o «Chiudi la stanza», e dopo 60 secondi senza risposta la stanza si chiude. Se l'organizzatore esce lo diventa il giocatore arrivato dopo di lui. Un telefono scollegato tiene il posto 30 secondi. Ognuno entra già con il nome scritto: non c'è la scelta «Tocca il tuo nome».
+
+- **Gli impostori non si scelgono**: sono quelli consigliati per i giocatori che partono davvero (1 fino a 6, 2 da 7 a 10; `configVeloce(config, n)` in `src/online/gioco.ts`, che ignora un `numImpostori` mandato dalla rete). Se l'organizzatore apre prima del tempo con meno persone, restano in proporzione.
+- Dichiarazione in `src/online/modulo.ts`: `veloce: { posti: intervalloPosti(3, 10), anticipato: true, configVeloce }`; le impostazioni scelte all'apertura sono in `src/ui/online/ImpostazioniVeloce.tsx`.
+- Finita la partita, «Nuova partita (stessa sala)» funziona come nelle stanze normali (stessi giocatori, categoria cambiabile, il numero di impostori resta quello deciso all'avvio).
+- Test: `src/online/regole.test.ts` (`configVeloce`), `apps/server/src/veloce.test.ts` (sala, apertura anticipata, uscita) ed e2e `apps/web/e2e/impostore-veloce.spec.ts` (tre telefoni, due temi).
 
 ## Provarlo
 
@@ -50,6 +59,7 @@ Passi dettagliati, firewall di Windows e problemi comuni: [provare-in-locale.md]
 - Voto su un innocente: vincono gli impostori. Voto sull'impostore: campo per indovinare la parola (vale anche con maiuscole, senza accenti, con spazi in più).
 - A fine partita compaiono parola e impostori; **Nuova partita** riparte. Nella stessa categoria la parola non si ripete subito.
 - Con l'audio acceso (ingranaggio → Audio, spento di default): suono diverso per la vittoria dei civili o degli impostori; online anche il sollecito suona oltre a vibrare.
+- Partita veloce: da 3 telefoni; sotto i 3 «Apri adesso» non compare; uscire dalla sala libera il posto; a fine partita l'organizzatore può farne un'altra.
 - Online: nome già scelto non selezionabile, nessun telefono mostra la carta altrui, il refresh rientra nello stesso posto.
 
 I test automatici (anche grafici) sono descritti in [test.md](../../docs/test.md).
