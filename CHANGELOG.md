@@ -9,6 +9,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.35.0] - 2026-12-06
+
 ### Aggiunto
 
 - **Lupus in fabula, ognuno col suo telefono**: il server fa da narratore, ognuno vede il proprio ruolo e di notte agisce dal proprio telefono (i lupi scelgono insieme la vittima); voto a due turni dal telefono, diario segreto, fine partita e nuova partita nella stessa sala. Link `/lupus/CODICE` e QR. Nessun «sollecita»: un telefono che vibra direbbe chi ha ancora da fare.
@@ -18,6 +20,11 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 - **`/lupus`** apre «Come giocate?» (un solo telefono o ognuno col suo); la modalità a un telefono non cambia.
 - **Errore «la stanza si è riempita»** nella partita veloce: ora sta in cima alla schermata, in un riquadro ben visibile.
+
+### Corretto
+
+- **Lupus**: niente «Sollecita» (né il riquadro «Mancano» dell'organizzatore): un telefono che vibra direbbe chi ha ancora da fare.
+- **Impostore**: «Indizi scritti» è attivo di base, nella creazione e nella partita veloce.
 
 ### Interno
 
