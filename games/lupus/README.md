@@ -1,6 +1,6 @@
 # Lupus in fabula
 
-Il villaggio dorme, i lupi no. Un telefono al centro del tavolo fa da **narratore a voce** (sintesi vocale, funziona offline). Servono **da 8 a 24 persone**.
+Il villaggio dorme, i lupi no. Due modi di giocare: **un telefono** al centro del tavolo fa da **narratore a voce** (sintesi vocale, funziona offline), oppure **ognuno col suo telefono** e il server fa da narratore. Servono **da 8 a 24 persone**.
 
 ## Regolamento
 
@@ -30,23 +30,40 @@ Ruoli: 2 lupi da 8 a 15 giocatori, 3 da 16; un veggente; poi gli speciali dal nu
 
 ## Modalità di gioco
 
+Aprendo `/lupus` si sceglie «Come giocate?»: **Un solo telefono** oppure **Ognuno col suo telefono**. Un link `/lupus/CODICE` porta direttamente nella partita online.
+
 ### Offline (un solo telefono che gira sul tavolo)
 
-È l'unica modalità attuale: il telefono fa da narratore, passa di mano per i ruoli e resta al centro di notte.
+Il telefono fa da narratore, passa di mano per i ruoli e resta al centro di notte.
 Funziona senza rete dopo la prima apertura ([come installarla](../../docs/app-installabile.md)).
 
 ### Online (ognuno col suo telefono)
 
-Non ancora disponibile ([punti aperti](../../docs/decisioni.md)).
+Serve il server di gioco ([giocare con il PC](../../docs/guida-giocare-con-il-pc.md), [pubblicarlo online](../../docs/guida-deploy-online.md)). Le regole sono le stesse della modalità a un telefono (la partita è lo stesso `Stato` di `src/logica.ts`); cambia chi fa il narratore.
+
+- **Creare**: l'organizzatore scrive i nomi (da 8 a 24; online l'ordine non conta), sceglie gli speciali (se non tocca niente compaiono da soli in base a quanti iniziano), «La prima notte nessuno muore» e «Si dice a tutti il ruolo di chi muore». Ottiene un **codice**, un link `…/lupus/CODICE` e un QR code. Ognuno tocca il proprio nome; si parte con almeno 8 seduti (chi non è entrato resta fuori, gli speciali si contano su chi parte). Non c'è la partita veloce: una partita di Lupus si organizza tra persone che si conoscono.
+- **Ruoli**: ognuno scopre il proprio ruolo sul suo telefono; la prima notte scende quando l'hanno visto tutti. Durante la partita «Rivedi il mio ruolo» lo mostra di nuovo (con il ruolo iniziale se il mitomane è cambiato) e «Quello che hai scoperto» tiene il diario delle notti (risultati del veggente e del medium, compagni riconosciuti, chi hai scelto).
+- **Notte**: il server chiama i ruoli nell'ordine di `FASI_NOTTE`; si sveglia **solo il telefono di chi ha il ruolo ed è vivo**, gli altri vedono la stessa schermata «Occhi chiusi» per tutta la notte (anche chi non ha ruoli notturni, così non si capisce chi agisce). Le fasi di un ruolo morto o assente si saltano. Ognuno sceglie e tocca «Conferma e torna a dormire» (o «Ho visto…»); i **lupi** vedono la proposta del compagno e la vittima vale solo quando indicano **la stessa persona**; i **massoni** si vedono tra loro.
+- **Giorno**: tutti leggono chi è morto (e il ruolo, se la partita lo svela); si discute a voce; l'organizzatore apre il voto. **Primo turno**: votano tutti, anche i morti, tra i vivi. I due più votati (più il gufato) fanno l'arringa; **secondo turno**: votano solo i vivi non indiziati. Ognuno vota dal suo telefono e può cambiare finché non hanno votato tutti; i voti restano segreti, a turno chiuso si vedono i conteggi. Pareggi: come a un telefono, decide il «Benvenuto!».
+- **Fine**: tutti vedono chi vince e i ruoli di tutti; l'organizzatore può far partire un'altra partita nella stessa sala.
+- **Sollecito**: l'organizzatore può sollecitare chi non ha visto il ruolo o non ha votato. **Di notte no**: il telefono che vibra direbbe agli altri chi è sveglio.
+- Refresh o schermo bloccato non fanno perdere il posto; un telefono nuovo può riprendere il posto di un giocatore scollegato. Se il server non risponde l'app propone la modalità a un telefono.
+
+**Cosa non viaggia sulla rete.** Ogni telefono riceve solo la sua vista (`vistaPer` in `src/online/gioco.ts`): il proprio ruolo, i compagni che il ruolo conosce (dopo essersi svegliati insieme), l'azione della notte solo mentre il proprio ruolo è sveglio, il proprio diario e il proprio voto. I ruoli degli altri arrivano solo a fine partita, o dei morti se la partita li svela. Lo controllano i test `src/online/gioco.test.ts` e `apps/server/src/lupus.test.ts` (tra cui «NIENTE FUGHE»: nel JSON mandato a ogni telefono durante tutta una notte non compare nessun ruolo altrui).
+
+**Scelte di questa versione** (diverse dal gioco a un telefono): niente voce del narratore né transizioni (ognuno guarda il suo telefono; la voce resta nella modalità a un telefono); niente timer della discussione; la discussione inizia subito dopo il racconto dell'alba; l'organizzatore gioca come gli altri e non vede nulla in più (solo chi manca al voto).
 
 ## Provarlo
 
 ```
-pnpm install     # solo la prima volta
-pnpm dev         # http://localhost:5173/lupus (anche dal telefono, vedi l'indirizzo "Network")
+pnpm install       # solo la prima volta
+pnpm dev           # modifiche al codice, anche online e telefono → apri http://localhost:5173/lupus
+docker compose up  # build vera, installazione e offline → apri http://localhost:8080/lupus
 ```
 
-Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs/provare-in-locale.md). Per provarlo offline: `pnpm --filter @gdt/web build`, apri il sito una volta, poi spegni la rete e ricarica.
+Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs/provare-in-locale.md). Per provarlo offline (un telefono): `pnpm --filter @gdt/web build`, apri il sito una volta, poi spegni la rete e ricarica.
+
+**Online con più telefoni**: servono almeno 8 telefoni o finestre. Sul PC basta aprire 8 finestre in incognito (o profili diversi del browser: ognuno ha il suo token) su `http://localhost:5173/lupus`, crearne la partita da una e aprire il link nelle altre. Con i telefoni veri: stessa rete WiFi del PC e l'indirizzo «Network» di `pnpm dev`, oppure `docker compose up` (guida: [giocare con il PC](../../docs/guida-giocare-con-il-pc.md)). Il test e2e `apps/web/e2e/lupus-online.spec.ts` gioca una partita intera con 8 browser.
 
 ## Pulsanti di fine turno e transizione
 
@@ -66,6 +83,16 @@ Le impostazioni di gioco sono salvate sul telefono e non fanno parte della parti
 
 ## Cosa controllare
 
+Online:
+
+- Di notte, sul telefono di un contadino la schermata «Occhi chiusi» non cambia mai finché non è l'alba; solo chi ha il ruolo chiamato vede il suo turno.
+- I lupi vedono il nome del compagno e devono scegliere la stessa vittima; se scelgono persone diverse non si conferma.
+- Il veggente vede «È un lupo!» / «Non è un lupo.» solo sul suo telefono, e lo ritrova in «Quello che hai scoperto».
+- Voto: un morto vota al primo turno ma non è votabile; al secondo turno gli indiziati non votano.
+- Refresh di un telefono a metà notte: torna nello stesso punto (stessa scelta, stessa conferma).
+
+A un telefono:
+
 - Ogni ruolo chiude con lo stesso gesto: «Conferma e torna a dormire» (o «Ho visto, torna a dormire» per il veggente), poi la transizione. La transizione dura sempre almeno 1 secondo.
 - La voce italiana parla a ogni fase. Serve l'audio acceso (ingranaggio → Audio, spento di default); spegnerlo ferma subito la voce. La casella "Voce del narratore" spegne solo la voce.
 - Con l'audio acceso: ululato quando scende la notte, gallo all'alba, un verso diverso per ruolo (lupo, contadino, veggente, medico; indemoniato, massone, medium, criceto, gufo e mitomane riusano quelli di lupo, contadino e veggente) quando muore qualcuno, solo se è attiva «Il narratore dice il ruolo di chi muore»; due suoni di fine partita (contadini o lupi). Gallo, ululato, `lupo_piange.mp3` e la ninna nanna sono file mp3 in `games/lupus/src/suoni/` (si sostituiscono rimpiazzando i file, stesso nome; se non partono suona la versione sintetizzata); gli altri sono sintetizzati e si ritoccano in `games/lupus/src/suoni/index.ts`. Se non si sente: volume e voci italiane installate.
@@ -84,7 +111,8 @@ I test automatici (anche grafici) sono descritti in [test.md](../../docs/test.md
 ## Struttura
 
 - `src/logica.ts`: regole pure (ruoli, candidati della notte, voto, vittoria); non produce frasi, solo codici (es. gli `indiziati`). `src/validazione.ts`: controllo dei nomi, restituisce un codice d'errore.
-- `src/ui/LupusApp.tsx`: schermate e narratore; `src/ui/voce.ts`: sintesi vocale nella lingua dell'app (`it-IT`, `en-US`).
+- `src/online/gioco.ts`: modulo online puro (`lupusOnline`, contratto `GiocoOnline` di `@gdt/engine`), registrato nel server in `apps/server/src/giochi.ts`. Usa `logica.ts` per le regole e aggiunge posti, conferme di notte, accordo dei lupi, voti dal telefono, diario e la vista per posto (`vistaPer`). Errori a codici (`ErroreLupus`), tradotti da `src/errori-ui.ts` con le voci `errore_*`.
+- `src/ui/Lupus.tsx`: «Come giocate?»; `src/ui/LupusLocale.tsx`: schermate e narratore a un telefono; `src/ui/online/LupusOnline.tsx` (con `collegamento.ts` e `online.css`): le schermate online; `src/ui/voce.ts`: sintesi vocale nella lingua dell'app (`it-IT`, `en-US`).
 - `data/<lingua>/personaggi.json`: i testi dei personaggi per lingua; `src/personaggi.ts` li legge.
 - `src/locales/<lingua>.ts` (`it.ts` è il riferimento) e `src/locales/index.ts`: tutti gli altri testi visibili (schermate, frasi del narratore, regolamento, impostazioni).
 - `src/impostazioni.ts` e `src/manifest.ts`: impostazioni e testi per l'app (`manifest.testi(lingua)`).
@@ -110,7 +138,7 @@ In Lupus le «carte» sono i **personaggi**. Un personaggio ha due parti:
 1. Aggiungi il ruolo al tipo `Ruolo` in `src/logica.ts`.
 2. Scrivi i suoi testi in **ogni** `data/<lingua>/personaggi.json` (`it`, `en`); il compilatore segnala dove manca.
 3. Decidi in `distribuisciRuoli` da quanti giocatori compare.
-4. Se agisce di notte: aggiungi la fase, il candidato (`candidatiNotte`), l'azione e la risoluzione in `riduci`, e la schermata in `src/ui/LupusApp.tsx` (titolo, testo del narratore e pulsante di fine turno in `TESTI_NOTTE`, e la fase in `FASI_CON_TRANSIZIONE`).
+4. Se agisce di notte: aggiungi la fase, il candidato (`candidatiNotte`), l'azione e la risoluzione in `riduci`, e la schermata in `src/ui/LupusLocale.tsx` (titolo, testo del narratore e pulsante di fine turno in `TESTI_NOTTE`, e la fase in `FASI_CON_TRANSIZIONE`). Online la fase si gioca da sola (sveglia i titolari vivi del ruolo): aggiungi titolo e pulsante in `TESTI_NOTTE` di `src/ui/online/LupusOnline.tsx` e, se il ruolo scopre qualcosa, l'esito in `esitoNotte` di `src/online/gioco.ts` (e la frase in `fraseEsito`).
 5. Aggiungi il suo verso di morte in `VERSO_MORTE` di `games/lupus/src/suoni/index.ts`.
 6. Aggiorna il regolamento («Ruoli: …») qui e in `src/locales/{it,en}.ts` (regolamento, e anche le frasi del narratore e dell'interfaccia del nuovo ruolo), e scrivi i test in `src/logica.test.ts`.
 
@@ -133,3 +161,6 @@ Il compilatore segnala una lingua o una chiave mancante.
 ## Deploy
 
 Insieme al resto dell'app: [guida al deploy](../../docs/guida-deploy-online.md) (`apps/web/vercel.json` rimanda ogni percorso a `index.html`, quindi `/lupus` si apre direttamente).
+
+- **Un telefono**: è nel sito statico (anche su Vercel) e funziona offline.
+- **Ognuno col suo telefono**: serve il server di gioco (`apps/server`, immagine Docker del `Dockerfile` in cima al repo), che serve anche il sito: `docker compose up` sul PC o un hosting che esegue contenitori e regge i WebSocket (Render). Il modulo `@gdt/lupus/online` entra nel server da `apps/server/src/giochi.ts`; nessuna variabile o configurazione in più. Dal solo sito statico il pulsante online, senza server, dopo 8 secondi propone di giocare con un telefono.

@@ -1,0 +1,27 @@
+/*
+ * Lupus ognuno col suo telefono. Le classi comuni delle schermate online (avviso, invito, chip, QR,
+ * pulsanti in griglia, progresso) sono quelle di Impostore online: qui solo ciò che serve a Lupus,
+ * sempre con un prefisso `lu-` (i CSS di tutti i giochi finiscono nella stessa pagina).
+ */
+
+/* La carta coperta: il pulsante «Scopri» al centro della scheda, con l'icona */
+.lu-carta > .btn.primario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lu-carta .muted {
+  margin-top: 0.5rem;
+}
+
+/* Sottotitolo nelle schermate del giorno e della fine (la discussione dopo il racconto dell'alba) */
+.lu-sottotitolo {
+  font-family: var(--font-titoli);
+  margin: 0.5rem 0 0;
+}
+
+/* Il diario delle notti: una riga per voce */
+.lu-diario .accordion-corpo p {
+  margin: 0;
+}

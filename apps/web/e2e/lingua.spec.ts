@@ -25,6 +25,7 @@ test("inglese: Tabù parte con le carte inglesi", async ({ page }) => {
 
 test("inglese: Lupus e Impostore", async ({ page }) => {
   await page.goto("/lupus");
+  await page.getByRole("button", { name: /One phone/ }).click();
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
   await schermata(page, "lupus-config-en");
   await page.goto("/impostore");

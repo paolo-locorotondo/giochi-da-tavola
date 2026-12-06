@@ -77,7 +77,7 @@ function nomeDi(s: Stato, posto: number | null): string {
   return s.giocatori.find((g) => g.posto === posto)?.nome ?? "";
 }
 
-export function LupusApp() {
+export function LupusLocale() {
   const t = usaT(dizionari);
   const [s, dispatch] = useReducer(riduci, undefined, caricaStato);
 
