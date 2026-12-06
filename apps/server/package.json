@@ -13,6 +13,7 @@
     "@gdt/burraco": "workspace:*",
     "@gdt/engine": "workspace:*",
     "@gdt/impostore": "workspace:*",
+    "@gdt/lupus": "workspace:*",
     "@gdt/tic-tac-toe": "workspace:*",
     "ws": "^8.18.0",
     "tsx": "^4.19.2",

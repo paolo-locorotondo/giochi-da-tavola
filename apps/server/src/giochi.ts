@@ -1,6 +1,7 @@
 import type { GiocoOnline } from "@gdt/engine";
 import { burracoOnline } from "@gdt/burraco/online";
 import { impostoreOnline } from "@gdt/impostore/online";
+import { lupusOnline } from "@gdt/lupus/online";
 import { trisOnline } from "@gdt/tic-tac-toe/online";
 import { scopaOnline } from "@gdt/scopa/online";
 import { ultimaOnline } from "@gdt/ultima/online";
@@ -18,6 +19,7 @@ export const GIOCHI_ONLINE: Readonly<Record<string, GiocoQualsiasi>> = {
   [scopaOnline.id]: scopaOnline,
   [ultimaOnline.id]: ultimaOnline,
   [burracoOnline.id]: burracoOnline,
+  [lupusOnline.id]: lupusOnline,
 };
 
 /** Il gioco con questo id; quello predefinito (Impostore) se manca, per i client di prima. */

@@ -6,6 +6,8 @@ import { personaggiRegolamento } from "./personaggi";
 export const manifest = {
   id: "lupus",
   minGiocatori: 8,
+  /** Ha anche la modalità ognuno col suo telefono (server, modulo `src/online`). */
+  online: true,
   /** Testi che l'app mostra fuori dal gioco (elenco, regolamento, impostazioni) nella lingua scelta. */
   testi(lingua: Lingua): TestiGioco {
     const t = traduttore(dizionari, lingua);

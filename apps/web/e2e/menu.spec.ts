@@ -11,9 +11,9 @@ test("menu: elenca i nove giochi", async ({ page }) => {
   const altezza = await titolo.evaluate((h) => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
   expect(altezza).toBeLessThan(1.5);
   await expect(page.locator("a.gioco")).toHaveCount(9);
-  // Tutti si giocano offline; Impostore, Tris, Ultima!, Scopa e Burraco anche online.
+  // Tutti si giocano offline; Impostore, Lupus, Tris, Ultima!, Scopa e Burraco anche online.
   await expect(page.getByRole("img", { name: "Si gioca offline, con un solo telefono" })).toHaveCount(9);
-  await expect(page.getByRole("img", { name: "Si gioca anche online, ognuno col suo telefono" })).toHaveCount(5);
+  await expect(page.getByRole("img", { name: "Si gioca anche online, ognuno col suo telefono" })).toHaveCount(6);
   await expect(page.locator("a.gioco", { hasText: "Impostore" }).getByRole("img", { name: /online/ })).toHaveCount(1);
   await schermata(page, "menu");
 });
@@ -58,7 +58,7 @@ test("menu: giochi in ordine alfabetico e ricerca con la lente", async ({ page }
 test("ogni gioco si apre dal suo indirizzo", async ({ page }) => {
   for (const [percorso, testo] of [
     ["/impostore", "Come giocate?"],
-    ["/lupus", "Giocatori (uno per riga, da 8 a 24)"],
+    ["/lupus", "Come giocate?"],
     ["/tabu", "Prima squadra"],
     ["/dadi", "Che cosa lanci?"],
     ["/duello-lampo", "Chi sta in basso"],
@@ -120,6 +120,7 @@ test("audio: spegnerlo interrompe subito la voce del narratore e acceso la fa ri
     localStorage.setItem("gdt-audio", "on");
   });
   await page.goto("/lupus");
+  await page.getByRole("button", { name: /Un solo telefono/ }).click();
   await page.getByLabel(/Giocatori/).fill(["Anna", "Luca", "Marco", "Sara", "Elena", "Paolo", "Giulia", "Matteo"].join("\n"));
   await page.getByRole("button", { name: "Inizia" }).click();
   // Il narratore parla dalla prima notte: prima si guardano le 8 carte.

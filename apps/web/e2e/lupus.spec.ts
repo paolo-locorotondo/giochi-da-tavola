@@ -21,8 +21,14 @@ const NOMI_12 = NOMI_11 + "\nFabio";
 const NOMI_13 = NOMI_12 + "\nNadia";
 const NOMI_20 = NOMI_13 + "\nOlga\nPino\nRita\nSilvia\nTeo\nUgo\nVera";
 
-async function avvia(page: Page, nomi = NOMI) {
+/** Apre Lupus nella modalità «Un solo telefono» (c'è prima la scelta della modalità). */
+async function apriLocale(page: Page) {
   await page.goto("/lupus");
+  await page.getByRole("button", { name: /Un solo telefono/ }).click();
+}
+
+async function avvia(page: Page, nomi = NOMI) {
+  await apriLocale(page);
   await page.getByLabel(/Giocatori/).fill(nomi);
   await page.getByRole("button", { name: "Inizia" }).click();
 }
@@ -52,7 +58,7 @@ async function giraLeCarte(page: Page, quante: number) {
 }
 
 test("configurazione: validazione dei campi", async ({ page }) => {
-  await page.goto("/lupus");
+  await apriLocale(page);
   await schermata(page, "configurazione");
 
   await page.getByLabel(/Giocatori/).fill("Anna\nLuca\nMarco");
@@ -66,7 +72,7 @@ test("configurazione: validazione dei campi", async ({ page }) => {
 });
 
 test("configurazione: la composizione cresce con i giocatori e si può cambiare", async ({ page }) => {
-  await page.goto("/lupus");
+  await apriLocale(page);
   const campo = page.getByLabel(/Giocatori/);
   await campo.fill(NOMI);
   await expect(page.getByText("Ruoli: 2 lupi, 1 veggente, 5 contadini.")).toBeVisible();
@@ -211,7 +217,7 @@ test("con 9 giocatori il medium non c'è la prima notte", async ({ page }) => {
 
 test("con 15 giocatori c'è il criceto mannaro: il veggente lo guarda e all'alba muore con lo sbranato", async ({ page }) => {
   const NOMI_15 = NOMI_13 + "\nOlga\nPino";
-  await page.goto("/lupus");
+  await apriLocale(page);
   await page.getByLabel(/Giocatori/).fill(NOMI_15);
   await expect(page.getByText(/1 criceto mannaro/)).toBeVisible();
   await page.getByRole("button", { name: "Inizia" }).click();
