@@ -889,5 +889,11 @@ a.tema-btn {
   scroll-snap-type: x proximity;
 }
 .prova-riga-scorri:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
-.prova-colonna { flex: none; scroll-snap-align: start; }
+.prova-colonna { flex: none; scroll-snap-align: start; min-width: 2.25rem; }
+.prova-riga { position: relative; }
+.prova-riga::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1.5rem; pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--tavolo-fondo)); opacity: 0;
+}
+.prova-riga[data-scorre="si"]::after { opacity: 1; }
 .prova-affiancate { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
