@@ -17,6 +17,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Impostore: più parole in ogni categoria, in italiano e in inglese (da circa 90 a 230 per categoria).
 - Impostore: nel form si può scegliere «Casuale (tra tutte)» come categoria.
 - Impostore: i nomi dell'ultima partita restano scritti nel form quando si torna alla configurazione.
+- Solo pagina di prova: `prova-carte.html` mostra un prototipo delle schede «Noi» / «Loro» per le combinazioni di Burraco (passo 3 del piano delle carte a schermo intero). Non è nella build e il gioco non cambia.
 - Interno, nessun cambio visibile: nuovi componenti `SchermataCarte`, `FoglioCarte` e `MenuPartita` in `@gdt/carte/tavolo` (schermata di carte alta quanto lo schermo, foglio dal basso come dialogo con focus intrappolato, menu «⋯» con puntino di novità; due colonne in orizzontale e scroll di emergenza col testo ingrandito). `segnalaSchermoIntero` accetta anche `"compatta"` (barra più bassa, niente piè di pagina). Nessun gioco li usa ancora: Burraco sarà il primo.
 - Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita (Scopa, Ultima!, Burraco) a più dimensioni di schermo; primo passo del piano delle carte a schermo intero, che riporta le misure rifatte alla 0.35.0 (nessuna modifica all'app).
 

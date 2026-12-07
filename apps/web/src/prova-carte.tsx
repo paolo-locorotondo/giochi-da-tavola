@@ -12,6 +12,7 @@ import { usaT } from "@gdt/i18n";
 import {
   IO,
   Tavolo,
+  burraco as valoreBurraco,
   dizionari,
   testoMessaggio,
   agisci,
@@ -21,7 +22,9 @@ import {
   vistaLocale,
   type DescrizioneProva,
   type PartitaLocale,
+  type Vista,
 } from "@gdt/burraco/prova";
+import { SchedeSquadre, type SchedaSquadra } from "./prova/SchedeSquadre";
 import "./tema.css";
 import "./index.css";
 
@@ -75,6 +78,17 @@ const CASI: Record<string, { titolo: string; d: DescrizioneProva }> = {
     },
   },
 };
+
+/** La scheda di una squadra: le sue combinazioni come gruppi di carte, con punti e burraco. */
+function schedaDi(v: Vista, sq: number): SchedaSquadra {
+  const comb = v.combinazioni.filter((x) => x.squadra === sq);
+  return {
+    nome: sq === (v.miaSquadra ?? 1) ? "Noi" : "Loro",
+    punti: v.squadre[sq - 1]!.punti,
+    gruppi: comb.map((x) => x.posate.map((p) => p.carta)),
+    burraco: comb.filter((x) => valoreBurraco(x) !== null).length,
+  };
+}
 
 function Campo({ etichetta, valore, onCambia, righe = 2 }: { etichetta: string; valore: string; onCambia: (v: string) => void; righe?: number }) {
   return (
@@ -195,6 +209,14 @@ function Burraco() {
           {errore && <p className="errore">{errore}</p>}
         </div>
       </details>
+      {v && (
+        <details className="accordion" open>
+          <summary>Prova: schede Noi / Loro (passo 3)</summary>
+          <div className="accordion-corpo">
+            <SchedeSquadre noi={schedaDi(v, v.miaSquadra ?? 1)} loro={schedaDi(v, v.miaSquadra === 1 ? 2 : 1)} />
+          </div>
+        </details>
+      )}
       {v && <Tavolo v={v} comandi={{ azione, errore: mossa ? testoMessaggio(t, mossa) : null }} />}
     </main>
   );
