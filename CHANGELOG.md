@@ -17,6 +17,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Impostore: più parole in ogni categoria, in italiano e in inglese (da circa 90 a 230 per categoria).
 - Impostore: nel form si può scegliere «Casuale (tra tutte)» come categoria.
 - Impostore: i nomi dell'ultima partita restano scritti nel form quando si torna alla configurazione.
+- Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita (Scopa, Ultima!, Burraco) a più dimensioni di schermo; primo passo del piano delle carte a schermo intero, che riporta le misure rifatte alla 0.35.0 (nessuna modifica all'app).
 
 ## [0.35.0] - 2026-12-06
 
