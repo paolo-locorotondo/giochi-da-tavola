@@ -8,6 +8,7 @@
  */
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Mano } from "@gdt/carte";
 import { usaT } from "@gdt/i18n";
 import {
   IO,
@@ -120,6 +121,7 @@ function Burraco() {
   const [partita, setPartita] = useState<PartitaLocale | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [mossa, setMossa] = useState<string | null>(null);
+  const [scelte, setScelte] = useState<number[]>([]);
   const cambia = <K extends keyof DescrizioneProva>(k: K, v: DescrizioneProva[K]) => setD((x) => ({ ...x, [k]: v }));
 
   const prepara = (descrizione: DescrizioneProva) => {
@@ -232,7 +234,17 @@ function Burraco() {
           </div>
         </details>
       )}
-      {v && <Tavolo v={v} comandi={{ azione, errore: mossa ? testoMessaggio(t, mossa) : null }} />}
+      {v && (
+        <Mano ventaglio dimensione="grande" cartePerRiga={14} carte={v.carte} selezione={scelte} onSeleziona={setScelte} diTurno={v.mioTurno} />
+      )}
+      {v && (
+        <details className="accordion">
+          <summary>Tavolo attuale (com'è oggi, con la sua mano)</summary>
+          <div className="accordion-corpo">
+            <Tavolo v={v} comandi={{ azione, errore: mossa ? testoMessaggio(t, mossa) : null }} />
+          </div>
+        </details>
+      )}
     </main>
   );
 }
