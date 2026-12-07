@@ -42,6 +42,7 @@ function usaAffiancate(): boolean {
 function RigaSquadra({ sq, mostraTitolo }: { sq: SchedaSquadra; mostraTitolo: boolean }) {
   const rif = useRef<HTMLDivElement>(null);
   const [passo, setPasso] = useState(PASSO_MASSIMO_PX);
+  const [scorre, setScorre] = useState(false);
   const piu = Math.max(0, ...sq.gruppi.map((g) => g.length));
 
   // Quanto spazio c'è in altezza: (altezza − carta intera) / (carte − 1), tra il minimo leggibile e il passo normale.
@@ -54,21 +55,22 @@ function RigaSquadra({ sq, mostraTitolo }: { sq: SchedaSquadra; mostraTitolo: bo
       const spazio = el.clientHeight - altaCarta - 8;
       const p = piu > 1 ? spazio / (piu - 1) : PASSO_MASSIMO_PX;
       setPasso(Math.max(PASSO_MINIMO_PX, Math.min(PASSO_MASSIMO_PX, p)));
+      setScorre(el.scrollWidth > el.clientWidth + 1);
     };
     misura();
     const o = new ResizeObserver(misura);
     o.observe(el);
     return () => o.disconnect();
-  }, [piu]);
+  }, [piu, sq.gruppi.length]);
 
   return (
-    <section className="prova-riga" aria-label={`Combinazioni ${sq.nome}`}>
+    <section className="prova-riga" data-scorre={scorre ? "si" : "no"} aria-label={`Combinazioni ${sq.nome}`}>
       {mostraTitolo && (
         <h4 className="cg-zona-titolo">
           {sq.nome} · {sq.punti} · {sq.gruppi.length} comb.
         </h4>
       )}
-      <div ref={rif} className="prova-riga-scorri" tabIndex={0} aria-label={`${sq.nome}: ${sq.gruppi.length} combinazioni, scorri a destra per vederle tutte`}>
+      <div ref={rif} className="prova-riga-scorri" data-combinazioni={sq.gruppi.length} tabIndex={0} aria-label={`${sq.nome}: ${sq.gruppi.length} combinazioni, scorri a destra per vederle tutte`}>
         {sq.gruppi.length === 0 ? (
           <p className="cg-zona-vuota">Nessuna combinazione</p>
         ) : (
