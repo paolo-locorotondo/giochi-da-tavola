@@ -77,4 +77,8 @@ export const it = {
   registroVuoto: "Ancora niente.",
   infoApri: "Dettagli: {titolo}",
   dettaglioChiudi: "Chiudi",
+  // Schermata a schermo intero
+  menuEtichetta: "Menu della partita",
+  menuTitolo: "Partita",
+  schermataTavolo: "Tavolo",
 } as const;

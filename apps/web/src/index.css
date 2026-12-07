@@ -480,6 +480,23 @@ h1 {
   display: none;
 }
 
+/* Un gioco di carte a schermo intero compatto (SchermataCarte): la pagina è alta quanto lo schermo, senza piè di pagina.
+   La schermata riempie lo spazio sotto la barra. Con il testo ingrandito (scroll di emergenza) la pagina torna a scorrere. */
+.app--compatta {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.app--compatta .versione { display: none; }
+.app--compatta .barra-gioco { flex: none; min-height: 44px; }
+.app--compatta .barra-gioco.barra-fissa { margin-bottom: 0.5rem; }
+.app--compatta > .cg-schermata { flex: 1 1 0; height: auto; min-height: 0; }
+.app--compatta:has(.cg-schermata-scorri) { display: block; height: auto; min-height: 100dvh; overflow: visible; }
+
 .barra-titolo {
   text-align: center;
   font-family: var(--font-titoli);
