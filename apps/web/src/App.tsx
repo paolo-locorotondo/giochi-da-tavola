@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactElement } from "react";
-import { applicaOrdine, leggiOrdine, scriviOrdine, seguiSchermoIntero, spostaVoce } from "@gdt/preferenze";
+import { applicaOrdine, leggiOrdine, scriviOrdine, seguiSchermoIntero, spostaVoce, type ModoSchermoIntero } from "@gdt/preferenze";
 import { BurracoApp, manifest as burraco } from "@gdt/burraco";
 import { DadiApp, manifest as dadi } from "@gdt/dadi";
 import { DuelloLampoApp, manifest as duelloLampo } from "@gdt/duello-lampo";
@@ -153,8 +153,11 @@ export function App() {
   const [inOrdinamento, setInOrdinamento] = useState<string[] | null>(null);
   /** Il gioco appena spostato e la freccia usata: il fuoco resta lì per spostarlo ancora. */
   const [spostato, setSpostato] = useState<{ id: string; verso: -1 | 1 } | null>(null);
-  /** Un gioco a schermo intero (es. una partita a metà e metà) nasconde la barra dell'app. */
-  const [schermoIntero, setSchermoIntero] = useState(false);
+  /**
+   * Un gioco a schermo intero: `true` (partita a metà e metà) nasconde la barra dell'app; `"compatta"` (giochi di carte)
+   * la tiene ma più bassa e nasconde il piè di pagina, così la partita sta nello schermo senza scorrere.
+   */
+  const [schermoIntero, setSchermoIntero] = useState<ModoSchermoIntero>(false);
   useEffect(() => seguiSchermoIntero(setSchermoIntero), []);
   // Uscendo da un gioco la barra torna comunque (anche se il gioco non ha fatto in tempo a dirlo).
   useEffect(() => {
@@ -214,7 +217,7 @@ export function App() {
   if (voce && gioco) {
     const { Componente } = voce;
     return (
-      <main className={`app${schermoIntero ? " app--schermo-intero" : ""}`}>
+      <main className={`app${schermoIntero === true ? " app--schermo-intero" : ""}${schermoIntero === "compatta" ? " app--compatta" : ""}`}>
         <header className="barra-gioco barra-fissa">
           <a className="tema-btn" href="/" onClick={indietro} aria-label={t("indietro")}>
             <Icona nome="indietro" />

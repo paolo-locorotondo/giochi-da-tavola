@@ -16,6 +16,10 @@ export const en: Dizionario<typeof it> = {
   registroVuoto: "Nothing yet.",
   infoApri: "Details: {titolo}",
   dettaglioChiudi: "Close",
+  // Full-screen game screen
+  menuEtichetta: "Game menu",
+  menuTitolo: "Game",
+  schermataTavolo: "Table",
   seme_cuori: "hearts",
   seme_quadri: "diamonds",
   seme_fiori: "clubs",
