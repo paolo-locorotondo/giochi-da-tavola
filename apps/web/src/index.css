@@ -867,16 +867,27 @@ a.tema-btn {
   background: transparent;
 }
 
-/* PROVA (passo 3, prova-carte.html): schede Noi / Loro. Si toglie o si sposta nel pacchetto carte se la scelta cade su di esse. */
-.prova-schede { display: grid; gap: 0.5rem; }
+/* PROVA (passo 3, prova-carte.html): combinazioni ad altezza fissa. Schede Noi / Loro sul telefono in verticale,
+   affiancate su schermo largo o in orizzontale. Si toglie o si sposta nel pacchetto carte quando la scelta è fatta. */
+.prova-schede { display: grid; gap: 0.5rem; --prova-altezza: 12rem; }
 .prova-schede-linguette { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .prova-linguetta {
   display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 0.5rem;
-  min-height: 52px; padding: 0.4rem 0.75rem; text-align: left; font: inherit; color: var(--fg);
+  min-height: 48px; padding: 0.3rem 0.75rem; text-align: left; font: inherit; color: var(--fg);
   background: var(--s2); border: var(--bw) solid var(--bd-ctrl); border-radius: calc(var(--r) - 2px); cursor: pointer;
+  touch-action: manipulation;
 }
+.prova-linguetta:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
 .prova-linguetta-su { background: var(--ac); color: var(--on-ac); border-color: var(--ac); }
 .prova-linguetta-nome { font-weight: 700; }
 .prova-linguetta-punti { font-weight: 800; font-variant-numeric: tabular-nums; }
 .prova-linguetta-comb { grid-column: 1 / -1; font-size: 0.8rem; }
-.prova-riepilogo { margin: 0; font-size: 0.85rem; color: var(--mu); }
+.prova-riga { display: grid; gap: 0.25rem; min-width: 0; padding: 0.4rem; color: var(--tavolo-testo); background: var(--tavolo-fondo); border-radius: calc(var(--r) - 4px); }
+.prova-riga-scorri {
+  display: flex; align-items: flex-start; gap: 0.25rem;
+  height: var(--prova-altezza); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.prova-riga-scorri:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+.prova-colonna { flex: none; scroll-snap-align: start; }
+.prova-affiancate { grid-template-columns: 1fr 1fr; gap: 0.75rem; }

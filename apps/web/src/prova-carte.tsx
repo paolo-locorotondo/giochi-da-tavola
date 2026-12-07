@@ -54,6 +54,21 @@ const CASI: Record<string, { titolo: string; d: DescrizioneProva }> = {
       pozzettiPresi: [false, false],
     },
   },
+  venti: {
+    titolo: "20 combinazioni (scroll orizzontale), a 2",
+    d: {
+      giocatori: 2,
+      mani: ["3c 5f 4q 8p jf", "3p 4p 6p 9p kf"],
+      combinazioni: [
+        "1: scala cuori 3-9", "1: tris 7", "1: tris 9 +j", "1: tris 5", "1: tris 6", "1: tris 8", "1: tris 10", "1: tris 13", "1: tris 12", "1: tris 11",
+        "2: scala picche 1-13 +j", "2: tris 4", "2: tris 3", "2: scala fiori 2-6", "2: scala quadri 7-12", "2: tris 1", "2: scala cuori 10-13", "2: scala fiori 9-13", "2: tris 2", "2: scala quadri 1-5",
+      ].join("\n"),
+      scarti: "6c",
+      turno: 1,
+      fase: "pescare",
+      pozzettiPresi: [false, false],
+    },
+  },
   tanti: {
     titolo: "Tanti tris e scale lunghe, a 4",
     d: {
