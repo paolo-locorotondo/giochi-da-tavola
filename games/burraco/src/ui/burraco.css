@@ -143,3 +143,51 @@
 .bu-opzione:has(input:checked) { border: 2px solid var(--ac); }
 .bu-opzione input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--ac); }
 
+
+/* Schermata a schermo intero (SchermataCarte): testata in una riga, tavolo che cede altezza, mano e azioni fisse. */
+.bu-schermata { gap: 0.4rem; }
+.bu-testata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "info menu" "stato menu";
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+}
+.bu-testata-info { grid-area: info; margin: 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.bu-testata .bu-stato { grid-area: stato; font-size: 1rem; text-align: left; }
+.bu-testata-menu { grid-area: menu; display: flex; gap: 0.5rem; }
+.bu-tavolo-schermata .cg-tavolo { padding-block: 0.375rem; gap: 0.375rem 0.25rem; }
+.bu-tavolo-schermata .cg-tavolo-centro { gap: 0.375rem; }
+.bu-fine-menu { display: grid; gap: 0.75rem; }
+.bu-schermata .cg-mano { gap: 0.25rem; }
+.bu-schermata .cg-mano-riepilogo { margin: 0; font-size: 0.8125rem; }
+
+/* Schermi bassi: i titoli «Mazzo», «Scarti» e «Pozzetti» si nascondono (le zone hanno già il nome per i lettori di schermo). */
+@media (max-height: 43.75rem) {
+  .bu-centro .cg-zona-titolo { display: none; }
+  .bu-centro .cg-zona { padding: 0.125rem; border: 0; }
+  .bu-pozzetto-stato, .bu-pozzetto-squadra { font-size: 0.6875rem; }
+}
+
+@media (min-width: 40rem) and (max-height: 30rem) {
+  .bu-testata { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info menu" "stato menu"; gap: 0 0.5rem; }
+  .bu-schermata { gap: 0.25rem; }
+  .bu-pozzetto-stato { display: none; }
+}
+
+/* Orizzontale (667×375): mazzo e scarti come carte piccole, tutto il centro in una riga bassa. */
+@media (min-width: 40rem) and (max-height: 30rem) {
+  .bu-centro .cg-pila-btn { padding: 0; }
+  .bu-centro .cg-carta.cg-piccola { --cg-fs: 0.5rem; }
+  .bu-centro .cg-carta.cg-grande { --cg-fs: 0.5rem; }
+  .bu-pozzetti .cg-zona-titolo { display: none; }
+  .bu-pozzetto-squadra { font-size: 0.6875rem; }
+  .bu-tavolo-schermata .cg-tavolo { padding-block: 0.25rem; gap: 0.25rem; }
+  .bu-tavolo-schermata .cg-posto-riga, .bu-tavolo-schermata .cg-posto-squadra { display: inline; }
+  .bu-tavolo-schermata .cg-posto { padding-block: 0; font-size: 0.75rem; }
+  .bu-tavolo-schermata .cg-posto-squadra { display: none; }
+  .cg-comb-affiancate .cg-zona-titolo { font-size: 0.6875rem; }
+  .cg-comb-affiancate .cg-zona-vuota { font-size: 0.75rem; }
+}
+
+.bu-menu-organizzatore { display: grid; gap: 0.5rem; }

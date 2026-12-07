@@ -19,6 +19,8 @@ export interface PropsSchermataCarte {
   fogli?: ReactNode;
   /** Nome accessibile della schermata (base: «Tavolo»). */
   etichetta?: string;
+  /** Classe in più sulla schermata (il gioco ci aggancia i suoi stili). */
+  className?: string;
 }
 
 /** Sotto questa altezza il tavolo non si legge più: la pagina torna a scorrere invece di tagliare qualcosa. */
@@ -32,7 +34,7 @@ const ALTEZZA_MINIMA_TAVOLO_REM = 7;
  * Il tavolo prende lo spazio che resta. Se con il testo ingrandito non arriva all'altezza minima, la classe
  * `cg-schermata-scorri` rimette lo scorrimento della pagina: non si perde mai un'azione.
  */
-export function SchermataCarte({ testata, tavolo, avviso, mano, azioni, fogli, etichetta }: PropsSchermataCarte) {
+export function SchermataCarte({ testata, tavolo, avviso, mano, azioni, fogli, etichetta, className }: PropsSchermataCarte) {
   const t = usaT(dizionari);
   const rifTavolo = useRef<HTMLDivElement>(null);
   const [scorri, setScorri] = useState(false);
@@ -56,7 +58,7 @@ export function SchermataCarte({ testata, tavolo, avviso, mano, azioni, fogli, e
   }, []);
 
   return (
-    <section className={`cg-schermata${scorri ? " cg-schermata-scorri" : ""}`} aria-label={etichetta ?? t("schermataTavolo")}>
+    <section className={`cg-schermata${scorri ? " cg-schermata-scorri" : ""}${className ? ` ${className}` : ""}`} aria-label={etichetta ?? t("schermataTavolo")}>
       {testata && <header className="cg-schermata-testata">{testata}</header>}
       <div ref={rifTavolo} className="cg-schermata-tavolo">
         {tavolo}

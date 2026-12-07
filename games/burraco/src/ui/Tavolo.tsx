@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, Bell, Bot, Layers, Plus, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowDownToLine, Bell, Bot, History, Layers, Plus, X } from "lucide-react";
 import { CARTE_PER_RIGA, CartaGrafica, Mano, Ventaglio, dizionariCarte, impaginaMano, nomeCarta, type OrdineMano } from "@gdt/carte";
-import { AzioniCompatte, BarraAzioni, RegistroEventi, RiquadroDettaglio, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, MenuPartita, RegistroEventi, RiquadroDettaglio, SchermataCarte, TavoloCarte, ZonaCarte, ZonaCombinazioni, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { valorePunti, type Carta } from "../carte";
@@ -21,6 +21,10 @@ export interface Comandi {
   conBot?: boolean;
   /** L'ultimo errore di una mossa, già tradotto: si mostra vicino alle azioni, dove si guarda. */
   errore?: string | null;
+  /** Avvisi sopra la mano (es. «Bot 1 sta giocando…»): una riga, già tradotta. */
+  avviso?: string | null;
+  /** Il contenuto del menu «⋯» (velocità dei bot, «Esci dalla partita», stanza e codice…): lo compone chi mostra il tavolo. */
+  menu?: ReactNode;
 }
 
 const CHIAVE_ORDINE = "gdt.burraco.ordine";
@@ -127,12 +131,6 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const [conferma, setConferma] = useState<"mazzo" | null>(null);
   /** Il riquadro con tutta la pila degli scarti (pulsante «i»). */
   const [vediScarti, setVediScarti] = useState(false);
-  /**
-   * Quando diventa il mio turno la pagina scorre fino a mostrare mazzo, scarti e la mia mano (dal centro del tavolo
-   * in giù): le combinazioni possono essere tante, quindi non tutto sta in una schermata, ma quello che serve per
-   * muovere sì. Una volta per turno, solo se la parte non è già visibile; con il movimento ridotto senza animazione.
-   */
-  const centroRif = useRef<HTMLDivElement>(null);
   /** Dai 30rem (e sul PC) mazzo e scarti sono grandi come la mano; sul telefono più piccoli, per stare in riga con i pozzetti. */
   const [larga, setLarga] = useState(() => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 30rem)").matches);
   useEffect(() => {
@@ -142,17 +140,6 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
     mq.addEventListener("change", aggiorna);
     return () => mq.removeEventListener("change", aggiorna);
   }, []);
-  const mioTurnoAdesso = v.fase === "partita" && v.fineMano === null && v.mioTurno;
-  useEffect(() => {
-    if (!mioTurnoAdesso) return;
-    const el = centroRif.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const visibile = r.top >= 0 && r.top < window.innerHeight * 0.5;
-    if (visibile) return;
-    const ridotto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "start", behavior: ridotto ? "auto" : "smooth" });
-  }, [mioTurnoAdesso]);
   const chiudiScarti = useCallback(() => setVediScarti(false), []);
   useEffect(() => {
     const prima = precedenti.current;
@@ -174,7 +161,6 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const restaUnaSenzaBurraco = gioca && sqPresa && carteScelte.length > 0 && v.carte.length - carteScelte.length === 1 && !v.combinazioni.some((x) => x.squadra === mia && burraco(x) !== null);
 
   const mie = v.combinazioni.filter((x) => x.squadra === mia);
-  const loro = v.combinazioni.filter((x) => x.squadra !== mia);
   /** Punti delle carte calate in questa mano (non quelli della partita). */
   const puntiMano = (lista: readonly Combinazione[]) => lista.reduce((s, x) => s + puntiCarte(x.posate), 0);
 
@@ -292,10 +278,13 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
       });
     }
   }
+  // «Sollecita» e «Simula mossa col bot» sono dell'organizzatore: stanno nel menu «⋯», non sotto la mano (comparivano e
+  // sparivano a ogni turno e facevano traballare la schermata).
+  const azioniOrganizzatore: AzioneTavolo[] = [];
   if (inMano && v.host && c.conBot && turnoGiocatore) {
     if (c.sollecita)
-      azioni.push({ id: "sollecita", etichetta: t("sollecita", { nome: turnoGiocatore.nome }), icona: <Bell size={18} />, piena: true, onTocca: c.sollecita });
-    azioni.push({
+      azioniOrganizzatore.push({ id: "sollecita", etichetta: t("sollecita", { nome: turnoGiocatore.nome }), icona: <Bell size={18} />, piena: true, onTocca: c.sollecita });
+    azioniOrganizzatore.push({
       id: "bot",
       etichetta: t("botMossa", { nome: turnoGiocatore.nome }),
       icona: <Bot size={18} />,
@@ -305,222 +294,257 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
     });
   }
 
-  return (
-    <section className="schermata allineata bu-tavolo">
-      <div className="bu-testa">
-        <p className="muted bu-riga-mano">
-          {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
-          {" · "}
-          {[mia ?? 1, mia === null ? 2 : mia === 1 ? 2 : 1].map((sq, k) => (
-            <span key={sq} className={v.squadre[sq - 1]!.punti === Math.max(v.squadre[0]!.punti, v.squadre[1]!.punti) && v.squadre[0]!.punti !== v.squadre[1]!.punti ? "bu-punti-in-testa" : undefined}>
-              {k > 0 ? " · " : ""}
-              {nomeSquadra(sq)} {v.squadre[sq - 1]!.punti}
-            </span>
-          ))}
-        </p>
-        <p className={`bu-stato${v.mioTurno && inMano ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
-          {stato}
-        </p>
-      </div>
+  // Le squadre per le schede: la mia prima («Noi»), poi «Loro». Chi guarda senza giocare vede la squadra 1 e la 2.
+  const ordineSquadre = [mia ?? 1, mia === null ? 2 : mia === 1 ? 2 : 1];
+  const nBurraco = (lista: readonly Combinazione[]) => lista.filter((x) => burraco(x) !== null).length;
+  const squadreComb = ordineSquadre.map((sq) => {
+    const lista = v.combinazioni.filter((x) => x.squadra === sq);
+    const mio = sq === mia;
+    return {
+      id: String(sq),
+      nome: nomeSquadra(sq),
+      punti: puntiMano(lista),
+      dettaglio: `${t("schedaComb", { n: lista.length })} · ${t("schedaBurraco", { n: nBurraco(lista) })}`,
+      gruppi: colonne(lista),
+      etichettaGruppo: etichettaGruppo(lista),
+      evidenziati: mio ? indiciAttaccabili : [],
+    };
+  });
+  const apriComb = (sqId: string, i: number) => {
+    const lista = v.combinazioni.filter((x) => x.squadra === Number(sqId));
+    const x = lista[i];
+    if (!x) return;
+    setAperta(x.id);
+    setConferma(null);
+    setVediScarti(false);
+  };
 
-      {(v.fase === "fineMano" || v.fase === "fine") && <FineMano c={c} v={v} nome={nome} nomeSquadra={nomeSquadra} />}
-
-      {inMano && (
-        <TavoloCarte posti={altri} disposizione="sopra">
-          <ZonaCarte
-            titolo={t("titoloCombinazioni", { squadra: t("loro"), punti: puntiMano(loro), burraco: loro.filter((x) => burraco(x) !== null).length })}
-            disposizione="colonne"
-            gruppi={colonne(loro)}
-            vuota={t("nessunaCombinazione")}
-            onToccaGruppo={(i) => { setAperta(loro[i]!.id); setConferma(null); setVediScarti(false); }}
-            etichettaGruppo={etichettaGruppo(loro)}
-          />
-          <ZonaCarte
-            titolo={t("titoloCombinazioni", { squadra: t("noi"), punti: puntiMano(mie), burraco: mie.filter((x) => burraco(x) !== null).length })}
-            disposizione="colonne"
-            gruppi={colonne(mie)}
-            vuota={t("nessunaCombinazione")}
-            onToccaGruppo={(i) => { setAperta(mie[i]!.id); setConferma(null); setVediScarti(false); }}
-            etichettaGruppo={etichettaGruppo(mie)}
-            gruppiEvidenziati={indiciAttaccabili}
-          />
-          <div className="bu-centro" ref={centroRif}>
-            <div className="bu-pozzetti" aria-label={t("pozzettiTitolo")}>
-              <span className="cg-zona-titolo">{t("pozzettiTitolo")}</span>
-              <div className="bu-pozzetti-coppia">
-                {[1, 2].map((sq) => {
-                  const preso = v.squadre[sq - 1]!.pozzettoPreso;
-                  return (
-                    <span key={sq} className={`bu-pozzetto${preso ? " bu-pozzetto-preso" : ""}`}>
-                      <span className="bu-pozzetto-mazzetto" aria-hidden="true">
-                        {!preso && <CartaGrafica dorso dimensione="mini" />}
-                      </span>
-                      <span className="bu-pozzetto-stato">{preso ? t("pozzettoPresoBreve") : t("pozzettoDaPrendereBreve")}</span>
-                      <span className="bu-pozzetto-squadra">{nomeSquadra(sq)}</span>
-                    </span>
-                  );
-                })}
+  const testata = (
+    <div className="bu-testata">
+      <p className="bu-testata-info muted">
+        {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
+        {" · "}
+        {ordineSquadre.map((sq, k) => (
+          <span key={sq} className={v.squadre[sq - 1]!.punti === Math.max(v.squadre[0]!.punti, v.squadre[1]!.punti) && v.squadre[0]!.punti !== v.squadre[1]!.punti ? "bu-punti-in-testa" : undefined}>
+            {k > 0 ? " · " : ""}
+            {nomeSquadra(sq)} {v.squadre[sq - 1]!.punti}
+          </span>
+        ))}
+      </p>
+      <p className={`bu-stato${v.mioTurno && inMano ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
+        {stato}
+      </p>
+      <span className="bu-testata-menu">
+        <MenuPartita titolo={t("eventiTitolo")} etichetta={t("eventiTitolo")} icona={<History size={22} strokeWidth={2} aria-hidden="true" />}>
+          <RegistroEventi senzaAccordion voci={v.eventi.map((e) => testoEvento(t, tc, e, nome))} massimo={v.eventi.length} />
+        </MenuPartita>
+        {(c.menu || azioniOrganizzatore.length > 0) && (
+          <MenuPartita titolo={t("menuTitolo")} etichetta={t("menuPartita")}>
+            {azioniOrganizzatore.length > 0 && (
+              <div className="bu-menu-organizzatore">
+                <BarraAzioni azioni={azioniOrganizzatore} />
+                {azioniOrganizzatore.some((x) => x.id === "bot") && (
+                  <p className="muted bu-nota" id="bu-bot-aiuto">
+                    {t("botAiuto")}
+                  </p>
+                )}
               </div>
-            </div>
-            <ZonaCarte
-              titolo={t("tallone")}
-              disposizione="pila"
-              coperte={v.mazzo}
-              dimensione={larga ? "grande" : "piccola"}
-              onToccaPila={possoPescare && v.mazzo > 0 ? () => { setConferma("mazzo"); setAperta(null); setVediScarti(false); } : undefined}
-              etichettaPila={t("pilaMazzoAria", { n: v.mazzo })}
-            />
-            <ZonaCarte
-              titolo={t("monte")}
-              disposizione="pila"
-              carte={v.scarti}
-              dimensione={larga ? "grande" : "piccola"}
-              vuota={t("monteVuoto")}
-              // Toccando gli scarti si apre sempre la pila intera; «Prendi gli scarti» compare solo quando si può.
-              onToccaPila={
-                v.scarti.length > 0
-                  ? () => {
-                      setVediScarti(true);
-                      setConferma(null);
-                      setAperta(null);
-                    }
-                  : undefined
-              }
-              etichettaPila={possoPrendere ? t("pilaScartiAria", { n: v.scarti.length }) : t("pilaScartiVediAria", { n: v.scarti.length })}
-            />
-          </div>
-          {vediScarti && !combAperta && !conferma && v.scarti.length > 0 && (
-            <RiquadroDettaglio titolo={t("monte")} onChiudi={chiudiScarti}>
-              <p className="muted bu-nota">{t("monteCarte", { n: v.scarti.length })}</p>
-              <Ventaglio
-                className="cg-ventaglio-grande"
-                righe={impaginaMano([...v.scarti].reverse(), { capacita: CARTE_PER_RIGA, chiave: () => 0 })}
-                chiaveCarta={(x) => x.id}
-                carta={(x) => <CartaGrafica carta={x} dimensione="grande" />}
-              />
-              {possoPrendere && (
-                <BarraAzioni
-                  azioni={[
-                    {
-                      id: "prendi-scarti",
-                      etichetta: t("prendiMonte"),
-                      variante: "primaria",
-                      larga: false,
-                      onTocca: () => {
-                        setVediScarti(false);
-                        prendi();
-                      },
-                    },
-                    { id: "annulla-scarti", etichetta: t("annulla"), onTocca: chiudiScarti },
-                  ]}
-                />
-              )}
-            </RiquadroDettaglio>
-          )}
-          {conferma === "mazzo" && !combAperta && (
-            <RiquadroDettaglio titolo={t("confermaPescaTitolo")} onChiudi={() => setConferma(null)}>
-              <BarraAzioni
-                azioni={[
-                  {
-                    id: "conferma-pila",
-                    etichetta: t("pescaDalMazzo"),
-                    variante: "primaria",
-                    larga: false,
-                    onTocca: () => {
-                      setConferma(null);
-                      c.azione({ tipo: "pesca" });
-                    },
+            )}
+            {c.menu}
+          </MenuPartita>
+        )}
+      </span>
+    </div>
+  );
+
+  const fogli = (
+    <>
+      {inMano && vediScarti && !combAperta && !conferma && v.scarti.length > 0 && (
+        <RiquadroDettaglio titolo={t("monte")} onChiudi={chiudiScarti}>
+          <p className="muted bu-nota">{t("monteCarte", { n: v.scarti.length })}</p>
+          <Ventaglio
+            className="cg-ventaglio-grande"
+            righe={impaginaMano([...v.scarti].reverse(), { capacita: CARTE_PER_RIGA, chiave: () => 0 })}
+            chiaveCarta={(x) => x.id}
+            carta={(x) => <CartaGrafica carta={x} dimensione="grande" />}
+          />
+          {possoPrendere && (
+            <BarraAzioni
+              azioni={[
+                {
+                  id: "prendi-scarti",
+                  etichetta: t("prendiMonte"),
+                  variante: "primaria",
+                  larga: false,
+                  onTocca: () => {
+                    setVediScarti(false);
+                    prendi();
                   },
-                  { id: "annulla-pila", etichetta: t("annulla"), onTocca: () => setConferma(null) },
-                ]}
-              />
-            </RiquadroDettaglio>
+                },
+                { id: "annulla-scarti", etichetta: t("annulla"), onTocca: chiudiScarti },
+              ]}
+            />
           )}
-          {combAperta && (
-            <RiquadroDettaglio titolo={nomeComb(combAperta)} onChiudi={chiudiDettaglio}>
-              <DettaglioComb
-                t={t}
-                tc={tc}
-                comb={combAperta}
-                attaccabile={attaccabili.includes(combAperta)}
-                nostra={combAperta.squadra === mia}
-                conScelte={gioca && carteScelte.length > 0}
-                bloccoChiusura={restaUnaSenzaBurraco}
-                onAttacca={() => {
-                  attaccaA(combAperta);
-                  setAperta(null);
-                }}
-              />
-            </RiquadroDettaglio>
-          )}
-        </TavoloCarte>
+        </RiquadroDettaglio>
       )}
-
-      {inMano && attaccabili.length > 0 && <p className="muted bu-nota">{t("attaccaAiuto")}</p>}
-      {inMano && v.pilaBloccata && (
-        <p className="avviso">
-          {t("monteBloccato")} {pesca && v.possoPrendere ? t("monteBloccatoScegli") : ""}
-        </p>
+      {inMano && conferma === "mazzo" && !combAperta && (
+        <RiquadroDettaglio titolo={t("confermaPescaTitolo")} onChiudi={() => setConferma(null)}>
+          <BarraAzioni
+            azioni={[
+              {
+                id: "conferma-pila",
+                etichetta: t("pescaDalMazzo"),
+                variante: "primaria",
+                larga: false,
+                onTocca: () => {
+                  setConferma(null);
+                  c.azione({ tipo: "pesca" });
+                },
+              },
+              { id: "annulla-pila", etichetta: t("annulla"), onTocca: () => setConferma(null) },
+            ]}
+          />
+        </RiquadroDettaglio>
       )}
-
-      {avvisoPozzetto !== null && (
-        <p className="avviso" role="status">
-          {t("pozzettoArrivato", { n: avvisoPozzetto })}
-        </p>
+      {inMano && combAperta && (
+        <RiquadroDettaglio titolo={nomeComb(combAperta)} onChiudi={chiudiDettaglio}>
+          <DettaglioComb
+            t={t}
+            tc={tc}
+            comb={combAperta}
+            attaccabile={attaccabili.includes(combAperta)}
+            nostra={combAperta.squadra === mia}
+            conScelte={gioca && carteScelte.length > 0}
+            bloccoChiusura={restaUnaSenzaBurraco}
+            onAttacca={() => {
+              attaccaA(combAperta);
+              setAperta(null);
+            }}
+          />
+        </RiquadroDettaglio>
       )}
+    </>
+  );
 
-      {v.io !== null && (
-        <Mano
-          ventaglio
-          dimensione="grande"
-          cartePerRiga={14}
-          carte={v.carte}
-          selezione={scelte}
-          onSeleziona={setScelte}
-          ordineIniziale={leggiOrdine()}
-          onOrdine={scriviOrdine}
-          nuove={nuove}
-          diTurno={inMano && v.mioTurno}
-          turno={compito}
-          azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
+  // Fine mano e fine partita: la tabella dei punti non è «in partita», quindi è una pagina che scorre.
+  if (v.fase === "fineMano" || v.fase === "fine") {
+    return (
+      <section className="schermata allineata bu-tavolo">
+        <div className="bu-testa">
+          <p className="muted bu-riga-mano">
+            {t("manoN", { n: v.mano })} · {v.config.obiettivo === 0 ? t("unaSolaMano") : t("finoA", { n: v.config.obiettivo })}
+          </p>
+          <p className="bu-stato" role="status" aria-live="polite">
+            {stato}
+          </p>
+        </div>
+        <FineMano c={c} v={v} nome={nome} nomeSquadra={nomeSquadra} />
+        {c.menu && <div className="bu-fine-menu">{c.menu}</div>}
+      </section>
+    );
+  }
+
+  const tavolo = (
+    <div className="bu-tavolo-schermata cg-tavolo-pieno">
+      <TavoloCarte posti={altri} disposizione="sopra">
+        <ZonaCombinazioni
+          titolo={t("schedaCombinazioni")}
+          squadre={squadreComb}
+          vuota={t("nessunaCombinazione")}
+          onToccaGruppo={apriComb}
         />
-      )}
+        <div className="bu-centro">
+          <div className="bu-pozzetti" aria-label={t("pozzettiTitolo")}>
+            <span className="cg-zona-titolo">{t("pozzettiTitolo")}</span>
+            <div className="bu-pozzetti-coppia">
+              {[1, 2].map((sq) => {
+                const preso = v.squadre[sq - 1]!.pozzettoPreso;
+                return (
+                  <span key={sq} className={`bu-pozzetto${preso ? " bu-pozzetto-preso" : ""}`}>
+                    <span className="bu-pozzetto-mazzetto" aria-hidden="true">
+                      {!preso && <CartaGrafica dorso dimensione="mini" />}
+                    </span>
+                    <span className="bu-pozzetto-stato">{preso ? t("pozzettoPresoBreve") : t("pozzettoDaPrendereBreve")}</span>
+                    <span className="bu-pozzetto-squadra">{nomeSquadra(sq)}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          <ZonaCarte
+            titolo={t("tallone")}
+            disposizione="pila"
+            coperte={v.mazzo}
+            dimensione={larga ? "grande" : "piccola"}
+            onToccaPila={possoPescare && v.mazzo > 0 ? () => { setConferma("mazzo"); setAperta(null); setVediScarti(false); } : undefined}
+            etichettaPila={t("pilaMazzoAria", { n: v.mazzo })}
+          />
+          <ZonaCarte
+            titolo={t("monte")}
+            disposizione="pila"
+            carte={v.scarti}
+            dimensione={larga ? "grande" : "piccola"}
+            vuota={t("monteVuoto")}
+            // Toccando gli scarti si apre sempre la pila intera; «Prendi gli scarti» compare solo quando si può.
+            onToccaPila={
+              v.scarti.length > 0
+                ? () => {
+                    setVediScarti(true);
+                    setConferma(null);
+                    setAperta(null);
+                  }
+                : undefined
+            }
+            etichettaPila={possoPrendere ? t("pilaScartiAria", { n: v.scarti.length }) : t("pilaScartiVediAria", { n: v.scarti.length })}
+          />
+        </div>
+      </TavoloCarte>
+    </div>
+  );
 
-      {v.io !== null && inMano && (
-        <div className="bu-barra">
-          <p className="bu-anteprima" aria-live="polite">
-            {carteScelte.length === 0
+  // Una sola riga di avviso sopra la mano, la più importante: errore, poi bot che gioca, poi il resto.
+  const inAttesa = inMano && v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== v.turno ? t("inAttesaDi", { nome: turnoGiocatore.nome }) : null;
+  const testoAvviso = c.errore ?? c.avviso ?? inAttesa ?? (avvisoPozzetto !== null ? t("pozzettoArrivato", { n: avvisoPozzetto }) : null) ?? (inMano && v.pilaBloccata ? `${t("monteBloccato")} ${pesca && v.possoPrendere ? t("monteBloccatoScegli") : ""}` : null);
+  const avviso = testoAvviso ? (
+    <p className={c.errore ? "errore" : "avviso"} role={c.errore ? "alert" : "status"}>
+      {testoAvviso}
+    </p>
+  ) : undefined;
+
+  const mano =
+    v.io !== null ? (
+      <Mano
+        ventaglio
+        dimensione="grande"
+        cartePerRiga={14}
+        carte={v.carte}
+        selezione={scelte}
+        onSeleziona={setScelte}
+        ordineIniziale={leggiOrdine()}
+        onOrdine={scriviOrdine}
+        nuove={nuove}
+        diTurno={inMano && v.mioTurno}
+        turno={compito}
+        azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
+        riepilogo={
+          inMano
+            ? carteScelte.length === 0
               ? gioca
-                ? t("finisciScartando")
-                : t("selezione", { n: 0 })
+                ? attaccabili.length > 0
+                  ? t("attaccaAiuto")
+                  : t("finisciScartando")
+                : undefined
               : `${t("selezione", { n: carteScelte.length })} · ${
                   lettura ? testoAnteprima(t, tc, lettura) : carteScelte.length < 3 ? t("anteprimaPoche") : t("anteprimaNonValida")
-                }`}
-          </p>
-          {v.vietata !== null && <p className="muted bu-nota">{t("nonRiscartare")}</p>}
-          {confermaChiusura && unaScelta && <p className="bu-conferma">{t("chiudiConferma", { carta: nomeCarta(tc, unaScelta) })}</p>}
-        </div>
-      )}
+                }${confermaChiusura && unaScelta ? ` · ${t("chiudiConferma", { carta: nomeCarta(tc, unaScelta) })}` : ""}${v.vietata !== null ? ` · ${t("nonRiscartare")}` : ""}`
+            : undefined
+        }
+      />
+    ) : undefined;
 
-      {c.errore && (
-        <p className="errore" role="alert">
-          {c.errore}
-        </p>
-      )}
-      <BarraAzioni azioni={azioni} />
-      {azioni.some((a) => a.id === "bot") && (
-        <p className="muted bu-nota" id="bu-bot-aiuto">
-          {t("botAiuto")}
-        </p>
-      )}
+  const barraAzioni = azioni.length > 0 ? <BarraAzioni azioni={azioni} /> : undefined;
 
-      {inMano && v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== v.turno && (
-        <p className="avviso">{t("inAttesaDi", { nome: turnoGiocatore.nome })}</p>
-      )}
-
-      <RegistroEventi titolo={t("eventiTitolo")} voci={v.eventi.map((e) => testoEvento(t, tc, e, nome))} massimo={v.eventi.length} />
-    </section>
-  );
+  return <SchermataCarte className="bu-schermata" testata={testata} tavolo={tavolo} avviso={avviso} mano={mano} azioni={barraAzioni} fogli={fogli} etichetta={t("schedaCombinazioni")} />;
 }
 
 /** Il contenuto del riquadro di una combinazione: carte a ventaglio, matte, punti, e «Attacca qui» se si può. */

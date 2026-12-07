@@ -81,4 +81,7 @@ export const it = {
   menuEtichetta: "Menu della partita",
   menuTitolo: "Partita",
   schermataTavolo: "Tavolo",
+  menuNovita: "ci sono novità",
+  combinazioniSquadra: "Squadra",
+  combinazioniScorri: "{nome}: scorri di lato per vedere tutte le combinazioni",
 } as const;

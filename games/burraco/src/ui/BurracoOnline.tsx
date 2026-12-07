@@ -109,6 +109,30 @@ export function BurracoOnline({ codiceIniziale, onLocale }: { codiceIniziale: st
   }
 
   const v = c.vista;
+  const inPartita = v.fase === "partita";
+  const stanzaEChiudi = (
+    <>
+      <Testata c={c} v={v} />
+      {v.host && <ChiudiPartita c={c} />}
+    </>
+  );
+  // In partita il tavolo riempie lo schermo: stato di connessione e sollecito diventano la riga di avviso, stanza e «Chiudi» il menu.
+  if (inPartita && v.fase === "partita") {
+    const avviso = c.nonRaggiungibile && !c.connesso ? t("connessionePersa") : !c.connesso ? t("connessione") : c.sollecitato ? t("toccaATe") : null;
+    return (
+      <Tavolo
+        v={v}
+        comandi={{
+          azione: c.azione,
+          sollecita: () => c.invia({ t: "sollecita" }),
+          conBot: true,
+          errore: c.errore ? testoMessaggio(t, c.errore) : null,
+          avviso,
+          menu: stanzaEChiudi,
+        }}
+      />
+    );
+  }
   return (
     <>
       {c.nonRaggiungibile && !c.connesso ? <p className="avviso">{t("connessionePersa")}</p> : stato}

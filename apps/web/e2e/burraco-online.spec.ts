@@ -55,7 +55,9 @@ test("burraco online: quattro telefoni, mano segreta, bot e mano finita", async 
     await schermata(host, "partita", { maschera: [".cg-ventaglio", ".bu-centro", ".cg-zona-colonne", "summary"] });
 
     // L'organizzatore fa giocare il bot un passo alla volta fino a fine mano (una sola mano).
-    const bot = host.getByRole("button", { name: /^Simula mossa col bot/ });
+    // «Simula mossa col bot» sta nel menu «⋯»: si apre una volta e il foglio resta aperto mentre i bot giocano.
+    await host.getByRole("button", { name: "Menu della partita" }).click();
+    const bot = host.getByRole("dialog").getByRole("button", { name: /^Simula mossa col bot/ });
     for (let i = 0; i < 2500; i++) {
       if (await host.getByRole("heading", { name: /Partita finita|Mano finita/ }).first().isVisible()) break;
       if (await bot.isVisible()) await bot.click({ timeout: 1000 }).catch(() => {});

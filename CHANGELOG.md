@@ -9,6 +9,13 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.36.0] - 2026-12-07
+
+- Burraco a schermo intero: in partita la pagina non scorre più (telefono in verticale e in orizzontale, tablet, PC). Testata con punteggi su una riga; **registro «Cosa è successo»** e **menu «⋯»** (velocità dei bot, «Esci dalla partita»; online stanza e «Chiudi la partita») si aprono come fogli dal basso. Le **combinazioni** hanno un'altezza che non cresce: sul telefono in verticale due schede «Noi» / «Loro», in orizzontale e su schermo largo le due squadre affiancate; una scala lunga stringe il passo tra le carte, e quando le combinazioni sono tante la riga scorre di lato. In orizzontale il tavolo è a sinistra e la mano a destra. Con il testo molto ingrandito scorre solo l'area del tavolo, mai la pagina.
+- Una sola riga di avviso sopra la mano (errore, bot che gioca, attesa, pozzetto, scarti bloccati); non scorre più da solo fino al mazzo quando tocca a te.
+- Nuovi componenti comuni in `@gdt/carte/tavolo`: `SchermataCarte`, `FoglioCarte`, `MenuPartita`, `ZonaCombinazioni`; `RegistroEventi` può essere solo l'elenco (`senzaAccordion`). `segnalaSchermoIntero` accetta anche `"compatta"` (barra più bassa, niente piè di pagina).
+- Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita a più dimensioni di schermo. La pagina di prova ha i casi «20 combinazioni» e quelli di prima sul tavolo vero.
+
 ## [0.35.1] - 2026-12-08
 
 - Tabù: le carte non tornano più durante la partita (il mazzo non ricomincia). Ci sono 569 carte in italiano e 587 in inglese, e il massimo di turni è 10 a squadra.
@@ -17,9 +24,6 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Impostore: più parole in ogni categoria, in italiano e in inglese (da circa 90 a 230 per categoria).
 - Impostore: nel form si può scegliere «Casuale (tra tutte)» come categoria.
 - Impostore: i nomi dell'ultima partita restano scritti nel form quando si torna alla configurazione.
-- Solo pagina di prova: `prova-carte.html` mostra un prototipo delle schede «Noi» / «Loro» per le combinazioni di Burraco (passo 3 del piano delle carte a schermo intero). Non è nella build e il gioco non cambia.
-- Interno, nessun cambio visibile: nuovi componenti `SchermataCarte`, `FoglioCarte` e `MenuPartita` in `@gdt/carte/tavolo` (schermata di carte alta quanto lo schermo, foglio dal basso come dialogo con focus intrappolato, menu «⋯» con puntino di novità; due colonne in orizzontale e scroll di emergenza col testo ingrandito). `segnalaSchermoIntero` accetta anche `"compatta"` (barra più bassa, niente piè di pagina). Nessun gioco li usa ancora: Burraco sarà il primo.
-- Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita (Scopa, Ultima!, Burraco) a più dimensioni di schermo; primo passo del piano delle carte a schermo intero, che riporta le misure rifatte alla 0.35.0 (nessuna modifica all'app).
 
 ## [0.35.0] - 2026-12-06
 

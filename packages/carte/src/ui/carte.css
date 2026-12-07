@@ -236,3 +236,12 @@ button.cg-sel:active:not(:disabled) { transform: translateY(-0.35em); }
 @media (prefers-reduced-motion: reduce) {
   .cg-carta, .cg-ordina-btn { transition: none; }
 }
+
+/* Mano dentro SchermataCarte: titolo, ordine e azioni su una riga; le carte non scorrono. */
+.cg-schermata-mano .cg-mano { gap: 0.25rem; padding: 0.375rem 0.5rem; }
+.cg-schermata-mano .cg-mano-testa { flex-wrap: nowrap; gap: 0.375rem; }
+.cg-schermata-mano .cg-mano-titolo { flex: 1 1 auto; min-width: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.cg-schermata-mano .cg-ordina-btn { flex: none; }
+.cg-schermata-mano .cg-ordina-btn span { display: none; }
+.cg-schermata-mano .cg-azioni-compatte { flex: none; flex-wrap: nowrap; gap: 0.25rem; }
+.cg-schermata-mano .cg-mano-stato { font-size: 0.75rem; }

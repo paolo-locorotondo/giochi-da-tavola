@@ -21,3 +21,5 @@ export { FoglioCarte } from "./FoglioCarte";
 export type { PropsFoglioCarte } from "./FoglioCarte";
 export { MenuPartita } from "./MenuPartita";
 export type { PropsMenuPartita } from "./MenuPartita";
+export { ZonaCombinazioni } from "./ZonaCombinazioni";
+export type { PropsZonaCombinazioni, SquadraCombinazioni } from "./ZonaCombinazioni";

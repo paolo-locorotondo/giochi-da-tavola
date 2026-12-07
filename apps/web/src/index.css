@@ -493,7 +493,12 @@ h1 {
 }
 .app--compatta .versione { display: none; }
 .app--compatta .barra-gioco { flex: none; min-height: 44px; }
-.app--compatta .barra-gioco.barra-fissa { margin-bottom: 0.5rem; }
+.app--compatta .barra-gioco.barra-fissa {
+  position: static;
+  margin: 0 0 0.375rem;
+  padding: 0 0 0.375rem;
+}
+.app--compatta .barra-gioco .tema-btn { width: 44px; height: 44px; }
 .app--compatta > .cg-schermata { flex: 1 1 0; height: auto; min-height: 0; }
 .app--compatta:has(.cg-schermata-scorri) { display: block; height: auto; min-height: 100dvh; overflow: visible; }
 
@@ -866,34 +871,3 @@ a.tema-btn {
 .ordina-azioni .ordina-alfabetico {
   background: transparent;
 }
-
-/* PROVA (passo 3, prova-carte.html): combinazioni ad altezza fissa. Schede Noi / Loro sul telefono in verticale,
-   affiancate su schermo largo o in orizzontale. Si toglie o si sposta nel pacchetto carte quando la scelta è fatta. */
-.prova-schede { display: grid; gap: 0.5rem; --prova-altezza: 12rem; }
-.prova-schede-linguette { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.prova-linguetta {
-  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 0.5rem;
-  min-height: 48px; padding: 0.3rem 0.75rem; text-align: left; font: inherit; color: var(--fg);
-  background: var(--s2); border: var(--bw) solid var(--bd-ctrl); border-radius: calc(var(--r) - 2px); cursor: pointer;
-  touch-action: manipulation;
-}
-.prova-linguetta:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
-.prova-linguetta-su { background: var(--ac); color: var(--on-ac); border-color: var(--ac); }
-.prova-linguetta-nome { font-weight: 700; }
-.prova-linguetta-punti { font-weight: 800; font-variant-numeric: tabular-nums; }
-.prova-linguetta-comb { grid-column: 1 / -1; font-size: 0.8rem; }
-.prova-riga { display: grid; gap: 0.25rem; min-width: 0; padding: 0.4rem; color: var(--tavolo-testo); background: var(--tavolo-fondo); border-radius: calc(var(--r) - 4px); }
-.prova-riga-scorri {
-  display: flex; align-items: flex-start; gap: 0.25rem;
-  height: var(--prova-altezza); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.prova-riga-scorri:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
-.prova-colonna { flex: none; scroll-snap-align: start; min-width: 2.25rem; }
-.prova-riga { position: relative; }
-.prova-riga::after {
-  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1.5rem; pointer-events: none;
-  background: linear-gradient(to right, transparent, var(--tavolo-fondo)); opacity: 0;
-}
-.prova-riga[data-scorre="si"]::after { opacity: 1; }
-.prova-affiancate { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
