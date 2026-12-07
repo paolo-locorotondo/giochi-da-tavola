@@ -1,6 +1,6 @@
 # Piano — giochi di carte a «schermo intero» (senza scorrimento)
 
-Stato: **da decidere con l'utente** (2026-11-29). Nessuna implementazione. Base: versione 0.34.7. **Le misure di Burraco (colonne 3 e 4) sono precedenti alla 0.34.5 e vanno rimisurate**: da allora le schede «Noi»/«Loro» (`.bu-squadre`, 88 px) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo. Le misure di Scopa e Ultima! non sono state riverificate.
+Stato: **da decidere con l'utente** (2026-11-29). Fatto solo il passo 1 (script di misura, 2026-12-07); nessuna modifica all'app. Base: versione 0.35.0. Misure rifatte il 2026-12-07 con `apps/web/scripts/misura-schermo-intero.mjs` (vedi §2): da allora le schede «Noi»/«Loro» (`.bu-squadre`) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo.
 Quando il lavoro è finito le scelte vanno nei README dei giochi e in [decisioni.md](decisioni.md), e questo file si elimina.
 
 **Obiettivo.** Mentre si gioca a carte (Scopa, Burraco, Ultima!, poi Briscola e Sette e mezzo) la pagina non scorre
@@ -43,6 +43,20 @@ nella pagina di prova l'altezza totale è 1668 senza testata dell'app. Le colonn
 (`--cg-passo-colonna` 1,3 rem, `burraco.css:53-62`) ma ogni combinazione lunga è alta ~120-190 px e quelle che non
 stanno in riga vanno a capo (`.cg-zona-colonne` è `flex-wrap`, `tavolo.css:193`). A 375×812 la partita sta in 740 px
 utili solo se l'eccedenza è < 145 px: nessuno dei casi ci sta senza lavoro.
+
+**Rimisurato il 2026-12-07 (0.35.0, tema scuro, partita appena iniziata)** con `node apps/web/scripts/misura-schermo-intero.mjs`
+(server di sviluppo su porta 5399; `--tema`, `--solo`, `--porta`). Altezza pagina, e tra parentesi quanto scorre oltre lo schermo:
+
+| Caso | 375×667 | 375×812 | 768×1024 | 1280×800 |
+|---|---|---|---|---|
+| Scopa a 2 | 1029 (+362) | 1029 (+217) | 1043 (+19) | 1066 (+266) |
+| Ultima! a 6 | 967 (+300) | 967 (+155) | 1024 (sta) | 970 (+170) |
+| Burraco a 4, poche comb. | 1167 (+500) | 1167 (+355) | 1198 (+174) | 1169 (+369) |
+| Burraco a 4, «tanti tris» (prova-carte) | 1535 (+868) | 1535 (+723) | 1604 (+580) | 1552 (+752) |
+
+Blocchi a 375 px: testata 73; tavolo 231 (Scopa), 242 (Ultima!), 335 (Burraco), 860 (Burraco «tanti tris»); mano 257 / 180 / 337 / 337;
+registro chiuso 58. Il caso «tanti tris» ha la pagina di prova, senza testata dell'app. Quindi **a 375×812 nessun caso sta**
+(Ultima! per 155 px, Burraco per 355+) e anche su tablet e PC la partita scorre: il lavoro serve a tutte le dimensioni.
 
 Lettura: anche **Scopa e Ultima! non stanno** a 667 (+362 e +275), per cui servono sia un layout a aree fisse sia il
 recupero di altezza di ogni blocco; Burraco ha in più il problema della crescita.
