@@ -8,7 +8,7 @@
  * packages/engine/src/prova-fuori-dalla-build.test.ts): in produzione questo file non c'è.
  */
 import { mazzoCompleto, type Carta } from "./carte";
-import { interpreta, scegli, type Combinazione } from "./combinazioni";
+import { burraco, interpreta, scegli, type Combinazione } from "./combinazioni";
 import { agisci, muoviBot, botDiTurno, nuovaPartitaLocale, vistaLocale, IO, type PartitaLocale } from "./offline";
 import type { Vista } from "./online/gioco";
 
@@ -16,7 +16,7 @@ import "./ui/burraco.css";
 export { Tavolo } from "./ui/Tavolo";
 export { testoMessaggio } from "./errori-ui";
 export { dizionari } from "./locales";
-export { agisci, botDiTurno, muoviBot, vistaLocale, IO };
+export { agisci, botDiTurno, muoviBot, vistaLocale, burraco, IO };
 export type { PartitaLocale, Vista };
 
 /** Cosa si sceglie nella pagina di prova. Le carte si scrivono come «7c 7q 2p j» (vedi `leggiCarte`). */

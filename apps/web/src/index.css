@@ -866,3 +866,17 @@ a.tema-btn {
 .ordina-azioni .ordina-alfabetico {
   background: transparent;
 }
+
+/* PROVA (passo 3, prova-carte.html): schede Noi / Loro. Si toglie o si sposta nel pacchetto carte se la scelta cade su di esse. */
+.prova-schede { display: grid; gap: 0.5rem; }
+.prova-schede-linguette { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.prova-linguetta {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 0.5rem;
+  min-height: 52px; padding: 0.4rem 0.75rem; text-align: left; font: inherit; color: var(--fg);
+  background: var(--s2); border: var(--bw) solid var(--bd-ctrl); border-radius: calc(var(--r) - 2px); cursor: pointer;
+}
+.prova-linguetta-su { background: var(--ac); color: var(--on-ac); border-color: var(--ac); }
+.prova-linguetta-nome { font-weight: 700; }
+.prova-linguetta-punti { font-weight: 800; font-variant-numeric: tabular-nums; }
+.prova-linguetta-comb { grid-column: 1 / -1; font-size: 0.8rem; }
+.prova-riepilogo { margin: 0; font-size: 0.85rem; color: var(--mu); }
