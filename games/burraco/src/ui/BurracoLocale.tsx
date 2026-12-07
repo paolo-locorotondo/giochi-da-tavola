@@ -207,21 +207,25 @@ function Partita({
 
   const v = vistaLocale(partita);
   const turnoBot = botDiTurno(partita);
+  const avviso = erroreBot
+    ? testoMessaggio(t, erroreBot)
+    : turnoBot !== null
+      ? t("botPensa", { nome: v.nomi.find((n) => n.posto === turnoBot)?.nome ?? "" })
+      : null;
   return (
-    <>
-      {erroreBot && (
-        <p className="errore" role="alert">
-          {testoMessaggio(t, erroreBot)}
-        </p>
-      )}
-      {turnoBot !== null && (
-        <p className="avviso" role="status">
-          {t("botPensa", { nome: v.nomi.find((n) => n.posto === turnoBot)?.nome ?? "" })}
-        </p>
-      )}
-      <Tavolo v={v} comandi={{ azione, errore: errore ? testoMessaggio(t, errore) : null }} />
-      <SceltaVelocita valore={velocita} onCambia={onVelocita} />
-      <EsciPartita onEsci={onEsci} />
-    </>
+    <Tavolo
+      v={v}
+      comandi={{
+        azione,
+        errore: errore ? testoMessaggio(t, errore) : erroreBot ? testoMessaggio(t, erroreBot) : null,
+        avviso: erroreBot ? null : avviso,
+        menu: (
+          <>
+            <SceltaVelocita valore={velocita} onCambia={onVelocita} />
+            <EsciPartita onEsci={onEsci} />
+          </>
+        ),
+      }}
+    />
   );
 }

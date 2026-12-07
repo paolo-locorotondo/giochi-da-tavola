@@ -14,6 +14,15 @@ export const en: Dizionario<typeof it> = {
     "Primiera: for each suit your best card counts (7 = 21, 6 = 18, ace = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, face cards = 10) and the four suits are added up; missing a suit, the primiera is void.",
     "The first to reach 11 points (or 21, if chosen) ahead of the other wins; on a tie another round is played.",
   ],
+  // Guida ai pulsanti (regolamento): sul telefono alcuni pulsanti mostrano solo l'icona.
+  pulsantiTitolo: "The buttons",
+  pulsanti: [
+    "Cross (Cancel): Go back and put down the chosen card.",
+    "Check mark (Confirm): Makes the capture you chose; it lights up when the capture is ready.",
+    "Letter i (Points and captures): Shows how many cards, coins and sweeps each player has taken this round.",
+    "Clock with arrow (What happened): The list of the latest moves.",
+    "Three dots (Game menu): Bot speed, «Leave the game»; online also the room.",
+  ],
   regolamentoNote: [
     "For 2 or 4 in pairs: partners sit opposite each other (seats 1 and 3 against 2 and 4) and add up cards, points and scopas.",
     "Against the bots: one phone, offline too. Bots have three levels and adjustable speed; with 4, a bot is your partner.",
@@ -148,6 +157,8 @@ export const en: Dizionario<typeof it> = {
   annulla: "Cancel",
   conferma: "Confirm",
   eventiTitolo: "What happened",
+  menuPartita: "Game menu",
+  menuTitolo: "Game",
   ev_nuovoRound: "New round: 4 cards on the table",
   ev_cala: "{nome} plays {carta}",
   ev_prende: { one: "{nome} plays {carta} and takes 1 card", other: "{nome} plays {carta} and takes {n} cards" },

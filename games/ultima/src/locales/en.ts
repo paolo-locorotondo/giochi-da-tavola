@@ -24,6 +24,17 @@ export const en: Dizionario<typeof it> = {
     "If someone doesn't answer, the organiser can tap “Simulate a bot move”: the bot makes just one move for that player, using only what that player would see.",
   ],
   // Varianti (impostazioni iniziali della stanza)
+  // Buttons guide (menu «⋯» and rules): on phones some buttons show only their icon.
+  pulsantiTitolo: "The buttons",
+  pulsanti: [
+    "Forward arrow (Pass): End your turn after drawing, if you can't or don't want to play the card you drew.",
+    "Megaphone (Last One!): Tap it when you have one card left, before someone catches you.",
+    "Target (Caught!): Shows up when another player has one card and didn't say «Last One!»: Tap it and they draw 2 cards.",
+    "Two cards (Multi-play): With the «Multi-play» variant, pick identical cards and play them together.",
+    "Scissors (Cut): With the «Cut in» variant, play your card identical to the one just played, within 3 seconds.",
+    "Clock with arrow (What happened): The list of the last moves.",
+    "Three dots (Game menu): Bot speed, «Leave the game»; online also the room.",
+  ],
   variantiTitolo: "Variants",
   variantiAiuto: "Optional rules, all off by default. They are chosen now and apply to the whole game.",
   variante_sommaPiu2: "Stacking +2",
@@ -185,6 +196,8 @@ export const en: Dizionario<typeof it> = {
   unaCarta: "1 card",
   puntiTot: "{n} points",
   eventiTitolo: "What happened",
+  menuPartita: "Game menu",
+  menuTitolo: "Game",
   eventiNessuno: "Nothing yet.",
   inAttesaDi: "{nome} is not connected: waiting for them to come back.",
   sollecita: "Nudge {nome}",

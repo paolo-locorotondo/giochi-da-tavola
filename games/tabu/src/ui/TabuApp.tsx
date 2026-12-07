@@ -311,6 +311,7 @@ function ModaleSposta({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
+        <div className="modale-sposta-corpo">
         {vietate.length > 0 && <p className="muted">{vietate.join(", ")}</p>}
         <p>{t("spostaDove")}</p>
         <div className="modale-sposta-azioni">
@@ -319,6 +320,7 @@ function ModaleSposta({
               {t("spostaIn", { lista: d.nome })}
             </button>
           ))}
+        </div>
         </div>
       </div>
     </div>

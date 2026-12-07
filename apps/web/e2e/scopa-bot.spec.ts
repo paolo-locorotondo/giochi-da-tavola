@@ -2,11 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { fissaCaso, schermata, controllaMobile } from "./aiuti";
 import { manoScopa, passoScopa, prendibiliScopa, terraScopa } from "./scopa-aiuti";
 
-/** Lo screenshot a pagina intera dipende da dove è scorsa la pagina (la barra in alto è sticky): si parte sempre dall'alto. */
-async function schermataDallAlto(page: Page, nome: string) {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await schermata(page, nome);
-}
+/** In partita la pagina è a schermo intero e non scorre: lo screenshot è quello dello schermo. */
+const schermataDallAlto = (page: Page, nome: string) => schermata(page, nome);
 
 test.beforeEach(({ page }) => fissaCaso(page));
 

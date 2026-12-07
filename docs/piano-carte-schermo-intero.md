@@ -1,6 +1,6 @@
 # Piano — giochi di carte a «schermo intero» (senza scorrimento)
 
-Stato: **decisioni prese il 2026-12-07 (vedi §8)**, implementazione da iniziare dal passo 2. Fatti i passi 1 (script di misura) e 2 (componenti `SchermataCarte`, `FoglioCarte`, `MenuPartita`, 2026-12-07); nessun gioco li usa ancora, quindi l'app non cambia. Le due colonne in orizzontale e lo scroll di emergenza sono scritti ma **da vedere a occhio** solo quando Burraco li usa (passo 6). Base: versione 0.35.0. Misure rifatte il 2026-12-07 con `apps/web/scripts/misura-schermo-intero.mjs` (vedi §2): da allora le schede «Noi»/«Loro» (`.bu-squadre`) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo.
+Stato: **decisioni prese il 2026-12-07 (vedi §8)**. Fatti i passi 1–6 e 10 (2026-12-14): Burraco (con griglia 2×2 su schermo grande), Scopa e Ultima! (banda unica per l'avviso, fogli per colore e Scambio) su `SchermataCarte`, tutto nella 0.36.0 sul branch `carte-schermo-intero`. Restano: 8 (testo ingrandito, da vedere a occhio), 11 (Briscola nato sul sistema), e la verifica su telefoni veri.
 Quando il lavoro è finito le scelte vanno nei README dei giochi e in [decisioni.md](decisioni.md), e questo file si elimina.
 
 **Obiettivo.** Mentre si gioca a carte (Scopa, Burraco, Ultima!, poi Briscola e Sette e mezzo) la pagina non scorre

@@ -9,6 +9,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.36.0] - 2026-12-07
+
 - Impostore, «ognuno col suo telefono»: si può scegliere la categoria «Casuale (tra tutte)» e il numero di impostori (anche nella partita veloce, con «Automatico»), come nella modalità con un solo telefono.
 - Impostore, un solo telefono: categoria e numero di impostori restano visibili in cima durante tutta la partita.
 - Impostore, un solo telefono: nella schermata finale si vedono chi è stato eliminato e la parola provata dall'impostore scoperto, come online.
@@ -16,6 +18,16 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Carte e parole già uscite non ricapitano: meccanismo comune (`mazzoSenzaRipetere` e `aggiungiUscite` in `@gdt/engine`, memoria del telefono in `@gdt/preferenze`). Vale per Impostore (a un telefono su quel telefono, online per tutte le partite della stessa stanza) e per Tabù (le carte uscite vanno in fondo al mazzo delle partite dopo). Finite tutte le carte il giro ricomincia, senza ripetere subito l'ultima.
 - Impostore, online: nel pannello della stanza (accanto al QR) si vedono categoria e numero di impostori.
 - Impostore, online: nella schermata finale restano gli indizi dati e, se l'impostore scoperto ha provato a indovinare, quello che ha scritto.
+- Burraco a schermo intero: in partita la pagina non scorre più (telefono in verticale e in orizzontale, tablet, PC). Testata con punteggi su una riga; **registro «Cosa è successo»** e **menu «⋯»** (velocità dei bot, «Esci dalla partita»; online stanza e «Chiudi la partita») si aprono come fogli dal basso. Le **combinazioni** hanno un'altezza che non cresce: sul telefono in verticale due schede «Noi» / «Loro», in orizzontale e su schermo largo le due squadre affiancate; una scala lunga stringe il passo tra le carte, e quando le combinazioni sono tante la riga scorre di lato. In orizzontale il tavolo è a sinistra e la mano a destra. Con il testo molto ingrandito scorre solo l'area del tavolo, mai la pagina.
+- Scopa a schermo intero, come Burraco: testata con round e punteggio, registro e menu «⋯» (velocità dei bot, «Esci»; online stanza, «Chiudi la partita», «Sollecita» e «Simula mossa col bot»), una sola riga di avviso sopra la mano.
+- Lo spazio si riempie da solo: mano, avviso e azioni prendono solo l'altezza che serve, il tavolo tutto il resto. Le combinazioni di Burraco si dispongono su più righe quando la zona è alta, invece di scorrere di lato; le carte a terra di Scopa occupano tutta la zona libera.
+- Schermo orizzontale: sul telefono girato due colonne (tavolo a sinistra, mano a destra), con carte della mano più piccole e titolo breve così la mano sta sempre intera. Su tablet, PC e finestre del browser abbastanza alte il tavolo si divide in pezzi: Burraco è una griglia 2×2 (in alto le combinazioni, Loro a sinistra e Noi a destra; in basso a sinistra pozzetti, mazzo e scarti; in basso a destra la mano), Scopa ha il tavolo a tutta larghezza e sotto la mano, perché le carte in mano sono al massimo 3.
+- Ultima!: nel regolamento c'è la sezione «I pulsanti» (icona e nome di ogni pulsante), perché sul telefono alcuni pulsanti hanno solo l'icona. I pulsanti «−» e «Aggiungi un bot» hanno l'icona centrata; nella mano le carte alzate della prima riga non si tagliano più in alto. I pulsanti «−» e «+» di «Quanti giocatori» (partita veloce) hanno l'icona centrata.
+- Ultima! a schermo intero, come Burraco e Scopa: testata con round e varianti, registro e menu «⋯» (velocità dei bot, «Esci»; online stanza, «Chiudi la partita», «Sollecita» e «Simula mossa col bot»). Sopra la mano **un solo avviso alla volta** in una banda (sfida del +4, cumulo, scelta del colore, taglio con la sua barra del tempo, «più carte», o una riga di testo), invece dei riquadri impilati; il colore del Jolly e il bersaglio dello Scambio si scelgono in un foglio dal basso. «Ultima!», «Beccato!» e «Passa» restano nella riga della mano. Sul telefono girato i posti stanno tutti in una riga sopra; con una mano molto grande scorre la mano, non la pagina.
+- Schermi piccoli (telefono stretto o basso): via ciò che si legge già altrove. I posti degli avversari sono un badge su una riga («S25 · 3 carte»): «Di turno» lo dice il bordo, «Non collegato» un'icona accanto al nome; prese, scope e squadra stanno nel nome letto dai lettori di schermo. Tolti anche «Tocca a …» in testata, «La tua mano» quando non tocca a te, «N carte in mano · N selezionate», i titoli delle zone (es. «A terra») e l'aiuto della mossa di Scopa (resta il messaggio di tocco non valido). Su tablet e PC si vede tutto come prima.
+- Una sola riga di avviso sopra la mano (errore, bot che gioca, attesa, pozzetto, scarti bloccati); non scorre più da solo fino al mazzo quando tocca a te.
+- Nuovi componenti comuni in `@gdt/carte/tavolo`: `SchermataCarte`, `FoglioCarte`, `MenuPartita`, `ZonaCombinazioni`; `RegistroEventi` può essere solo l'elenco (`senzaAccordion`). `segnalaSchermoIntero` accetta anche `"compatta"` (barra più bassa, niente piè di pagina).
+- Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita a più dimensioni di schermo. La pagina di prova ha i casi «20 combinazioni» e quelli di prima sul tavolo vero.
 
 ## [0.35.1] - 2026-12-08
 
@@ -25,9 +37,6 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Impostore: più parole in ogni categoria, in italiano e in inglese (da circa 90 a 230 per categoria).
 - Impostore: nel form si può scegliere «Casuale (tra tutte)» come categoria.
 - Impostore: i nomi dell'ultima partita restano scritti nel form quando si torna alla configurazione.
-- Solo pagina di prova: `prova-carte.html` mostra un prototipo delle schede «Noi» / «Loro» per le combinazioni di Burraco (passo 3 del piano delle carte a schermo intero). Non è nella build e il gioco non cambia.
-- Interno, nessun cambio visibile: nuovi componenti `SchermataCarte`, `FoglioCarte` e `MenuPartita` in `@gdt/carte/tavolo` (schermata di carte alta quanto lo schermo, foglio dal basso come dialogo con focus intrappolato, menu «⋯» con puntino di novità; due colonne in orizzontale e scroll di emergenza col testo ingrandito). `segnalaSchermoIntero` accetta anche `"compatta"` (barra più bassa, niente piè di pagina). Nessun gioco li usa ancora: Burraco sarà il primo.
-- Strumenti di sviluppo: `apps/web/scripts/misura-schermo-intero.mjs` misura l'altezza della pagina e dei blocchi in partita (Scopa, Ultima!, Burraco) a più dimensioni di schermo; primo passo del piano delle carte a schermo intero, che riporta le misure rifatte alla 0.35.0 (nessuna modifica all'app).
 
 ## [0.35.0] - 2026-12-06
 

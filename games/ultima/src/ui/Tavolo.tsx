@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Bell, Bot, Copy, Handshake, Megaphone, RotateCcw, RotateCw, Scissors, SkipForward, Target } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Bell, Bot, Copy, Handshake, History, Megaphone, RotateCcw, RotateCw, Scissors, SkipForward, Target } from "lucide-react";
 import { dizionariCarte } from "@gdt/carte";
-import { AzioniCompatte, BarraAzioni, RegistroEventi, TavoloCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, FoglioCarte, MenuPartita, RegistroEventi, SchermataCarte, TavoloCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { Ventaglio } from "@gdt/carte/ventaglio";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
@@ -21,6 +21,12 @@ export interface Comandi {
   sollecita?: () => void;
   /** Solo online: l'organizzatore vede «Simula mossa col bot». */
   conBot?: boolean;
+  /** L'ultimo errore di una mossa, già tradotto: va nella banda dell'avviso sopra la mano. */
+  errore?: string | null;
+  /** Avviso sopra la mano (es. «Bot 1 sta pensando…»), già tradotto. */
+  avviso?: string | null;
+  /** Il contenuto del menu «⋯» (velocità dei bot, «Esci dalla partita»; online stanza e «Chiudi la partita»). */
+  menu?: ReactNode;
 }
 
 function testoEvento(t: T, e: Evento, nome: (p: number) => string): string {
@@ -135,14 +141,9 @@ function useCarteNuove(mano: readonly DatiCarta[], radice: RefObject<HTMLElement
       return;
     }
     setNuove(new Set(arrivate));
+    // La carta nuova è sempre in vista: la mano non scorre più fuori dallo schermo (schermo intero), solo dentro di sé.
     const el = radice.current?.querySelector<HTMLElement>(`[data-carta="${arrivate[arrivate.length - 1]}"]`);
-    if (el) {
-      const r = el.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight) {
-        const ridotto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        el.scrollIntoView({ block: "nearest", behavior: ridotto ? "auto" : "smooth" });
-      }
-    }
+    el?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "auto" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chiave]);
   return nuove;
@@ -157,6 +158,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   const [scambio, setScambio] = useState<{ carta: DatiCarta; colore: Colore } | null>(null);
   /** «Più carte»: null = modalità spenta; altrimenti gli id delle carte identiche scelte. */
   const [gruppo, setGruppo] = useState<{ ids: number[] } | null>(null);
+  const schermoBasso = usaSchermoBasso();
   const nome = (p: number | null) => v.nomi.find((n) => n.posto === p)?.nome ?? "";
   const manoRef = useRef<HTMLDivElement>(null);
   const manoVista = conManoDiProva(v.mano);
@@ -264,6 +266,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         onTocca: () => c.azione({ tipo: "beccato", posto: u.posto }),
       });
   }
+  // «Sollecita» e «Simula mossa col bot» sono dell'organizzatore: stanno nel menu «⋯», come in Burraco e Scopa.
   if (inRound && v.host && c.conBot && turnoGiocatore) {
     if (c.sollecita) azioni.push({ id: "sollecita", etichetta: t("sollecita", { nome: turnoGiocatore.nome }), icona: <Bell size={18} />, piena: true, onTocca: c.sollecita });
     azioni.push({
@@ -277,27 +280,62 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
   }
   const nessunaGiocabile = v.mioTurno && !sfidaIo && !v.sceltaColore && giocabili.size === 0;
 
-  return (
-    <section className="schermata allineata ul-tavolo">
+  // Telefono girato (basso): i posti degli avversari tutti in una riga sopra, come in Burraco, così il centro ha tutta la larghezza.
+  const tavoloBasso = schermoBasso;
+  const testata = (
+    <div className="ul-testata">
+      <div className="ul-testata-info">
+        <p className="ul-sotto">
+          {t("round", { n: v.round })} · {v.config.modo === "singolo" ? t("riepilogoSingolo") : t("riepilogoPunti", { soglia: v.config.soglia })}
+        </p>
+        <RiepilogoVarianti varianti={v.config.varianti} />
+      </div>
       <p className={`ul-stato${inRound && v.mioTurno ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
         {stato}
       </p>
-      <p className="muted" style={{ margin: 0, textAlign: "center" }}>
-        {t("round", { n: v.round })} · {v.config.modo === "singolo" ? t("riepilogoSingolo") : t("riepilogoPunti", { soglia: v.config.soglia })}
-      </p>
-      <RiepilogoVarianti varianti={v.config.varianti} />
+      <span className="ul-testata-menu">
+        <MenuPartita titolo={t("eventiTitolo")} etichetta={t("eventiTitolo")} icona={<History size={22} strokeWidth={2} aria-hidden="true" />}>
+          <RegistroEventi senzaAccordion voci={v.eventi.map((e) => testoEvento(t, e, nome))} massimo={v.eventi.length} />
+        </MenuPartita>
+        {(c.menu || azioni.length > 0) && (
+          <MenuPartita titolo={t("menuTitolo")} etichetta={t("menuPartita")}>
+            {azioni.length > 0 && (
+              <div className="ul-menu-organizzatore">
+                <BarraAzioni azioni={azioni} />
+                {azioni.some((x) => x.id === "bot") && (
+                  <p className="muted" id="ul-bot-aiuto">
+                    {t("botAiuto")}
+                  </p>
+                )}
+              </div>
+            )}
+            {c.menu}
+          </MenuPartita>
+        )}
+      </span>
+    </div>
+  );
 
-      {v.fase !== "partita" || v.fineRound ? <FineRound c={c} v={v} nome={nome} /> : null}
-
-      {cambiate && (
-        <p className="muted ul-mani-cambiate" role="status">
-          {cambiate.tipo === "rotazione" ? <RotateCw size={18} aria-hidden="true" /> : <Handshake size={18} aria-hidden="true" />}{" "}
-          {cambiate.tipo === "rotazione" ? t("maniPassate") : t("ev_scambio", { nome: nome(cambiate.posti[0]!), con: nome(cambiate.posti[1]!) })}
+  // Fine round e fine partita: classifica e «Prossimo round» sono una pagina normale che scorre.
+  if (!inRound) {
+    return (
+      <section className="schermata allineata ul-tavolo">
+        <p className="ul-stato" role="status" aria-live="polite">
+          {stato}
         </p>
-      )}
+        <p className="muted" style={{ margin: 0, textAlign: "center" }}>
+          {t("round", { n: v.round })} · {v.config.modo === "singolo" ? t("riepilogoSingolo") : t("riepilogoPunti", { soglia: v.config.soglia })}
+        </p>
+        <FineRound c={c} v={v} nome={nome} />
+        {posti.length > 0 && <TavoloCarte posti={posti} />}
+        {c.menu && <div className="ul-fine-menu">{c.menu}</div>}
+      </section>
+    );
+  }
 
-      {inRound && (
-        <TavoloCarte posti={posti}>
+  const tavolo = (
+    <div className="cg-tavolo-pieno ul-tavolo-schermata">
+      <TavoloCarte posti={posti} disposizione={tavoloBasso ? "sopra" : "intorno"}>
         <div className="ul-centro">
           {v.scoperta && <Carta carta={v.scoperta} t={t} colore={v.colore} grande />}
           <button
@@ -319,12 +357,63 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
             </span>
           </div>
         </div>
-        </TavoloCarte>
-      )}
-      {!inRound && posti.length > 0 && <TavoloCarte posti={posti} />}
+      </TavoloCarte>
+    </div>
+  );
 
-      {inRound && v.taglio && secondiTaglio > 0 && (
-        <div className="ul-taglio">
+  /**
+   * Un solo avviso alla volta, in una banda sopra la mano (decisione 7 del piano): il più urgente vince.
+   * Quelli che chiedono una scelta hanno i loro pulsanti nella banda; il colore del Jolly e il bersaglio dello Scambio,
+   * che si possono annullare, sono invece un foglio dal basso (`fogli`).
+   */
+  const banda: ReactNode = (() => {
+    if (c.errore)
+      return (
+        <p className="errore" role="alert">
+          {c.errore}
+        </p>
+      );
+    if (sfidaIo && v.sfida)
+      return (
+        <div className="ul-banda">
+          <h3>{t("sfidaTitolo")}</h3>
+          <p>{t("sfidaTesto", { nome: nome(v.sfida.contro), colore: v.colore ? nomeColore(t, v.colore) : "" })}</p>
+          {v.sfida.sospetto && <p>{t("sfidaSospetto", { nome: nome(v.sfida.contro) })}</p>}
+          <p className="muted ul-banda-nota">{t("sfidaRegola")}</p>
+          <div className="ul-azioni">
+            <button className="btn" onClick={() => c.azione({ tipo: "sfida" })}>
+              {t("sfida")}
+            </button>
+            <button className="btn primario" onClick={() => c.azione({ tipo: "accetta" })}>
+              {t("accetta")}
+            </button>
+          </div>
+        </div>
+      );
+    if (cumuloIo)
+      return (
+        <div className="ul-banda">
+          <h3>{t("cumuloTitolo")}</h3>
+          <p>{cumuloIo.da === null ? t("cumuloTestoPrima", { n: cumuloIo.quante }) : t("cumuloTesto", { nome: nome(cumuloIo.da), n: cumuloIo.quante })}</p>
+          <p className="muted ul-banda-nota">{conPiu2 ? t("cumuloAiuto") : t("cumuloNessun2")}</p>
+          <div className="ul-azioni">
+            <button className="btn primario" onClick={() => c.azione({ tipo: "pescaCumulo" })}>
+              {t("cumuloPesca", { n: cumuloIo.quante })}
+            </button>
+          </div>
+        </div>
+      );
+    if (v.sceltaColore)
+      return (
+        <div className="ul-banda">
+          <h3>{t("scegliColoreTitolo")}</h3>
+          <p className="ul-banda-nota">{t("scegliColoreTesto")}</p>
+          <SceltaColore t={t} onScegli={(colore) => c.azione({ tipo: "scegliColore", colore })} />
+        </div>
+      );
+    if (v.taglio && secondiTaglio > 0)
+      return (
+        <div className="ul-banda ul-taglio">
           <div
             className="ul-taglio-barra"
             role="progressbar"
@@ -338,7 +427,7 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
           </div>
           {tagliabili.length > 0 ? (
             <>
-              <p className="muted" id="ul-taglia-aiuto">
+              <p className="muted ul-banda-nota" id="ul-taglia-aiuto">
                 {t("tagliaAiuto")} {t("tagliaFinestra", { n: secondiTaglio })}
               </p>
               <div className="ul-azioni">
@@ -350,102 +439,88 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               </div>
             </>
           ) : (
-            <p className="muted">{t("tagliaAltri", { carta: nomeCarta(t, v.taglio.carta), nome: nome(v.taglio.posto), n: secondiTaglio })}</p>
+            <p className="muted ul-banda-nota">{t("tagliaAltri", { carta: nomeCarta(t, v.taglio.carta), nome: nome(v.taglio.posto), n: secondiTaglio })}</p>
           )}
         </div>
-      )}
-
-      {inRound && v.sceltaColore && (
-        <div className="ul-avviso">
-          <h3>{t("scegliColoreTitolo")}</h3>
-          <p>{t("scegliColoreTesto")}</p>
-          <SceltaColore t={t} onScegli={(colore) => c.azione({ tipo: "scegliColore", colore })} />
-        </div>
-      )}
-
-      {cumuloIo && (
-        <div className="ul-avviso">
-          <h3>{t("cumuloTitolo")}</h3>
-          <p>{cumuloIo.da === null ? t("cumuloTestoPrima", { n: cumuloIo.quante }) : t("cumuloTesto", { nome: nome(cumuloIo.da), n: cumuloIo.quante })}</p>
-          <p className="muted">{conPiu2 ? t("cumuloAiuto") : t("cumuloNessun2")}</p>
+      );
+    if (gruppo)
+      return (
+        <div className="ul-banda ul-gruppo">
+          <p className="muted ul-banda-nota" role="status">
+            {scelte.length === 0 || !scelte[0]
+              ? t("piuCarteAiuto")
+              : scelte.length < 2
+                ? t("piuCarteNessuna")
+                : t("piuCarteBarraAria", { n: scelte.length, carta: nomeCarta(t, scelte[0]) })}
+          </p>
           <div className="ul-azioni">
-            <button className="btn primario" onClick={() => c.azione({ tipo: "pescaCumulo" })}>
-              {t("cumuloPesca", { n: cumuloIo.quante })}
+            <button type="button" className="btn primario" disabled={!cima || scelte.length < 2} onClick={calaGruppo}>
+              {t("piuCarteCala", { n: scelte.length })}
+            </button>
+            <button type="button" className="btn" onClick={() => setGruppo(null)}>
+              {t("annulla")}
             </button>
           </div>
         </div>
-      )}
-      {inRound && v.cumulo && !cumuloIo && <p className="avviso">{t("inAttesaCumulo", { nome: nome(v.cumulo.posto), n: v.cumulo.quante })}</p>}
+      );
+    // Solo una riga di testo: la più utile in questo momento.
+    const testo =
+      c.avviso ??
+      (v.cumulo && !cumuloIo ? t("inAttesaCumulo", { nome: nome(v.cumulo.posto), n: v.cumulo.quante }) : null) ??
+      (v.sfida && !sfidaIo ? t("inAttesaSfida", { nome: nome(turno) }) : null) ??
+      (v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== turno ? t("inAttesaDi", { nome: turnoGiocatore.nome }) : null) ??
+      (posso && ultimaAperta ? t("beccatoAiuto", { nome: nome(ultimaAperta.posto) }) : null) ??
+      (v.mioTurno && v.haPescato ? t("hoPescato") : null) ??
+      (nessunaGiocabile && !v.haPescato ? (mazzoVuoto ? t("mazzoVuotoPassa") : t("nessunaGiocabile")) : null) ??
+      (mia?.dichiarata ? t("ultimaDetto") : null) ??
+      (cambiate ? (cambiate.tipo === "rotazione" ? t("maniPassate") : t("ev_scambio", { nome: nome(cambiate.posti[0]!), con: nome(cambiate.posti[1]!) })) : null);
+    if (!testo) return null;
+    const informativo = testo === c.avviso || (v.cumulo !== null && !cumuloIo) || (v.sfida !== null && !sfidaIo);
+    const aiutoBeccato = posso && ultimaAperta && testo === t("beccatoAiuto", { nome: nome(ultimaAperta.posto) });
+    return (
+      <p className={informativo ? "avviso" : "muted ul-aiuto"} role="status" id={aiutoBeccato ? "ul-beccato-aiuto" : undefined}>
+        {testo}
+      </p>
+    );
+  })();
 
-      {sfidaIo && v.sfida && (
-        <div className="ul-avviso">
-          <h3>{t("sfidaTitolo")}</h3>
-          <p>{t("sfidaTesto", { nome: nome(v.sfida.contro), colore: v.colore ? nomeColore(t, v.colore) : "" })}</p>
-          {v.sfida.sospetto && <p>{t("sfidaSospetto", { nome: nome(v.sfida.contro) })}</p>}
-          <p className="muted">{t("sfidaRegola")}</p>
-          <div className="ul-azioni">
-            <button className="btn" onClick={() => c.azione({ tipo: "sfida" })}>
-              {t("sfida")}
-            </button>
-            <button className="btn primario" onClick={() => c.azione({ tipo: "accetta" })}>
-              {t("accetta")}
-            </button>
-          </div>
-        </div>
-      )}
-      {inRound && v.sfida && !sfidaIo && <p className="avviso">{t("inAttesaSfida", { nome: nome(turno) })}</p>}
-
+  // Colore del Jolly (e delle carte che lo chiedono) e bersaglio dello Scambio: un foglio dal basso, che si annulla.
+  const fogli = (
+    <>
       {jolly && (
-        <div className="ul-avviso">
-          <h3>{t("sceltaColoreCarta")}</h3>
+        <FoglioCarte titolo={t("sceltaColoreCarta")} onChiudi={() => setJolly(null)}>
           <SceltaColore t={t} onScegli={giocaJolly} />
-          <button className="btn" onClick={() => setJolly(null)}>
-            {t("annulla")}
-          </button>
-        </div>
+        </FoglioCarte>
       )}
-
       {scambio && (
-        <div className="ul-avviso">
-          <h3>{t("scambioTitolo")}</h3>
+        <FoglioCarte titolo={t("scambioTitolo")} onChiudi={() => setScambio(null)}>
           <p className="muted">{t("scambioTesto")}</p>
           <div className="ul-bersagli">
             {v.nomi
-              .filter((n) => n.posto !== v.io)
-              .map((n) => (
+              .filter((x) => x.posto !== v.io)
+              .map((x) => (
                 <button
-                  key={n.posto}
+                  key={x.posto}
                   type="button"
                   className="btn"
                   onClick={() => {
-                    c.azione({ tipo: "gioca", carta: scambio.carta.id, colore: scambio.colore, scambiaCon: n.posto });
+                    c.azione({ tipo: "gioca", carta: scambio.carta.id, colore: scambio.colore, scambiaCon: x.posto });
                     setScambio(null);
                   }}
                 >
-                  <Handshake size={18} aria-hidden="true" /> {t("scambioCon", { nome: n.nome, n: n.carte })}
+                  <Handshake size={18} aria-hidden="true" /> {t("scambioCon", { nome: x.nome, n: x.carte })}
                 </button>
               ))}
           </div>
-          <button className="btn" onClick={() => setScambio(null)}>
-            {t("annulla")}
-          </button>
-        </div>
+        </FoglioCarte>
       )}
+    </>
+  );
 
-      {v.mioTurno && v.haPescato && !sfidaIo && <p className="muted">{t("hoPescato")}</p>}
-      {nessunaGiocabile && !v.haPescato && !mazzoVuoto && <p className="muted">{t("nessunaGiocabile")}</p>}
-      {nessunaGiocabile && !v.haPescato && mazzoVuoto && !cumuloIo && <p className="muted">{t("mazzoVuotoPassa")}</p>}
-
-      {posso && ultimaAperta && (
-        <p className="muted" id="ul-beccato-aiuto">
-          {t("beccatoAiuto", { nome: nome(ultimaAperta.posto) })}
-        </p>
-      )}
-      {mia?.dichiarata && inRound && <p className="muted">{t("ultimaDetto")}</p>}
-
-      {v.io !== null && (
-        <section className={`cg-mano${v.mioTurno && inRound ? " cg-mano-turno" : ""}`} aria-label={t("tuaMano")}>
-          <div className="cg-mano-testa">
+  const mano =
+    v.io !== null ? (
+      <section className={`cg-mano${v.mioTurno ? " cg-mano-turno" : ""}`} aria-label={t("tuaMano")}>
+        <div className="cg-mano-testa">
           {compito ? (
             <h3 className="cg-mano-titolo" aria-label={tc("manoTitoloCompito", { compito: compito.lungo })}>
               <span className="cg-solo-stretto" aria-hidden="true">
@@ -456,80 +531,75 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
               </span>
             </h3>
           ) : (
-            <h3 className="cg-mano-titolo">{tc("manoTitolo")}</h3>
+            <h3 className="cg-mano-titolo cg-mano-titolo-riposo">{tc("manoTitolo")}</h3>
           )}
-          {azioniMano.length > 0 && <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} />}
-          </div>
           {gruppiMano.length > 0 && !gruppo && (
-            <button type="button" className="btn" onClick={() => setGruppo({ ids: [] })}>
-              <Copy size={18} aria-hidden="true" /> {t("piuCarteBtn")}
+            <button type="button" className="btn ul-piu-carte" onClick={() => setGruppo({ ids: [] })}>
+              <Copy size={18} aria-hidden="true" /> <span className="ul-piu-carte-testo">{t("piuCarteBtn")}</span>
             </button>
           )}
-          {gruppo && (
-            <div className="ul-avviso ul-gruppo">
-              <p className="muted" role="status">
-                {scelte.length === 0 || !scelte[0]
-                  ? t("piuCarteAiuto")
-                  : scelte.length < 2
-                    ? t("piuCarteNessuna")
-                    : t("piuCarteBarraAria", { n: scelte.length, carta: nomeCarta(t, scelte[0]) })}
-              </p>
-              <div className="ul-azioni">
-                <button type="button" className="btn primario" disabled={!cima || scelte.length < 2} onClick={calaGruppo}>
-                  {t("piuCarteCala", { n: scelte.length })}
-                </button>
-                <button type="button" className="btn" onClick={() => setGruppo(null)}>
-                  {t("annulla")}
-                </button>
-              </div>
-            </div>
-          )}
-          <Ventaglio
-            className="ul-mano"
-            role="group"
-            aria-label={t("tuaMano")}
-            rif={manoRef}
-            righe={impaginaMano(manoVista)}
-            chiaveCarta={(carta) => carta.id}
-            carta={(carta) => {
-              const dentro = gruppo?.ids.includes(carta.id) ?? false;
-              const spenta = gruppo
-                ? !dentro && (!idsInGruppi.has(carta.id) || (valoreScelto !== null && valoreGruppo(carta) !== valoreScelto))
-                : !v.mioTurno || !giocabili.has(carta.id);
-              const tagliabile = !gruppo && tagliabili.includes(carta);
-              return (
-                <Carta
-                  carta={carta}
-                  t={t}
-                  compatta
-                  idCarta={carta.id}
-                  nuova={nuove.has(carta.id)}
-                  onClick={() => tocca(carta)}
-                  spenta={spenta && !tagliabile}
-                  scelta={gruppo ? dentro : undefined}
-                  tagliabile={tagliabile}
-                />
-              );
-            }}
-          />
-          <p className="cg-mano-stato">{tc("manoCarteInMano", { n: manoVista.length })}</p>
-        </section>
-      )}
+          {azioniMano.length > 0 && <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} />}
+        </div>
+        <Ventaglio
+          className="ul-mano"
+          role="group"
+          aria-label={t("tuaMano")}
+          rif={manoRef}
+          righe={impaginaMano(manoVista)}
+          chiaveCarta={(carta) => carta.id}
+          carta={(carta) => {
+            const dentro = gruppo?.ids.includes(carta.id) ?? false;
+            const spenta = gruppo
+              ? !dentro && (!idsInGruppi.has(carta.id) || (valoreScelto !== null && valoreGruppo(carta) !== valoreScelto))
+              : !v.mioTurno || !giocabili.has(carta.id);
+            const tagliabile = !gruppo && tagliabili.includes(carta);
+            return (
+              <Carta
+                carta={carta}
+                t={t}
+                compatta
+                idCarta={carta.id}
+                nuova={nuove.has(carta.id)}
+                onClick={() => tocca(carta)}
+                spenta={spenta && !tagliabile}
+                scelta={gruppo ? dentro : undefined}
+                tagliabile={tagliabile}
+              />
+            );
+          }}
+        />
+        <p className="cg-mano-stato">{tc("manoCarteInMano", { n: manoVista.length })}</p>
+      </section>
+    ) : undefined;
 
-      <BarraAzioni azioni={azioni} />
-      {azioni.some((x) => x.id === "bot") && (
-        <p className="muted" id="ul-bot-aiuto">
-          {t("botAiuto")}
-        </p>
-      )}
-
-      {inRound && v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== turno && (
-        <p className="avviso">{t("inAttesaDi", { nome: turnoGiocatore.nome })}</p>
-      )}
-
-      <RegistroEventi titolo={t("eventiTitolo")} voci={v.eventi.map((e) => testoEvento(t, e, nome))} massimo={v.eventi.length} />
-    </section>
+  return (
+    <SchermataCarte
+      className="ul-schermata"
+      // Su schermo orizzontale alto la mano sta sotto il tavolo, a tutta larghezza: il centro del tavolo è piccolo (due carte).
+      orizzontale="impilata"
+      testata={testata}
+      tavolo={tavolo}
+      avviso={banda ?? undefined}
+      mano={mano}
+      fogli={fogli}
+    />
   );
+}
+
+/** Telefono girato: schermo orizzontale e basso (sotto i 30rem). Hook: va chiamato a ogni render. */
+function usaSchermoBasso(): boolean {
+  const q = "(min-aspect-ratio: 4/3) and (max-height: 30rem)";
+  const mq = () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(q) : null);
+  const [si, setSi] = useState(() => mq()?.matches ?? false);
+  useEffect(() => {
+    const m = mq();
+    if (!m) return;
+    const aggiorna = () => setSi(m.matches);
+    aggiorna();
+    m.addEventListener("change", aggiorna);
+    return () => m.removeEventListener("change", aggiorna);
+  }, []);
+  return si;
 }
 
 /** Quattro pulsanti grandi: colore, simbolo e nome (il colore non è l'unico segnale). */

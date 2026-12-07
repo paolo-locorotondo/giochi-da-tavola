@@ -81,13 +81,16 @@ test("ultima contro i bot: con tutte le varianti la partita finisce e il tavolo 
   await page.getByRole("radio", { name: /Facile/ }).check();
   await page.getByRole("radio", { name: /Veloce/ }).check();
   await page.getByRole("button", { name: "Inizia la partita" }).click();
-  await expect(page.getByText(/^Varianti: /)).toBeVisible();
-  for (let i = 0; i < 1200; i++) {
+  // Sul telefono le varianti non occupano spazio in testata: il riepilogo c'è (per i lettori di schermo e su schermo grande).
+  await expect(page.getByText(/^Varianti: /)).toHaveCount(1);
+  // Con tutte le varianti una partita lunga passa le 1000 mosse (cumuli, rimescolamenti): il limite è largo, conta il tempo.
+  for (let i = 0; i < 3000; i++) {
     if (await page.getByText("Partita finita").isVisible()) break;
     if (await page.getByRole("button", { name: /^Pesca \d+$/ }).first().isVisible()) await page.getByRole("button", { name: /^Pesca \d+$/ }).first().click({ timeout: 1000 }).catch(() => {});
     else if (await page.getByRole("button", { name: /Taglia con/ }).first().isVisible()) await page.getByRole("button", { name: /Taglia con/ }).first().click({ timeout: 1000 }).catch(() => {});
     else if (await page.getByRole("button", { name: "Ultima!" }).isVisible()) await page.getByRole("button", { name: "Ultima!" }).click({ timeout: 1000 }).catch(() => {});
-    else if (await page.getByRole("button", { name: /Bruno|Bot 1|Bot 2/ }).first().isVisible() && (await page.getByText("Con chi scambi la mano?").isVisible())) await page.locator(".ul-bersagli button").first().click({ timeout: 1000 }).catch(() => {});
+    // Lo Scambio chiede il bersaglio in un foglio dal basso («Con chi scambi la mano?»).
+    else if (await page.getByRole("dialog", { name: "Con chi scambi la mano?" }).isVisible()) await page.locator(".ul-bersagli button").first().click({ timeout: 1000 }).catch(() => {});
     else if (await page.locator(".ul-colori").first().isVisible()) await page.locator(".ul-colori button").first().click({ timeout: 1000 }).catch(() => {});
     else if (await page.getByRole("button", { name: "Pesca 4" }).isVisible()) await page.getByRole("button", { name: "Pesca 4" }).click({ timeout: 1000 }).catch(() => {});
     else if (await page.locator(".ul-mano button.ul-carta:not([aria-disabled=true])").first().isVisible()) await page.locator(".ul-mano button.ul-carta:not([aria-disabled=true])").first().click({ position: { x: 16, y: 24 }, timeout: 1000 }).catch(() => {});
@@ -104,7 +107,6 @@ test("ultima contro i bot: il tavolo con gli avversari intorno", async ({ page }
   await page.getByRole("radio", { name: /Facile/ }).check();
   await page.getByRole("button", { name: "Inizia la partita" }).click();
   await expect(page.getByRole("region", { name: /^Tavolo con 5/ })).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 0));
   await schermata(page, "bot-tavolo");
   await controllaMobile(page);
 });

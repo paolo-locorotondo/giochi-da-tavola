@@ -34,6 +34,18 @@ Il mazzo è di 108 carte: per ogni colore (rosso, giallo, verde, blu) uno `0`, d
 - **«Simula mossa col bot» invece di bot automatici** online: chi non risponde non blocca il tavolo, ma l'organizzatore decide quando; il bot guarda solo ciò che vedrebbe quel giocatore.
 - **Colore mai unico segnale** (simbolo e nome per ogni colore), per il daltonismo.
 
+### I pulsanti
+
+Sul telefono alcuni pulsanti mostrano solo l'icona: la guida sta nel regolamento (ingranaggio → Regolamento).
+
+- **Freccia in avanti (Passa)**: finisci il turno dopo aver pescato, se non vuoi o non puoi giocare la carta pescata.
+- **Megafono (Ultima!)**: da toccare quando ti resta una sola carta, prima che qualcuno ti becchi.
+- **Bersaglio (Beccato!)**: compare quando un altro giocatore ha una sola carta e non ha detto «Ultima!»: toccalo e pesca 2 carte.
+- **Due carte (Più carte)**: con la variante «Più carte uguali», scegli più carte identiche e calale insieme.
+- **Forbici (Taglia)**: con la variante «Taglio», giochi subito la tua carta identica a quella appena calata, entro 3 secondi.
+- **Orologio con freccia (Cosa è successo)**: l'elenco delle ultime mosse.
+- **Tre puntini (Menu della partita)**: velocità dei bot, «Esci dalla partita»; online anche la stanza.
+
 ## Contro i bot (un telefono, anche offline)
 
 Su «Come giocate?» si sceglie **Contro i bot**. Si scrivono il proprio nome e da 1 a 9 bot (con nomi modificabili, di base «Bot 1», «Bot 2»…), il livello, la velocità e come si vince. Le ultime scelte restano salvate sul telefono.
@@ -67,6 +79,8 @@ pnpm dev         # http://localhost:5173/ultima (anche dal telefono, vedi l'indi
 Servono il sito **e** il server di gioco: `pnpm dev` li avvia insieme. Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs/provare-in-locale.md); con il PC come server: [guida-giocare-con-il-pc.md](../../docs/guida-giocare-con-il-pc.md). Contro i bot funziona **offline**: `pnpm --filter @gdt/web build`, apri il sito una volta, poi spegni la rete e ricarica. Online serve il server; se non risponde la pagina propone di riprovare o di giocare contro i bot.
 
 ## Cosa controllare
+
+- **Schermo intero** (dalla 0.36.0): in partita la pagina non scorre (telefono in verticale e girato, tablet, PC, da 2 a 10 giocatori). In testata «Cosa è successo» e «⋯» (velocità dei bot ed «Esci»; online la stanza, «Chiudi la partita», «Sollecita» e «Simula mossa col bot»). Sopra la mano **una sola banda** con l'avviso in corso: sfida del +4, cumulo, scelta del colore, taglio (con la barra del tempo), «più carte», altrimenti una riga di testo. Il colore del Jolly e il bersaglio dello Scambio si scelgono in un **foglio dal basso** (Esc o ✕ annullano). «Ultima!», «Beccato!» e «Passa» stanno nella riga della mano. Con una mano molto grande scorre la mano, mai la pagina; per provarlo in sviluppo `?manoProva=40`.
 
 - Creazione: da 2 a 10 nomi, nomi uguali rifiutati, soglia fuori da 50–2000 rifiutata.
 - Sala: l'organizzatore avvia solo quando tutti hanno scelto il nome; il link `/ultima/CODICE` e il QR portano nella stanza.

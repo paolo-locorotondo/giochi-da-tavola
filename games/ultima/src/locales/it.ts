@@ -20,6 +20,17 @@ export const it = {
     "Somma dei +2: chi riceve un +2 può rispondere con un +2 di qualunque colore; il cumulo cresce di 2 e passa al successivo. Chi non ha un +2 pesca tutto il cumulo e salta il turno. Un +2 non si risponde con un +4, né un +4 con un +2.",
     "Se qualcuno non risponde, l'organizzatore può toccare «Simula mossa col bot»: il bot fa una mossa sola per quel giocatore, usando solo ciò che quel giocatore vedrebbe.",
   ],
+  // Guida ai pulsanti (regolamento): sul telefono alcuni pulsanti mostrano solo l'icona.
+  pulsantiTitolo: "I pulsanti",
+  pulsanti: [
+    "Freccia in avanti (Passa): Finisci il turno dopo aver pescato, se non vuoi o non puoi giocare la carta pescata.",
+    "Megafono (Ultima!): Da toccare quando ti resta una sola carta, prima che qualcuno ti becchi.",
+    "Bersaglio (Beccato!): Compare quando un altro giocatore ha una sola carta e non ha detto «Ultima!»: Toccalo e pesca 2 carte.",
+    "Due carte (Più carte): Con la variante «Più carte uguali», scegli più carte identiche e calale insieme.",
+    "Forbici (Taglia): Con la variante «Taglio», giochi subito la tua carta identica a quella appena calata, entro 3 secondi.",
+    "Orologio con freccia (Cosa è successo): L'elenco delle ultime mosse.",
+    "Tre puntini (Menu della partita): Velocità dei bot, «Esci dalla partita»; online anche la stanza.",
+  ],
   // Varianti (impostazioni iniziali della stanza)
   variantiTitolo: "Varianti",
   variantiAiuto: "Regole facoltative, tutte spente di base. Si scelgono ora e valgono per tutta la partita.",
@@ -182,6 +193,8 @@ export const it = {
   unaCarta: "1 carta",
   puntiTot: "{n} punti",
   eventiTitolo: "Cosa è successo",
+  menuPartita: "Menu della partita",
+  menuTitolo: "Partita",
   eventiNessuno: "Ancora niente.",
   inAttesaDi: "{nome} non è collegato: aspetto che rientri.",
   sollecita: "Sollecita {nome}",

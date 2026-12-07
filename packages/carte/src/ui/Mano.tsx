@@ -166,7 +166,7 @@ export function Mano({
               </span>
             </h3>
           ) : (
-            <h3 className="cg-mano-titolo">{titoloMano}</h3>
+            <h3 className={`cg-mano-titolo${diTurno ? "" : " cg-mano-titolo-riposo"}`}>{titoloMano}</h3>
           ))}
         {riordino && carte.length > 1 && (
           <button

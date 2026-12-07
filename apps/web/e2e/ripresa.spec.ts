@@ -37,13 +37,17 @@ test("scopa contro i bot: dopo il refresh la partita è la stessa e si continua"
   await expect(page.getByRole("region", { name: /^Tavolo con/ })).toBeVisible();
   await expect(page.getByText("Bot 1").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Inizia la partita" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Veloce" })).toHaveAttribute("aria-pressed", "true");
+  // Velocità ed «Esci» stanno nel menu «⋯» della partita (schermo intero, dalla 0.36.0).
+  await page.getByRole("button", { name: "Menu della partita" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Veloce" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
 
   // Si può continuare: una mossa mia, poi i bot, e di nuovo tocca a me.
   for (let i = 0; i < 3 && (await passoScopa(page)); i++) await page.waitForTimeout(200);
   await expect(miaMano.first()).toBeVisible({ timeout: 15_000 });
 
   // «Esci dalla partita» cancella il salvataggio: dopo il refresh si riparte dalla creazione.
+  await page.getByRole("button", { name: "Menu della partita" }).click();
   await page.getByRole("button", { name: "Esci dalla partita" }).click();
   await page.getByRole("button", { name: "Sì, esci" }).click();
   await page.reload();
@@ -64,7 +68,8 @@ test("burraco contro i bot: dopo il refresh la mano è la stessa e si continua",
     await expect(pesca).toBeEnabled({ timeout: 20_000 });
     await pesca.click();
     await page.getByRole("button", { name: "Pesca dal mazzo" }).click();
-    await expect(page.getByText(/Tocca a te: cala, attacca o scarta/)).toBeVisible();
+    // Dopo la pesca la mano dice cosa fare: «Tocca a te: cala…» (nome intero del titolo, anche sul telefono).
+    await expect(page.getByRole("heading", { name: /^Tocca a te: (cala|scarta)/ })).toBeVisible();
     await page.locator(".cg-ventaglio button").first().click({ position: { x: 16, y: 24 } });
     await page.getByRole("button", { name: /^Scarta / }).click();
   };
@@ -111,6 +116,8 @@ test("ultima contro i bot: dopo il refresh la mano è la stessa e si continua", 
   await pesca.click();
   await expect(page.locator(".ul-mano button.ul-carta")).toHaveCount(mano.length + 1);
 
+  // «Esci» sta nel menu «⋯» della partita (schermo intero, dalla 0.36.0).
+  await page.getByRole("button", { name: "Menu della partita" }).click();
   await page.getByRole("button", { name: "Esci dalla partita" }).click();
   await page.getByRole("button", { name: "Sì, esci" }).click();
   await page.reload();

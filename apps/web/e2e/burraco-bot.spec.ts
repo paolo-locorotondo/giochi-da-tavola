@@ -47,7 +47,8 @@ test("burraco contro i bot: una mano a 4 si gioca fino in fondo, anche offline",
       if ([...document.querySelectorAll("h1, h2, h3")].some((h) => h.textContent?.trim() === "Partita finita")) return "fine";
       if (bottoni.some((b) => b.textContent?.trim() === "Pesca dal mazzo")) return "conferma";
       if (bottoni.some((b) => re.test(b.getAttribute("aria-label") ?? "") && !b.disabled)) return "pesca";
-      if (document.body.innerText.includes("Tocca a te: cala, attacca o scarta")) return "gioca";
+      // «Tocca a te: cala…» lo dice il titolo della mano (sul telefono nella forma breve, intera per i lettori di schermo).
+      if ([...document.querySelectorAll(".cg-mano-titolo")].some((h) => /^Tocca a te: (cala|scarta)/.test(h.getAttribute("aria-label") ?? h.textContent ?? ""))) return "gioca";
       return "attesa";
     }, pila.source);
     if (stato === "fine") break;

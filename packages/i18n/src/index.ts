@@ -122,6 +122,11 @@ export interface TestiGioco {
     note?: readonly string[];
     /** Elenco di ruoli/personaggi con la loro abilità, mostrato dopo i passi. */
     personaggi?: readonly { nome: string; testo: string }[];
+    /**
+     * Sezioni in più, ognuna con il suo titolo (es. «I pulsanti» di Ultima!). Ogni voce può avere un'icona: il nome di
+     * un'icona dell'app (vedi `NomeIcona` in apps/web/src/Icona.tsx), così il gioco non dipende dalla libreria di icone.
+     */
+    sezioni?: readonly { titolo: string; voci: readonly { nome: string; testo: string; icona?: string }[] }[];
   };
   /** Impostazioni del gioco con i testi nella lingua scelta (chiavi, valori e predefiniti non cambiano con la lingua). */
   impostazioni: readonly ImpostazioneGioco[];

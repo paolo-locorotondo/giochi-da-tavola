@@ -280,7 +280,8 @@ button.ul-carta:focus-visible {
   --cg-v-gap: 0.5rem;
   --cg-v-min: 2rem;
   --cg-v-passo: 3.5rem;
-  --cg-v-pad: 0.75rem 0.25rem 0.5rem;
+  /* In alto: 10 px di carta alzata + 4 px di anello (carta nuova) + 2 px di margine, così la prima riga non si taglia. */
+  --cg-v-pad: 1.125rem 0.25rem 0.5rem;
 }
 
 /* Carta compatta della mano: valore e seme in alto a sinistra (la parte che resta visibile) */
@@ -432,6 +433,19 @@ button.ul-carta.ul-compatta:not(.ul-spenta) {
   gap: 0.5rem;
   align-items: end;
 }
+/* Il «−» è allineato al campo, non al contatore «5/20» che sta sotto il campo. */
+.ul-riga-nome > .btn { align-self: start; margin-top: calc(1.45em + 0.4rem); min-height: 52px; }
+
+/* «−» e «Aggiungi un bot»: icona e testo centrati (il pulsante base mette l'icona sulla linea del testo, più in alto). */
+.ul-nomi-crea > .btn,
+.ul-riga-nome > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.ul-nomi-crea > .btn > svg,
+.ul-riga-nome > .btn > svg { display: block; flex: none; }
 
 .ul-opzione {
   display: flex;
@@ -477,4 +491,70 @@ button.ul-carta.ul-compatta:not(.ul-spenta) {
     max-width: var(--larghezza-pulsanti);
     margin-inline: auto;
   }
+}
+
+/* ---------- Schermata a schermo intero (SchermataCarte) ----------
+   Testata con round, varianti e i due menu; il tavolo (posti, carta scoperta, mazzo, verso) prende lo spazio che resta;
+   sopra la mano una sola banda con l'avviso in corso (decisione 7 del piano). */
+.ul-schermata { gap: 0.4rem; }
+.ul-testata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "info menu" "stato menu";
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+}
+.ul-testata-info { grid-area: info; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; min-width: 0; }
+.ul-sotto { margin: 0; color: var(--mu); font-size: 0.8125rem; }
+.ul-testata .ul-riepilogo-varianti { margin: 0; font-size: 0.75rem; }
+.ul-testata .ul-stato { grid-area: stato; font-size: 1rem; text-align: left; }
+.ul-testata-menu { grid-area: menu; display: flex; gap: 0.5rem; }
+.ul-menu-organizzatore { display: grid; gap: 0.5rem; }
+.ul-fine-menu { display: grid; gap: 0.75rem; }
+.ul-tavolo-schermata .cg-tavolo { padding-block: 0.375rem; gap: 0.375rem 0.25rem; }
+.ul-tavolo-schermata .cg-tavolo-centro { align-content: center; }
+
+/* La banda dell'avviso: compatta, mai più di uno. La regola del gioco (nota) è più piccola. */
+.ul-banda {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--s1);
+  border: 2px solid var(--ac);
+  border-radius: var(--r);
+}
+.ul-banda h3 { margin: 0; font-family: var(--font-titoli); font-size: 1rem; }
+.ul-banda p { margin: 0; }
+.ul-banda-nota { font-size: 0.85rem; }
+.ul-banda .ul-colori { gap: 0.5rem; }
+.ul-banda .ul-colori .btn { min-height: 48px; }
+.ul-aiuto { margin: 0; font-size: 0.85rem; }
+/* «Più carte»: sul telefono solo l'icona, nella riga del titolo della mano. */
+.ul-piu-carte { flex: none; min-height: var(--tocco); padding: 0 0.75rem; }
+@media (max-width: 29.99rem), (max-height: 43.75rem) {
+  .ul-piu-carte { padding: 0; width: var(--tocco); justify-content: center; }
+  .ul-piu-carte-testo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* Schermi piccoli: lo stato «Tocca a …» non serve (lo dicono il bordo sul posto e la mano); varianti nel menu delle regole. */
+  .ul-testata .ul-stato { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .ul-testata { grid-template-areas: "info menu"; }
+  .ul-testata .ul-riepilogo-varianti { display: none; }
+  .ul-banda-nota.muted { display: none; }
+}
+/* La mano di Ultima! può avere molte carte: scorre dentro di sé (mai la pagina), con la carta nuova sempre in vista. */
+.ul-schermata .cg-schermata-mano .cg-mano { min-height: 0; }
+.ul-schermata .cg-schermata-mano .ul-mano { max-height: 34dvh; overflow-y: auto; overscroll-behavior: contain; }
+/* Schermi bassi: la mano lascia più spazio al tavolo (la carta scoperta e il mazzo devono restare interi). */
+@media (max-height: 43.75rem) { .ul-schermata .cg-schermata-mano .ul-mano { max-height: 25dvh; } }
+
+/* Telefono girato (basso): posti in una riga sopra (badge piccoli che vanno a capo), centro su una riga con carte piccole. */
+@media (min-aspect-ratio: 4/3) and (max-height: 30rem) {
+  .ul-tavolo-schermata .cg-tavolo-sopra { flex-wrap: wrap; gap: 0.25rem; justify-content: center; }
+  .ul-tavolo-schermata .cg-tavolo-sopra .cg-posto { flex: 0 0 auto; min-height: 1.75rem; padding: 0 0.4rem; font-size: 0.75rem; }
+  .ul-centro { flex-wrap: nowrap; gap: 0.5rem; }
+  .ul-centro .ul-grande,
+  .ul-mazzo { width: 3.75rem; height: 5.25rem; }
+  .ul-centro .ul-grande { font-size: 1.3rem; }
+  .ul-centro .ul-grande .ul-nome { font-size: 0.6rem; }
+  .ul-mazzo { font-size: 0.75rem; padding: 0.2rem; }
+  .ul-info { grid-auto-flow: row; }
 }

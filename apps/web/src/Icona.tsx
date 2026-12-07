@@ -1,19 +1,30 @@
 import {
+  ArrowDownToLine,
   ArrowLeft,
   ArrowUpDown,
   Ban,
   Bug,
+  Check,
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Copy,
   Dices,
+  Ellipsis,
   EyeOff,
   Grid3x3,
+  History,
+  Info,
+  Layers,
+  Megaphone,
   Moon,
   RefreshCw,
+  Scissors,
   Search,
   Settings,
+  SkipForward,
   Sun,
+  Target,
   Volume2,
   VolumeX,
   Wifi,
@@ -78,6 +89,19 @@ const ICONE = {
   aggiorna: RefreshCw,
   wifi: Wifi,
   "wifi-barrato": WifiOff,
+  // Pulsanti della partita (guida «I pulsanti» nel regolamento)
+  passa: SkipForward,
+  ultima: Megaphone,
+  beccato: Target,
+  piuCarte: Copy,
+  taglia: Scissors,
+  registro: History,
+  menu: Ellipsis,
+  // Pulsanti di Scopa e Burraco
+  conferma: Check,
+  info: Info,
+  cala: Layers,
+  scarta: ArrowDownToLine,
 } satisfies Record<string, LucideIcon>;
 
 export type NomeIcona = keyof typeof ICONE;
@@ -86,3 +110,6 @@ export function Icona({ nome, dimensione = 24 }: { nome: NomeIcona; dimensione?:
   const Componente = ICONE[nome];
   return <Componente size={dimensione} strokeWidth={2} aria-hidden="true" focusable="false" />;
 }
+
+/** Il nome è un'icona dell'app? (le voci del regolamento dei giochi indicano l'icona per nome). */
+export const ICONE_REGOLE: ReadonlySet<string> = new Set(Object.keys(ICONE));

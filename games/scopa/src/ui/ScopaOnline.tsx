@@ -110,6 +110,28 @@ export function ScopaOnline({ codiceIniziale, onLocale }: { codiceIniziale: stri
   }
 
   const v = c.vista;
+  // In partita il tavolo riempie lo schermo: connessione e sollecito vanno nella riga di avviso, stanza e «Chiudi» nel menu.
+  if (v.fase === "partita" && v.io !== null) {
+    const avviso = c.nonRaggiungibile && !c.connesso ? t("connessionePersa") : !c.connesso ? t("connessione") : c.sollecitato ? t("toccaATe") : null;
+    return (
+      <Tavolo
+        v={v}
+        comandi={{
+          azione: c.azione,
+          sollecita: () => c.invia({ t: "sollecita" }),
+          conBot: true,
+          errore: c.errore ? testoMessaggio(t, c.errore) : null,
+          avviso,
+          menu: (
+            <>
+              <Testata c={c} v={v} />
+              {v.host && <ChiudiPartita c={c} />}
+            </>
+          ),
+        }}
+      />
+    );
+  }
   return (
     <>
       {c.nonRaggiungibile && !c.connesso ? <p className="avviso">{t("connessionePersa")}</p> : stato}

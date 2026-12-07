@@ -21,5 +21,6 @@ Le regole stanno in [guidelines.md](guidelines.md), copia locale del file di Ver
 - Le regole sulla lingua valgono nello spirito per l'italiano: `…` al posto di `...`, virgolette « » o “ ”. La regola «Title Case» è solo per l'inglese: in italiano titoli e pulsanti in maiuscolo iniziale (sentence case).
 - Le app sono PWA offline: niente `<link rel="preconnect">` o font da CDN.
 - Mai `user-scalable=no` o `maximum-scale=1`.
+- Modale, foglio, riquadro con titolo e ✕: titolo e ✕ stanno fuori dall'area che scorre (contenitore `overflow: hidden` + flex colonna, solo il corpo ha `overflow-y: auto; min-height: 0`). Segnala come errore un dialog intero con `overflow-y: auto`. Dettagli in `ui-mobile-checklist`.
 
 Fonte: `vercel-labs/web-interface-guidelines`, copiato il 2026-11-05 (file letto integralmente, nessuno script).

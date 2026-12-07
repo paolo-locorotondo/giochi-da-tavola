@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { User, WifiOff } from "lucide-react";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import "./tavolo.css";
@@ -42,14 +42,18 @@ export function PostoGiocatore({ nome, carte, diTurno = false, squadra, collegat
       <span className="cg-posto-omino" aria-hidden="true">
         <User size={20} strokeWidth={2} />
       </span>
-      <span className="cg-posto-nome">{nome}</span>
+      <span className="cg-posto-nome">
+        {nome}
+        {/* Non collegato: sugli schermi piccoli resta solo l'icona accanto al nome (il testo intero lo legge il gruppo). */}
+        {collegato === false && <WifiOff className="cg-posto-scollegato" size={14} strokeWidth={2.25} aria-hidden="true" />}
+      </span>
       <span className="cg-posto-riga">
         {squadra && <span className="cg-posto-squadra">{squadra}</span>}
-        <span>{t("postoCarte", { n: carte })}</span>
+        <span className="cg-posto-carte">{t("postoCarte", { n: carte })}</span>
       </span>
-      {punti && <span className="cg-posto-riga">{punti}</span>}
-      {diTurno && <span className="cg-posto-etichetta">{t("postoDiTurno")}</span>}
-      {collegato === false && <span className="cg-posto-etichetta">{t("postoNonCollegato")}</span>}
+      {punti && <span className="cg-posto-riga cg-posto-punti">{punti}</span>}
+      {diTurno && <span className="cg-posto-etichetta cg-posto-turno-testo">{t("postoDiTurno")}</span>}
+      {collegato === false && <span className="cg-posto-etichetta cg-posto-scollegato-testo">{t("postoNonCollegato")}</span>}
     </div>
   );
 }

@@ -9,6 +9,16 @@ export const it = {
     "Chi resta senza carte prende il pozzetto della squadra: subito se ha calato tutto, al turno dopo se ha finito scartando. Ogni squadra lo prende una volta sola.",
     "Si chiude restando senza carte con l'ultimo scarto (mai una matta), dopo aver preso il pozzetto e con almeno un burraco: +100. Contano le carte calate, meno quelle rimaste in mano; il pozzetto mai preso costa 100.",
   ],
+  // Guida ai pulsanti (regolamento): sul telefono alcuni pulsanti mostrano solo l'icona.
+  pulsantiTitolo: "I pulsanti",
+  pulsanti: [
+    "Strati di carte (Cala): Cala sul tavolo le carte che hai scelto, come nuova combinazione o attaccate a una tua.",
+    "Freccia verso il basso (Scarta): Scarta la carta scelta e finisce il turno; con l'ultima carta chiude la mano.",
+    "Croce (Togli la scelta): Toglie la selezione dalle carte della mano.",
+    "Frecce su e giù (Ordina): Cambia l'ordine delle carte della mano: per seme o per valore.",
+    "Orologio con freccia (Cosa è successo): L'elenco delle ultime mosse.",
+    "Tre puntini (Menu della partita): Velocità dei bot, «Esci dalla partita»; online anche la stanza.",
+  ],
   regolamentoNote: [
     "Valori: jolly 30, 2 20, asso 15, dal K all'8 10, dal 7 al 3 5.",
     "Contro i bot: in 2 contro un bot, oppure in 4 con un bot come compagno contro due bot. Anche offline.",
@@ -146,6 +156,11 @@ export const it = {
   combinazioniLoro: { zero: "Loro: nessuna combinazione", one: "Loro: 1 combinazione", other: "Loro: {n} combinazioni" },
   combinazioniLoroBurraco: { zero: "", one: " · 1 burraco", other: " · {n} burraco" },
   nessunaCombinazione: "Ancora nessuna combinazione calata.",
+  schedaCombinazioni: "Combinazioni calate",
+  schedaComb: { one: "1 comb.", other: "{n} comb." },
+  schedaBurraco: { one: "1 burraco", other: "{n} burraco" },
+  menuPartita: "Menu della partita",
+  menuTitolo: "Partita",
   trisDi: "Tris di {valore}",
   scalaDi: "Scala di {seme}",
   burraco_pulito: "Burraco pulito +200",

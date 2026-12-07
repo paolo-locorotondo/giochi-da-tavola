@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ripartiDaZero, verificaAggiornamenti, type EsitoControllo } from "./aggiornamento";
 import { Bandiera } from "./Bandiera";
-import { Icona, type NomeIcona } from "./Icona";
+import { ICONE_REGOLE, Icona, type NomeIcona } from "./Icona";
 import { audioAttivo, impostaAudio } from "@gdt/suoni";
 import {
   leggiPreferenza,
@@ -31,6 +31,20 @@ function Regole({ gioco }: { gioco: GiocoConRegole }) {
         <p key={n} className="muted regole-nota">
           {n}
         </p>
+      ))}
+      {gioco.regolamento.sezioni?.map((sez) => (
+        <section key={sez.titolo} aria-label={sez.titolo}>
+          <h3 className="regole-sezione">{sez.titolo}</h3>
+          <dl className="regole-personaggi regole-voci">
+            {sez.voci.map((voce) => (
+              <div key={voce.nome} className="regole-voce">
+                {voce.icona && ICONE_REGOLE.has(voce.icona) ? <span className="regole-icona"><Icona nome={voce.icona as NomeIcona} dimensione={20} /></span> : null}
+                <dt>{voce.nome}</dt>
+                <dd>{voce.testo}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       ))}
       {gioco.regolamento.personaggi ? (
         <>

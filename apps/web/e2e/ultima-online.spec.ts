@@ -33,9 +33,12 @@ async function stanza(browser: Browser, config: { punti?: number } = {}) {
 
 /** L'organizzatore fa giocare il bot finché il round (o la partita) finisce. */
 async function giocaConBot(host: Page, finale: RegExp) {
-  const bot = host.getByRole("button", { name: /^Simula mossa col bot/ });
+  // «Simula mossa col bot» sta nel menu «⋯»: si apre una volta e il foglio resta aperto mentre i bot giocano.
+  const bot = host.getByRole("dialog").getByRole("button", { name: /^Simula mossa col bot/ });
   for (let i = 0; i < 800; i++) {
     if (await host.getByText(finale).first().isVisible()) return;
+    if (!(await host.getByRole("dialog").isVisible()) && (await host.getByRole("button", { name: "Menu della partita" }).isVisible()))
+      await host.getByRole("button", { name: "Menu della partita" }).click({ timeout: 2000 }).catch(() => {});
     if (await bot.isVisible()) await bot.click({ timeout: 2000 }).catch(() => {});
     else await host.waitForTimeout(50);
   }
@@ -67,12 +70,20 @@ test("ultima: tre telefoni, mano segreta, bot e round finito", async ({ browser 
       await expect(mano.first()).toBeVisible();
       const quante = await mano.count();
       expect([7, 9]).toContain(quante);
-      await expect(p.getByText(n, { exact: false }).first()).toBeVisible();
+      // «Sei Anna» sta nel pannello della stanza, che in partita è nel menu «⋯».
+      await p.getByRole("button", { name: "Menu della partita" }).click();
+      await expect(p.getByRole("dialog").getByText(n, { exact: false }).first()).toBeVisible();
+      await p.keyboard.press("Escape");
     }
-    // Il pulsante del bot lo vede solo l'organizzatore.
-    await expect(host.getByRole("button", { name: /^Simula mossa col bot/ })).toBeVisible();
-    await expect(bruno.getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
-    await expect(carla.getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
+    // Il pulsante del bot lo vede solo l'organizzatore, nel menu «⋯».
+    await host.getByRole("button", { name: "Menu della partita" }).click();
+    await expect(host.getByRole("dialog").getByRole("button", { name: /^Simula mossa col bot/ })).toBeVisible();
+    await host.keyboard.press("Escape");
+    for (const altro of [bruno, carla]) {
+      await altro.getByRole("button", { name: "Menu della partita" }).click();
+      await expect(altro.getByRole("dialog").getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
+      await altro.keyboard.press("Escape");
+    }
     await controllaMobile(bruno);
 
     await giocaConBot(host, /Partita finita/);
@@ -99,7 +110,9 @@ test("ultima: partita a punti, prossimo round e chiusura", async ({ browser }) =
     await host.getByRole("button", { name: "Prossimo round" }).click();
     await expect(host.getByText(/^Round 2/)).toBeVisible();
 
-    await host.getByRole("button", { name: "Chiudi la partita" }).click();
+    // «Chiudi la partita» sta nel menu «⋯» durante il round.
+    if (!(await host.getByRole("dialog").isVisible())) await host.getByRole("button", { name: "Menu della partita" }).click();
+    await host.getByRole("dialog").getByRole("button", { name: "Chiudi la partita" }).click();
     await host.getByRole("button", { name: "Sì, chiudi" }).click();
     await expect(bruno.getByText("Partita chiusa")).toBeVisible();
   } finally {

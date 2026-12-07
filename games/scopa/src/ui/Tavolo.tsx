@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
-import { Bell, Bot, Check, X } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Bell, Bot, Check, History, X } from "lucide-react";
 import { Mano, dizionariCarte, nomeCarta, type Carta } from "@gdt/carte";
-import { AzioniCompatte, BarraAzioni, BottoneInfo, RegistroEventi, RiquadroDettaglio, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
+import { AzioniCompatte, BarraAzioni, BottoneInfo, MenuPartita, RegistroEventi, RiquadroDettaglio, SchermataCarte, SegnapostoPosa, TavoloCarte, ZonaCarte, type AzioneTavolo, type PropsPostoGiocatore } from "@gdt/carte/tavolo";
 import { usaT } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { avanza } from "../logica";
@@ -18,6 +18,12 @@ export interface Comandi {
   sollecita?: () => void;
   /** Solo online: l'organizzatore vede «Simula mossa col bot». */
   conBot?: boolean;
+  /** L'ultimo errore di una mossa, già tradotto: va nella riga di avviso sopra la mano. */
+  errore?: string | null;
+  /** Avviso sopra la mano (es. «Bot 1 sta pensando…»), già tradotto. */
+  avviso?: string | null;
+  /** Il contenuto del menu «⋯» (velocità dei bot, «Esci dalla partita»; online stanza e «Chiudi la partita»). */
+  menu?: ReactNode;
 }
 
 /**
@@ -146,10 +152,12 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
         onTocca: () => pronta && gioca(pronta),
       });
   }
+  // «Sollecita» e «Simula mossa col bot» sono dell'organizzatore: stanno nel menu «⋯», come in Burraco.
+  const azioniOrganizzatore: AzioneTavolo[] = [];
   if (inRound && v.host && c.conBot && turnoGiocatore) {
     if (c.sollecita)
-      azioni.push({ id: "sollecita", etichetta: t("sollecita", { nome: turnoGiocatore.nome }), icona: <Bell size={18} />, piena: true, onTocca: c.sollecita });
-    azioni.push({
+      azioniOrganizzatore.push({ id: "sollecita", etichetta: t("sollecita", { nome: turnoGiocatore.nome }), icona: <Bell size={18} />, piena: true, onTocca: c.sollecita });
+    azioniOrganizzatore.push({
       id: "bot",
       etichetta: t("botMossa", { nome: turnoGiocatore.nome }),
       icona: <Bot size={18} />,
@@ -159,85 +167,133 @@ export function Tavolo({ v, comandi }: { v: Vista; comandi: Comandi }) {
     });
   }
 
-  return (
-    <section className="schermata allineata sc-tavolo">
-      <div className="sc-testa">
-        <p className={`sc-stato${inRound && v.mioTurno ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
-          {stato}
-        </p>
+  const testata = (
+    <div className="sc-testata">
+      <div className="sc-testata-info">
         <p className="sc-sotto">
           {t("round", { n: v.round })}
           {inRound && ` · ${t("manoDi", { n: v.mani.corrente, tot: v.mani.totale })}`}
         </p>
         <Punteggio v={v} />
       </div>
+      <p className={`sc-stato${inRound && v.mioTurno ? " cg-solo-lettore" : ""}`} role="status" aria-live="polite">
+        {stato}
+      </p>
+      <span className="sc-testata-menu">
+        <MenuPartita titolo={t("eventiTitolo")} etichetta={t("eventiTitolo")} icona={<History size={22} strokeWidth={2} aria-hidden="true" />}>
+          <RegistroEventi senzaAccordion voci={v.eventi.map((e) => testoEvento(t, tc, e, nome))} massimo={v.eventi.length} />
+        </MenuPartita>
+        {(c.menu || azioniOrganizzatore.length > 0) && (
+          <MenuPartita titolo={t("menuTitolo")} etichetta={t("menuPartita")}>
+            {azioniOrganizzatore.length > 0 && (
+              <div className="sc-menu-organizzatore">
+                <BarraAzioni azioni={azioniOrganizzatore} />
+                {azioniOrganizzatore.some((x) => x.id === "bot") && (
+                  <p className="muted sc-aiuto" id="sc-bot-aiuto">
+                    {t("botAiuto")}
+                  </p>
+                )}
+              </div>
+            )}
+            {c.menu}
+          </MenuPartita>
+        )}
+      </span>
+    </div>
+  );
 
-      {!inRound && v.riepilogo && <Riepilogo v={v} comandi={c} />}
+  // Fine round e fine partita: il riepilogo con la tabella dei punti è una pagina normale che scorre.
+  if (!inRound) {
+    return (
+      <section className="schermata allineata sc-tavolo">
+        <div className="sc-testa">
+          <p className="sc-stato" role="status" aria-live="polite">
+            {stato}
+          </p>
+          <p className="sc-sotto">{t("round", { n: v.round })}</p>
+          <Punteggio v={v} />
+        </div>
+        {v.riepilogo && <Riepilogo v={v} comandi={c} />}
+        {c.menu && <div className="sc-fine-menu">{c.menu}</div>}
+      </section>
+    );
+  }
 
-      {inRound && (
-        <TavoloCarte posti={posti}>
-          <ZonaCarte
-            titolo={t("aTerra")}
-            carte={v.tavolo}
-            dimensione="normale"
-            vuota={t("tavoloVuoto")}
-            selezione={toccate}
-            evidenziate={[...prendibili]}
-            etichetta={(x) => (prendibili.has(x.id) ? t("puoiPrenderla", { carta: nomeCarta(tc, x) }) : undefined)}
-            onTocca={scelta ? toccaTerra : undefined}
-          />
-          {scelta && combinazioni.length === 0 && <SegnapostoPosa onTocca={() => gioca()} />}
-          {vediPunti && v.io !== null && (
-            <RiquadroDettaglio titolo={t("puntiInfo")} onChiudi={chiudiPunti}>
-              <PannelloPunti v={v} />
-            </RiquadroDettaglio>
-          )}
-        </TavoloCarte>
-      )}
-
-      {v.io !== null && inRound && (
-        <Mano
-          ventaglio
-          dimensione="grande"
-          carte={v.mano}
-          selezione={scelta ? [scelta.id] : []}
-          onSeleziona={scegli}
-          multipla={false}
-          riordino={false}
-          disabilitata={() => !v.mioTurno}
-          diTurno={v.mioTurno}
-          azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
-          turno={v.mioTurno ? (scelta ? { breve: t("compitoPrendiBreve"), lungo: t("compitoPrendi") } : { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }) : undefined}
-          riepilogo={
-            io && (
-              <span className="sc-riepilogo-mano">
-                <span>{`${t("mazzo", { n: v.mazzo })} · ${t("preseN", { n: io.prese })} · ${t("scopeN", { n: io.scope })}`}</span>
-                <BottoneInfo titolo={t("puntiInfo")} aperto={vediPunti} onTocca={() => setVediPunti((a) => !a)} />
-              </span>
-            )
-          }
+  const tavolo = (
+    <div className="cg-tavolo-pieno sc-tavolo-schermata">
+      <TavoloCarte posti={posti}>
+        <ZonaCarte
+          titolo={t("aTerra")}
+          carte={v.tavolo}
+          dimensione="normale"
+          vuota={t("tavoloVuoto")}
+          selezione={toccate}
+          evidenziate={[...prendibili]}
+          etichetta={(x) => (prendibili.has(x.id) ? t("puoiPrenderla", { carta: nomeCarta(tc, x) }) : undefined)}
+          onTocca={scelta ? toccaTerra : undefined}
         />
-      )}
+        {scelta && combinazioni.length === 0 && <SegnapostoPosa onTocca={() => gioca()} />}
+      </TavoloCarte>
+    </div>
+  );
 
-      {aiuto && (
-        <p className={rifiuto ? "sc-rifiuto" : "muted sc-aiuto"} role="status" aria-live="polite">
-          {aiuto}
-        </p>
-      )}
+  const fogli =
+    vediPunti && v.io !== null ? (
+      <RiquadroDettaglio titolo={t("puntiInfo")} onChiudi={chiudiPunti}>
+        <PannelloPunti v={v} />
+      </RiquadroDettaglio>
+    ) : undefined;
 
-      <BarraAzioni azioni={azioni} />
-      {azioni.some((a) => a.id === "bot") && (
-        <p className="muted sc-aiuto" id="sc-bot-aiuto">
-          {t("botAiuto")}
-        </p>
-      )}
+  // Una sola riga sopra la mano: errore, poi bot che pensa, poi attesa di un giocatore, poi l'aiuto della mossa.
+  const inAttesa = v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== v.turno ? t("inAttesaDi", { nome: turnoGiocatore.nome }) : null;
+  const testoAvviso = c.errore ?? c.avviso ?? inAttesa;
+  const avviso = testoAvviso ? (
+    <p className={c.errore ? "errore" : "avviso"} role={c.errore ? "alert" : "status"}>
+      {testoAvviso}
+    </p>
+  ) : aiuto ? (
+    <p className={rifiuto ? "sc-rifiuto" : "muted sc-aiuto"} role="status" aria-live="polite">
+      {aiuto}
+    </p>
+  ) : undefined;
 
-      {inRound && v.io !== null && turnoGiocatore && !turnoGiocatore.collegato && v.io !== v.turno && (
-        <p className="avviso">{t("inAttesaDi", { nome: turnoGiocatore.nome })}</p>
-      )}
+  const mano =
+    v.io !== null ? (
+      <Mano
+        ventaglio
+        dimensione="grande"
+        carte={v.mano}
+        selezione={scelta ? [scelta.id] : []}
+        onSeleziona={scegli}
+        multipla={false}
+        riordino={false}
+        disabilitata={() => !v.mioTurno}
+        diTurno={v.mioTurno}
+        azioni={azioniMano.length > 0 ? <AzioniCompatte azioni={azioniMano} etichetta={t("azioniMano")} /> : undefined}
+        turno={v.mioTurno ? (scelta ? { breve: t("compitoPrendiBreve"), lungo: t("compitoPrendi") } : { breve: t("compitoGiocaBreve"), lungo: t("compitoGioca") }) : undefined}
+        riepilogo={
+          io && (
+            <span className="sc-riepilogo-mano">
+              <span>{`${t("mazzo", { n: v.mazzo })} · ${t("preseN", { n: io.prese })} · ${t("scopeN", { n: io.scope })}`}</span>
+              <BottoneInfo titolo={t("puntiInfo")} aperto={vediPunti} onTocca={() => setVediPunti((a) => !a)} />
+            </span>
+          )
+        }
+      />
+    ) : undefined;
 
-      <RegistroEventi titolo={t("eventiTitolo")} voci={v.eventi.map((e) => testoEvento(t, tc, e, nome))} massimo={v.eventi.length} />
-    </section>
+  return (
+    <SchermataCarte
+      // Al massimo 3 carte in mano: su schermo orizzontale alto la mano sta sotto, a tutta larghezza, e il tavolo prende il resto.
+      orizzontale="impilata"
+      className="sc-schermata"
+      testata={testata}
+      tavolo={tavolo}
+      avviso={avviso}
+      mano={mano}
+      azioni={azioni.length > 0 ? <BarraAzioni azioni={azioni} /> : undefined}
+      fogli={fogli}
+    />
   );
 }
 

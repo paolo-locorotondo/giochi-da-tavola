@@ -34,7 +34,7 @@ export function RiquadroDettaglio({ titolo, onChiudi, children }: PropsRiquadroD
           <X size={20} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
-      {children}
+      <div className="cg-dettaglio-corpo">{children}</div>
     </div>
   );
 }

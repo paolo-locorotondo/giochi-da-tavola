@@ -38,6 +38,7 @@ Per la forma visiva (colori, raggi, tipografia) vedi [ui-giochi-da-tavola](../ui
 - Testi lunghi (nomi giocatori): `min-width: 0`, `overflow-wrap: anywhere`, preferisci andare a capo al troncare.
 - Verifica anche a **1280 px** (e 768): testi a 40rem, form a 32rem, al massimo 3-4 pulsanti per riga, nessuno scroll orizzontale.
 - Una barra fissa non deve coprire il campo con il focus; riserva spazio in basso.
+- **Modali, fogli, riquadri e pannelli con un titolo e un pulsante di chiusura (✕): il titolo e la ✕ NON stanno nell'area che scorre.** Il contenitore ha `overflow: hidden`, `display: flex; flex-direction: column` e `max-height`; la testata è `flex: none` e fuori dallo scorrimento; solo il corpo ha `flex: 1 1 auto; min-height: 0; overflow-y: auto` (e `overscroll-behavior: contain`). Il padding in basso (e la safe area) va sul corpo, non sul contenitore. Vale per ogni modale nuovo e per quelli esistenti che si toccano (`FoglioCarte`, `RiquadroDettaglio`, `Scheda` in `Impostazioni.tsx`, il modale di Tabù): prima di consegnarlo, aprilo con tanto contenuto da scorrere, scorri fino in fondo e controlla che titolo e ✕ siano ancora visibili.
 
 ## 4. Stile (alta)
 
@@ -79,6 +80,8 @@ Prima di dichiarare finita una schermata, spunta tutto (e usa [verification-befo
 - [ ] Focus visibile e non coperto da barre fisse
 - [ ] Prova con movimento ridotto e con testo ingrandito, senza rotture
 - [ ] Safe area rispettata (notch, barra dei gesti), niente scroll orizzontale
+- [ ] Ogni modale/foglio: titolo e ✕ fuori dall'area che scorre (prova con contenuto lungo, scorrendo fino in fondo)
+- [ ] Ogni pulsante con la sola icona (anche solo sul telefono) ha la sua spiegazione nel gioco (menu o regolamento) con la stessa icona
 - [ ] Un solo pulsante primario; azioni distruttive con conferma
 - [ ] Testi in italiano, chiari, con stati vuoti e di errore che dicono cosa fare
 - [ ] Funziona offline (nessun font o risorsa da rete)

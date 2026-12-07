@@ -12,6 +12,16 @@ export const en: Dizionario<typeof it> = {
     "A player with no cards left takes their team's pot: at once if they laid down everything, on their next turn if they finished by discarding. Each team takes its pot once.",
     "You go out by discarding your last card (never a wild card), after taking the pot and with at least one burraco: +100. Cards laid down count, cards left in hand are subtracted, and a pot never taken costs 100.",
   ],
+  // Guida ai pulsanti (regolamento): sul telefono alcuni pulsanti mostrano solo l'icona.
+  pulsantiTitolo: "The buttons",
+  pulsanti: [
+    "Stacked cards (Meld): Lays the chosen cards on the table, as a new meld or added to one of yours.",
+    "Down arrow (Discard): Discards the chosen card and ends your turn; with your last card it closes the hand.",
+    "Cross (Clear selection): Clears the selection on your hand.",
+    "Up and down arrows (Sort): Changes the order of your hand: by suit or by value.",
+    "Clock with arrow (What happened): The list of the latest moves.",
+    "Three dots (Game menu): Bot speed, «Leave the game»; online also the room.",
+  ],
   regolamentoNote: [
     "Values: joker 30, 2 20, ace 15, K to 8 10, 7 to 3 5.",
     "Against bots: 2 players against one bot, or 4 players with a bot as your partner against two bots. Also offline.",
@@ -143,6 +153,11 @@ export const en: Dizionario<typeof it> = {
   combinazioniLoro: { zero: "Them: no melds", one: "Them: 1 meld", other: "Them: {n} melds" },
   combinazioniLoroBurraco: { zero: "", one: " · 1 burraco", other: " · {n} burraco" },
   nessunaCombinazione: "No melds laid down yet.",
+  schedaCombinazioni: "Melds on the table",
+  schedaComb: { one: "1 meld", other: "{n} melds" },
+  schedaBurraco: { one: "1 burraco", other: "{n} burracos" },
+  menuPartita: "Game menu",
+  menuTitolo: "Game",
   trisDi: "Set of {valore}",
   scalaDi: "Run of {seme}",
   burraco_pulito: "Clean burraco +200",

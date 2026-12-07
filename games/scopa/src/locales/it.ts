@@ -12,6 +12,15 @@ export const it = {
     "Primiera: per ogni seme conta la carta migliore (7 = 21, 6 = 18, asso = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, figure = 10) e si sommano i quattro semi; senza un seme la primiera non vale.",
     "Vince chi arriva per primo a 11 punti (o 21, se scelto) con più punti dell'altro; a pari si gioca un altro round.",
   ],
+  // Guida ai pulsanti (regolamento): sul telefono alcuni pulsanti mostrano solo l'icona.
+  pulsantiTitolo: "I pulsanti",
+  pulsanti: [
+    "Croce (Annulla): Torna indietro e togli la carta scelta.",
+    "Segno di spunta (Conferma): Fa la presa che hai scelto; si accende quando la presa è pronta.",
+    "Lettera i (Punti e prese): Mostra quante carte, denari e scope hanno preso i giocatori in questo round.",
+    "Orologio con freccia (Cosa è successo): L'elenco delle ultime mosse.",
+    "Tre puntini (Menu della partita): Velocità dei bot, «Esci dalla partita»; online anche la stanza.",
+  ],
   regolamentoNote: [
     "In 2 o in 4 a coppie: i compagni siedono di fronte (posti 1 e 3 contro 2 e 4) e sommano carte, punti e scope.",
     "Contro i bot: un solo telefono, anche offline. Bot con tre livelli e velocità regolabile; a 4 un bot fa da compagno.",
@@ -154,6 +163,8 @@ export const it = {
   conferma: "Conferma",
   // Eventi
   eventiTitolo: "Cosa è successo",
+  menuPartita: "Menu della partita",
+  menuTitolo: "Partita",
   ev_nuovoRound: "Nuovo round: 4 carte sul tavolo",
   ev_cala: "{nome} cala {carta}",
   ev_prende: { one: "{nome} gioca {carta} e prende 1 carta", other: "{nome} gioca {carta} e prende {n} carte" },

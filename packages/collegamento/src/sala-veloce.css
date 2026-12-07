@@ -112,6 +112,14 @@
   margin-top: 0.6rem;
 }
 
+.sv-stepper > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0;
+}
+.sv-stepper > .btn > svg { display: block; flex: none; }
+
 .sv-valore {
   text-align: center;
   font-size: 1.2rem;

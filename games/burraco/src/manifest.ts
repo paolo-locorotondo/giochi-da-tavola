@@ -1,5 +1,6 @@
 import { elenco, traduttore, type Lingua, type TestiGioco } from "@gdt/i18n";
 import { dizionari } from "./locales";
+import { vociPulsanti } from "./pulsanti";
 
 export const manifest = {
   id: "burraco",
@@ -17,6 +18,7 @@ export const manifest = {
       regolamento: {
         passi: elenco(dizionari, lingua, "regolamentoPassi"),
         note: elenco(dizionari, lingua, "regolamentoNote"),
+        sezioni: [{ titolo: t("pulsantiTitolo"), voci: vociPulsanti(elenco(dizionari, lingua, "pulsanti")) }],
       },
       impostazioni: [],
     };

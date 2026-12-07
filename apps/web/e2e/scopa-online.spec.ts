@@ -83,8 +83,13 @@ test("scopa online: «Simula mossa col bot» solo per l'organizzatore; rientro d
   try {
     const [host, bruno] = pagine as [Page, Page];
     await host.getByRole("button", { name: "Inizia la partita" }).click();
-    await expect(host.getByRole("button", { name: /Simula mossa col bot/ })).toBeVisible();
-    await expect(bruno.getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
+    // «Simula mossa col bot» sta nel menu «⋯»: l'organizzatore ce l'ha, gli altri no.
+    await host.getByRole("button", { name: "Menu della partita" }).click();
+    await expect(host.getByRole("dialog").getByRole("button", { name: /Simula mossa col bot/ })).toBeVisible();
+    await host.keyboard.press("Escape");
+    await bruno.getByRole("button", { name: "Menu della partita" }).click();
+    await expect(bruno.getByRole("dialog").getByRole("button", { name: /Simula mossa col bot/ })).toHaveCount(0);
+    await bruno.keyboard.press("Escape");
     await bruno.reload();
     await expect(bruno.getByRole("heading", { name: "La tua mano" })).toBeVisible();
   } finally {
