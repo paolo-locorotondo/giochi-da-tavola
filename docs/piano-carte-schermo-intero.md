@@ -1,6 +1,6 @@
 # Piano — giochi di carte a «schermo intero» (senza scorrimento)
 
-Stato: **da decidere con l'utente** (2026-11-29). Fatto solo il passo 1 (script di misura, 2026-12-07); nessuna modifica all'app. Base: versione 0.35.0. Misure rifatte il 2026-12-07 con `apps/web/scripts/misura-schermo-intero.mjs` (vedi §2): da allora le schede «Noi»/«Loro» (`.bu-squadre`) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo.
+Stato: **decisioni prese il 2026-12-07 (vedi §8)**, implementazione da iniziare dal passo 2. Fatto solo il passo 1 (script di misura, 2026-12-07); nessuna modifica all'app. Base: versione 0.35.0. Misure rifatte il 2026-12-07 con `apps/web/scripts/misura-schermo-intero.mjs` (vedi §2): da allora le schede «Noi»/«Loro» (`.bu-squadre`) non esistono più, i punti stanno in una riga sopra il tavolo e i pozzetti sono due mazzetti accanto al mazzo.
 Quando il lavoro è finito le scelte vanno nei README dei giochi e in [decisioni.md](decisioni.md), e questo file si elimina.
 
 **Obiettivo.** Mentre si gioca a carte (Scopa, Burraco, Ultima!, poi Briscola e Sette e mezzo) la pagina non scorre
@@ -172,7 +172,27 @@ spostati nei pannelli (registro, velocità, esci) richiedono prima di aprire il 
 (`schermataDallAlto` in `scopa-bot.spec.ts`) perdono senso: sarà lo schermo intero. Vanno rigenerati tutti gli screenshot
 in partita, con un server di sviluppo avviato da zero.
 
-## 8. Decisioni da prendere con l'utente
+## 8. Decisioni
+
+### Prese con l'utente il 2026-12-07 (prevalgono sulla tabella sotto)
+
+| # | Scelta | Note |
+|---|---|---|
+| 1 | **Schede «Noi / Loro»** per le combinazioni di Burraco sul telefono | Scelta diversa dalla raccomandazione: si vede una squadra alla volta, l'altezza è costante. Il passo 3 diventa il disegno delle schede (anche con il contatore dell'altra squadra sempre visibile, da valutare a occhio) invece del confronto tra righe, ritaglio e pillole. Da tablet e PC valgono le colonne con altezza massima (§4) |
+| 2 | **Menu «⋯» unico** + puntino sul registro | Come raccomandato |
+| 3 | **Riga in testata + dettaglio nel foglio** per Burraco e Scopa; **Ultima! resta com'è** | In Ultima! il tavolo ha solo i giocatori, la carta a terra e il mazzo: non serve toccare i punteggi |
+| 4 | **Scroll di emergenza** a testo grande | Come raccomandato |
+| 5 | **Pillole sotto 700 px di altezza, omino sopra** | Come raccomandato |
+| 6 | **Orizzontale sul telefono: due colonne subito** | Non si aspetta il passo 10: entra nel passo 2 (`SchermataCarte`) e si prova su Burraco |
+| 7 | **Ultima!: banda fissa** per l'avviso in corso + **foglio** per scelta colore e bersagli | Come raccomandato |
+| 8 | **Burraco per primo** | Motivo dell'utente: Scopa e Ultima! oggi hanno tavolo e mano che già stanno nello schermo, lo scroll serve solo per registro e velocità dei bot. Se il refactor funziona su Burraco lo si porta agli altri giochi di carte, altrimenti si lascia tutto com'è (**punto di arresto** dopo Burraco) |
+| 9 | **Togliere lo scorrimento automatico** di Burraco | Come raccomandato |
+
+Nota sulla decisione 8: le misure del 2026-12-07 (§2) dicono che a 375×812 Scopa scorre di 217 px e Ultima! di 155; i blocchi sotto la partita (registro, velocità, esci) valgono ~190 px, quindi a 812 px mancano poche decine di pixel. A 667 px scorrono di 362 e 300. Per questo lo spostamento di registro e comandi nel menu «⋯» è la parte che porta più valore ai due giochi.
+
+Ordine di lavoro aggiornato: passo 1 (fatto) → 2 (`SchermataCarte`, `FoglioCarte`, `MenuPartita`, con le due colonne in orizzontale) → 3 (schede Noi/Loro) → 6 (Burraco) → **si decide se proseguire** → 4 (Scopa) e 5 (Ultima!) → 7-9, 11. Il passo 7 (pillole) decade se le schede bastano; il 10 è assorbito dal 2.
+
+### Tabella originale delle decisioni (prima della scelta)
 
 | # | Decisione | Opzioni (pro / contro) | Raccomandazione |
 |---|---|---|---|
