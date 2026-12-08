@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Undo2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Undo2, X } from "lucide-react";
 import { CampoTesto } from "@gdt/collegamento";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
 import { suona } from "@gdt/suoni";
@@ -201,31 +201,119 @@ function risultato(t: T, p: Partita): string {
   return t("risultato", { a: p.squadre[0].nome, puntiA: p.squadre[0].punti, puntiB: p.squadre[1].punti, b: p.squadre[1].nome });
 }
 
-/** Parola in grassetto con le vietate tra parentesi: «burro (latte, pane, …)». Le carte sono quelle del mazzo della partita. */
+/** Correzione a fine turno: dove può andare una carta, e cosa fare quando la si sposta. */
+interface SpostaCarta {
+  destinazioni: { esito: EsitoCarta; nome: string }[];
+  su: (parola: string, esito: EsitoCarta) => void;
+}
+
+/**
+ * Parola in grassetto con le vietate tra parentesi: «burro (latte, pane, …)». Le carte sono quelle del mazzo della partita.
+ * A fine turno la parola è un pulsante: toccandola si apre un modale per spostarla in un'altra lista.
+ */
 function VoceCarta({ parola, mazzo, sposta }: { parola: string; mazzo: readonly Carta[]; sposta?: SpostaCarta }) {
   const t = usaT(dizionari);
+  const [aperta, setAperta] = useState(false);
   const vietate = mazzo.find((c) => c.parola === parola)?.vietate ?? [];
   return (
     <li>
-      <strong>{parola}</strong>
+      {sposta ? (
+        <button type="button" className="parola-tocca" aria-haspopup="dialog" aria-label={t("correggiCarta", { parola })} onClick={() => setAperta(true)}>
+          <strong>{parola}</strong>
+        </button>
+      ) : (
+        <strong>{parola}</strong>
+      )}
       {vietate.length > 0 && <span className="muted"> ({vietate.join(", ")})</span>}
-      {sposta && (
-        <div className="sposta-carta">
-          {sposta.destinazioni.map((d) => (
-            <button key={d.esito} type="button" className="btn piccolo" onClick={() => sposta.su(parola, d.esito)}>
-              {t("spostaIn", { lista: d.nome })}
-            </button>
-          ))}
-        </div>
+      {sposta && aperta && (
+        <ModaleSposta
+          parola={parola}
+          vietate={vietate}
+          destinazioni={sposta.destinazioni}
+          onScegli={(esito) => {
+            setAperta(false);
+            sposta.su(parola, esito);
+          }}
+          onChiudi={() => setAperta(false)}
+        />
       )}
     </li>
   );
 }
 
-/** Correzione a fine turno: dove può andare una carta, e cosa fare quando la si sposta. */
-interface SpostaCarta {
-  destinazioni: { esito: EsitoCarta; nome: string }[];
-  su: (parola: string, esito: EsitoCarta) => void;
+/**
+ * Modale per correggere una carta: la parola, le sue vietate e un pulsante per ogni lista in cui può andare.
+ * Portale nel <body> con lo stesso sfondo delle schede dell'app; Esc, la X o un tocco sullo sfondo chiudono,
+ * il fuoco entra nel modale e torna alla parola quando si chiude.
+ */
+function ModaleSposta({
+  parola,
+  vietate,
+  destinazioni,
+  onScegli,
+  onChiudi,
+}: {
+  parola: string;
+  vietate: readonly string[];
+  destinazioni: SpostaCarta["destinazioni"];
+  onScegli: (esito: EsitoCarta) => void;
+  onChiudi: () => void;
+}) {
+  const t = usaT(dizionari);
+  const idTitolo = useId();
+  const rif = useRef<HTMLDivElement>(null);
+  const chiudi = useRef(onChiudi);
+  chiudi.current = onChiudi;
+
+  useEffect(() => {
+    const prima = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    rif.current?.focus();
+    const tasti = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        chiudi.current();
+      } else if (e.key === "Tab" && rif.current) {
+        const dentro = [...rif.current.querySelectorAll<HTMLElement>("button:not(:disabled)")];
+        if (dentro.length === 0) return;
+        const primo = dentro[0]!;
+        const ultimo = dentro[dentro.length - 1]!;
+        if (e.shiftKey && (document.activeElement === primo || document.activeElement === rif.current)) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primo.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", tasti);
+    return () => {
+      window.removeEventListener("keydown", tasti);
+      if (prima && prima.isConnected) prima.focus();
+    };
+  }, []);
+
+  return (
+    <div className="scheda-sfondo" onClick={(e) => e.target === e.currentTarget && onChiudi()}>
+      <div ref={rif} className="modale-sposta" role="dialog" aria-modal="true" aria-labelledby={idTitolo} tabIndex={-1}>
+        <div className="modale-sposta-testa">
+          <h3 id={idTitolo}>{parola}</h3>
+          <button type="button" className="tema-btn" aria-label={t("chiudiModale")} onClick={onChiudi}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {vietate.length > 0 && <p className="muted">{vietate.join(", ")}</p>}
+        <p>{t("spostaDove")}</p>
+        <div className="modale-sposta-azioni">
+          {destinazioni.map((d) => (
+            <button key={d.esito} type="button" className="btn" onClick={() => onScegli(d.esito)}>
+              {t("spostaIn", { lista: d.nome })}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ElencoCarte({ titolo, parole, mazzo, aperto, sposta }: { titolo: string; parole: string[]; mazzo: readonly Carta[]; aperto?: boolean; sposta?: SpostaCarta }) {
@@ -255,6 +343,7 @@ function ElencoCarte({ titolo, parole, mazzo, aperto, sposta }: { titolo: string
  * ogni carta si può spostare nelle altre due liste.
  */
 function RiepilogoCarte({ turno, mazzo, onSposta }: { turno: Turno; mazzo: readonly Carta[]; onSposta?: (parola: string, da: EsitoCarta, a: EsitoCarta) => void }) {
+  // A fine turno (con la correzione) le liste sono aperte: le parole si toccano subito, senza aprire ogni elenco.
   const t = usaT(dizionari);
   const nomi: Record<EsitoCarta, string> = { corretta: t("indovinate"), errore: t("vietataDetta"), saltata: t("passate") };
   const sposta = (da: EsitoCarta): SpostaCarta | undefined =>
@@ -266,9 +355,9 @@ function RiepilogoCarte({ turno, mazzo, onSposta }: { turno: Turno; mazzo: reado
       : undefined;
   return (
     <div className="riepilogo-carte">
-      <ElencoCarte titolo={t("indovinate")} parole={turno.corrette} mazzo={mazzo} sposta={sposta("corretta")} />
-      <ElencoCarte titolo={t("vietataDetta")} parole={turno.errori} mazzo={mazzo} sposta={sposta("errore")} />
-      <ElencoCarte titolo={t("passate")} parole={turno.saltate} mazzo={mazzo} sposta={sposta("saltata")} />
+      <ElencoCarte titolo={t("indovinate")} parole={turno.corrette} mazzo={mazzo} sposta={sposta("corretta")} aperto={!!onSposta} />
+      <ElencoCarte titolo={t("vietataDetta")} parole={turno.errori} mazzo={mazzo} sposta={sposta("errore")} aperto={!!onSposta} />
+      <ElencoCarte titolo={t("passate")} parole={turno.saltate} mazzo={mazzo} sposta={sposta("saltata")} aperto={!!onSposta} />
     </div>
   );
 }
