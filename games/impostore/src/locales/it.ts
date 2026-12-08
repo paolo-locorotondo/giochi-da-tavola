@@ -33,6 +33,7 @@ export const it = {
   numImpostori: "Numero di impostori",
   consigliato: "{n} (consigliato)",
   categoria: "Categoria",
+  categoriaCasuale: "Casuale (tra tutte)",
   inizia: "Inizia",
   parolaLabel: "Parola",
   conferma: "Conferma",

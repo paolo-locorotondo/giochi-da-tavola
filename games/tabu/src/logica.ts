@@ -100,8 +100,9 @@ export function squadraDiTurno(p: Partita): 0 | 1 {
   return (p.turno % 2) as 0 | 1;
 }
 
+/** La carta da indovinare adesso. Il mazzo non ricomincia: finite le carte, la partita non può andare avanti. */
 export function cartaCorrente(p: Partita): Carta {
-  const c = p.mazzo[p.prossima % p.mazzo.length];
+  const c = p.mazzo[p.prossima];
   if (!c) throw new Error("Mazzo vuoto");
   return c;
 }
@@ -119,12 +120,23 @@ export function punteggioTurno(t: Turno): number {
   return t.corrette.length - t.errori.length;
 }
 
-/** Chiude il turno: assegna i punti alla squadra di turno e passa al successivo. */
+/**
+ * Chiude il turno: assegna i punti alla squadra di turno e passa al successivo.
+ * Se il tempo è scaduto con una carta ancora aperta, quella carta conta come passata (non torna al turno dopo):
+ * così la squadra successiva non riparte da una carta già tentata.
+ */
 export function chiudiTurno(p: Partita, t: Turno): Partita {
   const s = squadraDiTurno(p);
   const squadre: [Squadra, Squadra] = [{ ...p.squadre[0] }, { ...p.squadre[1] }];
   squadre[s].punti += punteggioTurno(t);
   return { ...p, squadre, turno: p.turno + 1, storico: [...p.storico, { squadra: s, turno: t }] };
+}
+
+/** Il tempo scade con la carta `p.mazzo[p.prossima]` ancora aperta: la si conta come passata e si va alla successiva. */
+export function scadeTurno(p: Partita, t: Turno): { partita: Partita; turno: Turno } {
+  const carta = p.mazzo[p.prossima];
+  const turno = carta ? scegliCarta(t, carta.parola, "saltata") : t;
+  return { partita: avanzaCarta(p), turno };
 }
 
 /** Tutte le carte di tre tipi giocate finora, da tutti i turni chiusi. */
@@ -144,4 +156,28 @@ export function vincitrice(p: Partita): 0 | 1 | null {
   const [a, b] = p.squadre;
   if (a.punti === b.punti) return null;
   return a.punti > b.punti ? 0 : 1;
+}
+
+/**
+ * Sposta una carta del turno da una lista all'altra (es. da «indovinate» a «vietata detta» quando chi controllava
+ * si è accorto di un errore). Toglie l'ultima occorrenza dalla lista di partenza e la mette in coda a quella di
+ * arrivo; se la carta era nell'ordine delle scelte, la scelta cambia esito. Pura: restituisce un nuovo turno.
+ */
+export function spostaCarta(t: Turno, parola: string, da: EsitoCarta, a: EsitoCarta): Turno {
+  if (da === a) return t;
+  const lista = LISTA[da];
+  const valori = [...t[lista]];
+  const i = valori.lastIndexOf(parola);
+  if (i < 0) return t;
+  valori.splice(i, 1);
+  const arrivo = LISTA[a];
+  const scelte = (t.scelte ?? []).map((s) => s);
+  // Cambia l'esito dell'ultima scelta di quella parola, così «Torna indietro» continua a funzionare.
+  for (let k = scelte.length - 1; k >= 0; k--) {
+    if (scelte[k]!.parola === parola && scelte[k]!.esito === da) {
+      scelte[k] = { parola, esito: a };
+      break;
+    }
+  }
+  return { ...t, [lista]: valori, [arrivo]: [...t[arrivo], parola], ...(t.scelte ? { scelte } : {}) };
 }

@@ -75,3 +75,7 @@
 .selettore-limiti {
   font-size: 0.8rem;
 }
+
+/* Correzione a fine turno: sotto ogni carta i pulsanti per spostarla nelle altre liste (44 px). */
+.riepilogo-carte .sposta-carta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+.riepilogo-carte .sposta-carta .btn { min-height: 44px; padding: 0.3rem 0.7rem; font-size: 0.85rem; }

@@ -11,6 +11,8 @@ import {
   punteggioTurno,
   secondiRimasti,
   squadraDiTurno,
+  scadeTurno,
+  spostaCarta,
   vincitrice,
   type Turno,
   annullaUltima,
@@ -101,11 +103,27 @@ describe("carte in gioco", () => {
     expect(cartaCorrente(dopo)).toBe(p.mazzo[1]);
   });
 
-  it("finito il mazzo ricomincia dall'inizio", () => {
+  it("finito il mazzo non ricomincia: niente carta già giocata che ritorna", () => {
     let p = nuovaPartita(["A", "B"], 1, 60, mazzo, 1);
-    const prima = cartaCorrente(p);
     for (let i = 0; i < mazzo.length; i++) p = avanzaCarta(p);
-    expect(cartaCorrente(p)).toBe(prima);
+    expect(() => cartaCorrente(p)).toThrow("Mazzo vuoto");
+  });
+
+  it("a tempo scaduto la carta aperta conta come passata e il turno dopo parte dalla successiva", () => {
+    const p0 = nuovaPartita(["A", "B"], 2, 60, mazzo, 1);
+    const aperta = cartaCorrente(p0);
+    const { partita: dopo, turno: chiuso } = scadeTurno(p0, turno(0));
+    expect(chiuso.saltate).toEqual([aperta.parola]);
+    expect(dopo.prossima).toBe(1);
+    const fine = chiudiTurno(dopo, chiuso);
+    expect(cartaCorrente(fine)).not.toBe(aperta);
+    expect(cartaCorrente(fine)).toBe(p0.mazzo[1]);
+  });
+
+  it("a tempo scaduto senza più carte il turno resta com'è", () => {
+    const p0 = { ...nuovaPartita(["A", "B"], 1, 60, mazzo, 1), prossima: mazzo.length };
+    const { turno: chiuso } = scadeTurno(p0, turno(0));
+    expect(chiuso.saltate).toEqual([]);
   });
 
   it("le carte restano in ordine anche tra un turno e l'altro", () => {
@@ -231,5 +249,37 @@ describe("torna indietro", () => {
     const p = nuovaPartita(["A", "B"], 2, 60, [{ parola: "x", vietate: [] }, { parola: "y", vietate: [] }] as never, 1);
     expect(tornaACarta(p).prossima).toBe(0);
     expect(tornaACarta(avanzaCarta(avanzaCarta(p))).prossima).toBe(1);
+  });
+});
+
+describe("correzione del turno a fine turno", () => {
+  it("una carta indovinata si può spostare fra le vietate: il punteggio del turno cambia", () => {
+    const t = scegliCarta(scegliCarta({ corrette: [], saltate: [], errori: [] }, "Pizza", "corretta"), "Pane", "corretta");
+    const corretto = spostaCarta(t, "Pizza", "corretta", "errore");
+    expect(corretto.corrette).toEqual(["Pane"]);
+    expect(corretto.errori).toEqual(["Pizza"]);
+    expect(punteggioTurno(corretto)).toBe(0);
+    expect(punteggioTurno(t)).toBe(2);
+  });
+
+  it("spostare una carta da passata a indovinata aggiorna la lista e le scelte", () => {
+    const t = scegliCarta({ corrette: [], saltate: [], errori: [] }, "Gelato", "saltata");
+    const sistemato = spostaCarta(t, "Gelato", "saltata", "corretta");
+    expect(sistemato.saltate).toEqual([]);
+    expect(sistemato.corrette).toEqual(["Gelato"]);
+    expect(sistemato.scelte).toEqual([{ parola: "Gelato", esito: "corretta" }]);
+  });
+
+  it("una carta che non è nella lista di partenza non cambia nulla", () => {
+    const t = { corrette: ["A"], saltate: [], errori: [] };
+    expect(spostaCarta(t, "B", "corretta", "errore")).toBe(t);
+  });
+
+  it("dopo lo spostamento «Torna indietro» annulla l'esito corretto", () => {
+    const t = scegliCarta({ corrette: [], saltate: [], errori: [] }, "Pizza", "corretta");
+    const sposta = spostaCarta(t, "Pizza", "corretta", "errore");
+    const annullata = annullaUltima(sposta);
+    expect(annullata?.scelta).toEqual({ parola: "Pizza", esito: "errore" });
+    expect(annullata?.turno.errori).toEqual([]);
   });
 });

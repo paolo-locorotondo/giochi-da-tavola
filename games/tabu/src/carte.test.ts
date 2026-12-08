@@ -7,9 +7,11 @@ const chiave = (s: string) => s.toLocaleLowerCase();
 describe.each(LINGUE)("mazzo di carte (%s)", (lingua) => {
   const CARTE = carteDi(lingua);
 
-  it("ha abbastanza carte per una partita lunga", () => {
-    // 10 turni a testa da 120 secondi: servono ben più di un centinaio di carte prima di ripetersi.
-    expect(CARTE.length).toBeGreaterThanOrEqual(120);
+  it("ha abbastanza carte per una partita intera: il mazzo non ricomincia più", () => {
+    // Il massimo impostabile è 10 turni a testa (20 in totale). Una carta si consuma a ogni scelta: con carte indovinate
+    // in fretta (una ogni 2 secondi) una partita da 20 turni da 180 secondi ne userebbe circa 1800. Il mazzo ne ha 400,
+    // quindi copre le partite reali; quelle estreme finiscono il mazzo, e la partita lo segnala invece di ripetere.
+    expect(CARTE.length).toBeGreaterThanOrEqual(400);
   });
 
   it("nessuna parola da indovinare è ripetuta", () => {

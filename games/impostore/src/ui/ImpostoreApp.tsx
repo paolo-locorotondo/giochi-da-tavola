@@ -10,7 +10,7 @@ import { carta, impostoriConsigliati, impostoriMassimi, type Partita } from "../
 import { fasiImpostore, nuovaMacchinaImpostore, type EventoImpostore, type FaseImpostore } from "../logic/fasi";
 import { esitoSessione, riduci, sessioneIniziale, type Sessione } from "../logic/sessione";
 import { MAX_GIOCATORI, validaConfigurazione } from "../logic/validazione";
-import { MAX_CARATTERI_PAROLA, categorie, nomeCategoria, paroleDi, type Categoria } from "../parole";
+import { MAX_CARATTERI_PAROLA, categoriaCasuale, categorie, nomeCategoria, paroleDi, type Categoria } from "../parole";
 import { chiaveRecenti, leggiRecenti, ricordaParola } from "./recenti";
 import "./impostore.css";
 
@@ -64,7 +64,10 @@ export function ImpostoreLocale() {
   if (!partita) {
     return (
       <Configurazione
-        onAvvia={(nomi, numImpostori, categoria) => {
+        onAvvia={(nomi, numImpostori, scelta) => {
+          const seme = Math.floor(Math.random() * 2 ** 32);
+          // «Casuale»: la categoria si pesca fra tutte, una volta sola all'avvio, così resta quella per tutta la partita.
+          const categoria = scelta === "casuale" ? categoriaCasuale(seme) : scelta;
           setCategoriaPartita(categoria);
           dispatch({
             tipo: "avvia",
@@ -72,7 +75,7 @@ export function ImpostoreLocale() {
             numImpostori,
             parole: paroleDi(categoria, lingua),
             escluse: leggiRecenti(chiaveRecenti(categoria, lingua)),
-            seme: Math.floor(Math.random() * 2 ** 32),
+            seme,
           });
         }}
       />
@@ -148,16 +151,37 @@ function nomeDi(partita: Partita, posto: number | null): string {
   return partita.giocatori.find((g) => g.posto === posto)?.nome ?? "";
 }
 
+/** Scelta della categoria nel form: una categoria, oppure «casuale» (la pesca avviene all'avvio della partita). */
+type SceltaCategoria = Categoria | "casuale";
+
+/** I nomi dell'ultima partita, salvati sul telefono: così il form si riempie da solo alla partita successiva. */
+const CHIAVE_NOMI = "gdt-impostore-nomi";
+function leggiNomi(): string {
+  try {
+    const v = localStorage.getItem(CHIAVE_NOMI);
+    return typeof v === "string" ? v : "";
+  } catch {
+    return "";
+  }
+}
+function ricordaNomi(testo: string) {
+  try {
+    localStorage.setItem(CHIAVE_NOMI, testo);
+  } catch {
+    /* niente memoria: il form parte vuoto */
+  }
+}
+
 function Configurazione({
   onAvvia,
 }: {
-  onAvvia: (nomi: string[], numImpostori: number, categoria: Categoria) => void;
+  onAvvia: (nomi: string[], numImpostori: number, categoria: SceltaCategoria) => void;
 }) {
   const t = usaT(dizionari);
   const lingua = usaLingua();
-  const [testoNomi, setTestoNomi] = useState("");
+  const [testoNomi, setTestoNomi] = useState(leggiNomi);
   const [scelta, setScelta] = useState<number | null>(null);
-  const [categoria, setCategoria] = useState<Categoria>("cibi");
+  const [categoria, setCategoria] = useState<SceltaCategoria>("cibi");
   const [errore, setErrore] = useState<string | null>(null);
 
   const nomi = testoNomi
@@ -179,6 +203,7 @@ function Configurazione({
       return;
     }
     setErrore(null);
+    ricordaNomi(testoNomi);
     onAvvia(nomi, numImpostori, categoria);
   }
 
@@ -216,7 +241,8 @@ function Configurazione({
 
       <label className="campo">
         {t("categoria")}
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)}>
+        <select value={categoria} onChange={(e) => setCategoria(e.target.value as SceltaCategoria)}>
+          <option value="casuale">{t("categoriaCasuale")}</option>
           {categorie.map((c) => (
             <option key={c} value={c}>
               {nomeCategoria(c, lingua)}

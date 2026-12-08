@@ -20,9 +20,12 @@ import {
   fineTurnoDa,
   nuovaPartita,
   punteggioTurno,
+  scadeTurno,
   secondiRimasti,
+  spostaCarta,
   squadraDiTurno,
   vincitrice,
+  type EsitoCarta,
   type Fase,
   type Partita,
   type Turno,
@@ -158,7 +161,13 @@ export function TabuApp() {
           setTurno(annullata.turno);
           setPartita(tornaACarta(partita));
         }}
-        onTempoFinito={() => setFase("riepilogo")}
+        onTempoFinito={() => {
+          // La carta aperta conta come passata: il turno dopo parte dalla successiva.
+          const { partita: dopo, turno: chiuso } = scadeTurno(partita, turno);
+          setTurno(chiuso);
+          setPartita(dopo);
+          setFase("riepilogo");
+        }}
       />
     );
   }
@@ -172,7 +181,8 @@ export function TabuApp() {
         {p >= 0 ? "+" : ""}
         {p}
       </p>
-      <RiepilogoCarte turno={turno} mazzo={partita.mazzo} />
+      <p className="muted">{t("correggiAiuto")}</p>
+      <RiepilogoCarte turno={turno} mazzo={partita.mazzo} onSposta={(parola, da, a) => setTurno(spostaCarta(turno, parola, da, a))} />
       <button
         className="btn primario"
         onClick={() => {
@@ -192,17 +202,33 @@ function risultato(t: T, p: Partita): string {
 }
 
 /** Parola in grassetto con le vietate tra parentesi: «burro (latte, pane, …)». Le carte sono quelle del mazzo della partita. */
-function VoceCarta({ parola, mazzo }: { parola: string; mazzo: readonly Carta[] }) {
+function VoceCarta({ parola, mazzo, sposta }: { parola: string; mazzo: readonly Carta[]; sposta?: SpostaCarta }) {
+  const t = usaT(dizionari);
   const vietate = mazzo.find((c) => c.parola === parola)?.vietate ?? [];
   return (
     <li>
       <strong>{parola}</strong>
       {vietate.length > 0 && <span className="muted"> ({vietate.join(", ")})</span>}
+      {sposta && (
+        <div className="sposta-carta">
+          {sposta.destinazioni.map((d) => (
+            <button key={d.esito} type="button" className="btn piccolo" onClick={() => sposta.su(parola, d.esito)}>
+              {t("spostaIn", { lista: d.nome })}
+            </button>
+          ))}
+        </div>
+      )}
     </li>
   );
 }
 
-function ElencoCarte({ titolo, parole, mazzo, aperto }: { titolo: string; parole: string[]; mazzo: readonly Carta[]; aperto?: boolean }) {
+/** Correzione a fine turno: dove può andare una carta, e cosa fare quando la si sposta. */
+interface SpostaCarta {
+  destinazioni: { esito: EsitoCarta; nome: string }[];
+  su: (parola: string, esito: EsitoCarta) => void;
+}
+
+function ElencoCarte({ titolo, parole, mazzo, aperto, sposta }: { titolo: string; parole: string[]; mazzo: readonly Carta[]; aperto?: boolean; sposta?: SpostaCarta }) {
   const t = usaT(dizionari);
   return (
     <details className="accordion" open={aperto}>
@@ -215,7 +241,7 @@ function ElencoCarte({ titolo, parole, mazzo, aperto }: { titolo: string; parole
         ) : (
           <ul className="parole">
             {parole.map((p, i) => (
-              <VoceCarta key={i} parola={p} mazzo={mazzo} />
+              <VoceCarta key={i} parola={p} mazzo={mazzo} sposta={sposta} />
             ))}
           </ul>
         )}
@@ -224,13 +250,25 @@ function ElencoCarte({ titolo, parole, mazzo, aperto }: { titolo: string; parole
   );
 }
 
-function RiepilogoCarte({ turno, mazzo }: { turno: Turno; mazzo: readonly Carta[] }) {
+/**
+ * Le carte del turno in tre liste. Con `onSposta` (solo a fine turno, per correggere un errore di chi controllava)
+ * ogni carta si può spostare nelle altre due liste.
+ */
+function RiepilogoCarte({ turno, mazzo, onSposta }: { turno: Turno; mazzo: readonly Carta[]; onSposta?: (parola: string, da: EsitoCarta, a: EsitoCarta) => void }) {
   const t = usaT(dizionari);
+  const nomi: Record<EsitoCarta, string> = { corretta: t("indovinate"), errore: t("vietataDetta"), saltata: t("passate") };
+  const sposta = (da: EsitoCarta): SpostaCarta | undefined =>
+    onSposta
+      ? {
+          destinazioni: (["corretta", "errore", "saltata"] as const).filter((e) => e !== da).map((e) => ({ esito: e, nome: nomi[e] })),
+          su: (parola, a) => onSposta(parola, da, a),
+        }
+      : undefined;
   return (
     <div className="riepilogo-carte">
-      <ElencoCarte titolo={t("indovinate")} parole={turno.corrette} mazzo={mazzo} />
-      <ElencoCarte titolo={t("vietataDetta")} parole={turno.errori} mazzo={mazzo} />
-      <ElencoCarte titolo={t("passate")} parole={turno.saltate} mazzo={mazzo} />
+      <ElencoCarte titolo={t("indovinate")} parole={turno.corrette} mazzo={mazzo} sposta={sposta("corretta")} />
+      <ElencoCarte titolo={t("vietataDetta")} parole={turno.errori} mazzo={mazzo} sposta={sposta("errore")} />
+      <ElencoCarte titolo={t("passate")} parole={turno.saltate} mazzo={mazzo} sposta={sposta("saltata")} />
     </div>
   );
 }
@@ -398,7 +436,7 @@ function Configurazione({
     >
       <CampoTesto label={t("primaSquadra")} maxLength={MAX_CARATTERI_NOME} value={a} onChange={setA} />
       <CampoTesto label={t("secondaSquadra")} maxLength={MAX_CARATTERI_NOME} value={b} onChange={setB} />
-      <Selettore etichetta={t("turniPerSquadra")} valore={turni} min={1} max={20} passo={1} onCambia={setTurni} />
+      <Selettore etichetta={t("turniPerSquadra")} valore={turni} min={1} max={10} passo={1} onCambia={setTurni} />
       <Selettore etichetta={t("secondiPerTurno")} valore={secondi} min={10} max={180} passo={5} onCambia={setSecondi} />
       <button className="btn primario" type="submit">
         {t("inizia")}

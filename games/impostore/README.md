@@ -81,6 +81,10 @@ data/<lingua>/parole.json   categorie: nome da mostrare e parole (it, en)
 
 Le «carte» di Impostore sono le parole, raggruppate per categoria in `data/<lingua>/parole.json` (oggi `it` e `en`). Non serve toccare il codice, tranne che per aggiungere una lingua.
 
+Nel form si può scegliere **«Casuale (tra tutte)»**: la categoria si pesca fra tutte all'avvio della partita, con il seme della partita (stesso seme, stessa categoria), e resta quella per tutta la partita.
+
+I **nomi dei giocatori** dell'ultima partita restano scritti nel form quando si torna alla configurazione (salvati sul telefono).
+
 ```json
 "animali": {
   "nome": "Animali",

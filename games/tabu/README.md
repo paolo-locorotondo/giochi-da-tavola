@@ -13,7 +13,7 @@ Gioco a squadre con un solo telefono. Servono **almeno 4 persone**, divise in du
 5. Allo scadere del tempo si sommano i punti e tocca all'altra squadra.
 6. Dopo i turni scelti vince la squadra con più punti.
 
-Le carte sono **originali** (140 parole in italiano, 122 in inglese): non sono quelle del gioco commerciale.
+Le carte sono **originali** (400 parole in italiano, 400 in inglese): non sono quelle del gioco commerciale. Il mazzo non ricomincia: una carta non torna mai nella stessa partita.
 
 ## Modalità di gioco
 
@@ -38,6 +38,9 @@ Passi dettagliati, firewall e problemi comuni: [provare-in-locale.md](../../docs
 
 - Con l'audio acceso (ingranaggio → Audio, spento di default): suoni diversi per Indovinata, Vietata detta e Passa, e un segnale a fine turno.
 - «Torna indietro» annulla l'ultima carta e la rimette in gioco; il tempo continua a scorrere; senza carte da annullare il pulsante lo dice.
+- A tempo scaduto la carta aperta conta come **passata**: il turno dopo parte dalla carta successiva, senza riproporre quella appena scaduta.
+- A fine turno ogni carta del riepilogo (indovinate, vietata detta, passate) si può **spostare** nelle altre liste con «Sposta in …»: il punteggio si ricalcola. Serve quando chi controllava si accorge di un errore.
+- Il massimo di turni impostabili è 10 a squadra.
 - Il timer scade e compare il riepilogo; il punteggio va alla squadra giusta.
 - Refresh a metà turno: il turno continua con il tempo rimasto (non riparte da capo) e le parole già fatte; se nel frattempo il tempo è finito compare subito il riepilogo. Il gesto «trascina giù per ricaricare» non c'è.
 - Le squadre si alternano e la partita finisce dopo i turni scelti.

@@ -30,6 +30,8 @@ export const en: Dizionario<typeof it> = {
   indovinate: "Guessed",
   vietataDetta: "Forbidden said",
   passate: "Skipped",
+  spostaIn: "Move to «{lista}»",
+  correggiAiuto: "Tapped by mistake? Move a card to the right list: the score updates.",
   nessuna: "None.",
   secondi: "{n}s",
   nonDire: "Don't say:",

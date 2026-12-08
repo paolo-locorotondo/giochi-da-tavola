@@ -1,6 +1,7 @@
 import it from "../data/it/parole.json";
 import en from "../data/en/parole.json";
 import type { Lingua } from "@gdt/i18n";
+import { creaRng } from "@gdt/engine";
 
 /**
  * Versione dei dati, da inserire nel codice partita (0..30). Unica per tutte le lingue.
@@ -34,4 +35,13 @@ export function paroleDi(categoria: Categoria, lingua: Lingua): readonly string[
 /** Nome della categoria come si legge nell'interfaccia (campo «nome» del file dati). */
 export function nomeCategoria(categoria: Categoria, lingua: Lingua): string {
   return dati[lingua][categoria].nome;
+}
+
+/**
+ * Pesca una categoria fra tutte, in modo riproducibile dal seme della partita: stesso seme, stessa categoria.
+ * Usata quando nel form si sceglie «Casuale». Pura.
+ */
+export function categoriaCasuale(seme: number, elenco: readonly Categoria[] = categorie): Categoria {
+  const n = elenco.length;
+  return elenco[Math.floor(creaRng(seme).next() * n)]!;
 }

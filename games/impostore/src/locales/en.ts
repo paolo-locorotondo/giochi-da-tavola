@@ -32,6 +32,7 @@ export const en: Dizionario<typeof it> = {
   numImpostori: "Number of impostors",
   consigliato: "{n} (recommended)",
   categoria: "Category",
+  categoriaCasuale: "Random (from all)",
   inizia: "Start",
   parolaLabel: "Word",
   conferma: "Confirm",

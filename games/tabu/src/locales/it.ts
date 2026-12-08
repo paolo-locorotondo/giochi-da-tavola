@@ -27,6 +27,8 @@ export const it = {
   indovinate: "Indovinate",
   vietataDetta: "Vietata detta",
   passate: "Passate",
+  spostaIn: "Sposta in «{lista}»",
+  correggiAiuto: "Hai sbagliato a toccare? Sposta una carta nella lista giusta: il punteggio si aggiorna.",
   nessuna: "Nessuna.",
   secondi: "{n}s",
   nonDire: "Non dire:",
