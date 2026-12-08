@@ -9,9 +9,10 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
-- Tabù: le carte non tornano più durante la partita (il mazzo non ricomincia). Ci sono 400 carte in italiano e 400 in inglese, e il massimo di turni è 10 a squadra.
+- Tabù: le carte non tornano più durante la partita (il mazzo non ricomincia). Ci sono 569 carte in italiano e 587 in inglese, e il massimo di turni è 10 a squadra.
 - Tabù: a tempo scaduto la carta aperta conta come passata, così la squadra successiva non riparte dalla stessa carta.
 - Tabù: a fine turno si tocca una parola del riepilogo e un modale chiede in quale lista spostarla (indovinate, vietata detta, passate); il punteggio si aggiorna. Le tre liste sono aperte a fine turno.
+- Impostore: più parole in ogni categoria, in italiano e in inglese (da circa 90 a 230 per categoria).
 - Impostore: nel form si può scegliere «Casuale (tra tutte)» come categoria.
 - Impostore: i nomi dell'ultima partita restano scritti nel form quando si torna alla configurazione.
 

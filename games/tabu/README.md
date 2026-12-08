@@ -13,7 +13,7 @@ Gioco a squadre con un solo telefono. Servono **almeno 4 persone**, divise in du
 5. Allo scadere del tempo si sommano i punti e tocca all'altra squadra.
 6. Dopo i turni scelti vince la squadra con più punti.
 
-Le carte sono **originali** (400 parole in italiano, 400 in inglese): non sono quelle del gioco commerciale. Il mazzo non ricomincia: una carta non torna mai nella stessa partita.
+Le carte sono **originali** (569 parole in italiano, 587 in inglese): non sono quelle del gioco commerciale. Il mazzo non ricomincia: una carta non torna mai nella stessa partita.
 
 ## Modalità di gioco
 

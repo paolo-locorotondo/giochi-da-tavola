@@ -8,7 +8,7 @@ import { creaRng } from "@gdt/engine";
  * Va incrementata a ogni modifica dei file `data/<lingua>/parole.json` che cambi l'ordine o il contenuto
  * delle categorie: altrimenti due telefoni con elenchi diversi darebbero parole diverse.
  */
-export const VERSIONE_DATI = 2;
+export const VERSIONE_DATI = 3;
 
 /** Massimo di caratteri di una parola: è anche il limite del campo in cui l'impostore scoperto prova a indovinarla. */
 export const MAX_CARATTERI_PAROLA = 40;
