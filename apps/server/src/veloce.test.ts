@@ -275,7 +275,7 @@ describe("stanze veloci sul server", () => {
     expect(() => comando(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "tb", { comando: "apriAdesso" }, 0)).toThrow("soloHostSala");
     expect(comando(a.stanza.sala!, GIOCHI_ONLINE.impostore!.veloce!, "ta", { comando: "apriAdesso" }, 0).t).toBe("avvia");
     avviaSala(a.stanza);
-    expect(a.stanza.stato.config).toEqual({ numImpostori: 1, categoria: "animali", lingua: "en", votiVisibili: true, indiziScritti: true });
+    expect(a.stanza.stato.config).toEqual({ numImpostori: 1, impostoriAuto: true, categoria: "animali", lingua: "en", votiVisibili: true, indiziScritti: true });
     expect(a.stanza.stato.nomi).toEqual(["Anna", "Bruno", "Carla", "Dario", "Elena"]);
     const v = vistaDi(a.stanza, "tc");
     expect(v.fase).toBe("carte");

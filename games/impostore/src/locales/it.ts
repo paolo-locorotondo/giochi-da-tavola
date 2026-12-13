@@ -107,7 +107,12 @@ export const it = {
   oppureCrea: "oppure crea una nuova partita",
 
   // Online: partita veloce
-  impostoriAutomatici: "Gli impostori si scelgono da soli in base a quanti giocatori partono: 1 fino a 6, 2 da 7 a 10.",
+  impostoriAutomatici: "Con «Automatico» gli impostori seguono quanti giocatori partono: 1 fino a 6, 2 da 7 a 10. Se ne scegli di più, non superano il massimo per chi parte.",
+  impostoriAutomatico: "Automatico",
+  riepilogoImpostori: { one: "{n} impostore", other: "{n} impostori" },
+  riepilogoImpostoriAuto: "impostori automatici",
+  riepilogoCategoria: "categoria: {nome}",
+  tentativoDi: "Ha provato a indovinare: «{testo}»",
   riepilogoParole: "parole in {lingua}",
   riepilogoIndizi: "indizi scritti",
 

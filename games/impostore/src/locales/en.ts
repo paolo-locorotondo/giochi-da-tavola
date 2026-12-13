@@ -106,7 +106,12 @@ export const en: Dizionario<typeof it> = {
   oppureCrea: "or create a new game",
 
   // Online: quick match
-  impostoriAutomatici: "The impostors are chosen automatically from the number of players who start: 1 up to 6, 2 from 7 to 10.",
+  impostoriAutomatici: "With \"Automatic\" the impostors follow how many players start: 1 up to 6, 2 from 7 to 10. If you pick more, they never exceed the maximum for those who start.",
+  impostoriAutomatico: "Automatic",
+  riepilogoImpostori: { one: "{n} impostor", other: "{n} impostors" },
+  riepilogoImpostoriAuto: "automatic impostors",
+  riepilogoCategoria: "category: {nome}",
+  tentativoDi: "Tried to guess: \"{testo}\"",
   riepilogoParole: "words in {lingua}",
   riepilogoIndizi: "written clues",
 

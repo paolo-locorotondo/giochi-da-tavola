@@ -33,13 +33,13 @@ Come funzionano stanze, token e sicurezza: [architettura-tecnica.md](../../docs/
 
 ### Partita veloce (ognuno col suo telefono, senza scrivere i nomi)
 
-Dalla schermata di creazione online, «Partita veloce»: ognuno scrive solo il suo nome. Se c'è già una stanza aperta di Impostore con posti liberi se ne vede la scheda («Stanza di Anna · 1 posto su 5 · Cibi · parole in Italiano») e si tocca «Entra nella stanza»; altrimenti chi tocca sceglie e apre la sua: **quanti giocatori** (da 3 a 10), **lingua e categoria delle parole**, **voti in diretta**, **indizi scritti** e il **tempo d'attesa** (1, 2, 3 o 5 minuti), e ne diventa l'organizzatore. Chi entra accetta le impostazioni.
+Dalla schermata di creazione online, «Partita veloce»: ognuno scrive solo il suo nome. Se c'è già una stanza aperta di Impostore con posti liberi se ne vede la scheda («Stanza di Anna · 1 posto su 5 · Cibi · parole in Italiano») e si tocca «Entra nella stanza»; altrimenti chi tocca sceglie e apre la sua: **quanti giocatori** (da 3 a 10), **lingua e categoria delle parole** (anche «Casuale (tra tutte)»), **numero di impostori** (o «Automatico»), **voti in diretta**, **indizi scritti** e il **tempo d'attesa** (1, 2, 3 o 5 minuti), e ne diventa l'organizzatore. Chi entra accetta le impostazioni.
 
 Nella sala d'attesa tutti vedono chi c'è e il tempo che resta. La partita parte da sola a stanza piena; l'organizzatore può aprire prima («Apri adesso con 4 giocatori») con almeno 3. Scaduto il tempo con almeno 3 giocatori parte un avviso di 10 secondi («Apri adesso» / «Continua ad aspettare»); con meno di 3 l'organizzatore sceglie «Aspetta ancora» o «Chiudi la stanza», e dopo 60 secondi senza risposta la stanza si chiude. Se l'organizzatore esce lo diventa il giocatore arrivato dopo di lui. Un telefono scollegato tiene il posto 30 secondi. Ognuno entra già con il nome scritto: non c'è la scelta «Tocca il tuo nome».
 
-- **Gli impostori non si scelgono**: sono quelli consigliati per i giocatori che partono davvero (1 fino a 6, 2 da 7 a 10; `configVeloce(config, n)` in `src/online/gioco.ts`, che ignora un `numImpostori` mandato dalla rete). Se l'organizzatore apre prima del tempo con meno persone, restano in proporzione.
+- **Impostori**: «Automatico» (quelli consigliati per i giocatori che partono davvero: 1 fino a 6, 2 da 7 a 10) oppure un numero scelto; `configVeloce(config, n)` in `src/online/gioco.ts` lo limita al massimo consentito per chi parte. Le impostazioni sono le stesse della modalità con un solo telefono e della stanza con codice.
 - Dichiarazione in `src/online/modulo.ts`: `veloce: { posti: intervalloPosti(3, 10), anticipato: true, configVeloce }`; le impostazioni scelte all'apertura sono in `src/ui/online/ImpostazioniVeloce.tsx`.
-- Finita la partita, «Nuova partita (stessa sala)» funziona come nelle stanze normali (stessi giocatori, categoria cambiabile, il numero di impostori resta quello deciso all'avvio).
+- Finita la partita, «Nuova partita (stessa sala)» funziona come nelle stanze normali (stessi giocatori, categoria cambiabile, il numero di impostori resta quello scelto all'apertura).
 - Test: `src/online/regole.test.ts` (`configVeloce`), `apps/server/src/veloce.test.ts` (sala, apertura anticipata, uscita) ed e2e `apps/web/e2e/impostore-veloce.spec.ts` (tre telefoni, due temi).
 
 ## Provarlo

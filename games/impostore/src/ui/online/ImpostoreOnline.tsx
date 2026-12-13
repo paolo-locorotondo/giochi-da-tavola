@@ -122,7 +122,10 @@ export function ImpostoreOnline({ codiceIniziale, onLocale }: { codiceIniziale: 
 /** Il riepilogo delle impostazioni, per la sala d'attesa e l'anteprima della partita veloce. */
 const riepilogoConfig = (t: Traduttore<typeof dizionari.it>) => (config: unknown) => {
   const cfg = config as ConfigOnline;
-  return [nomeCategoria(cfg.categoria, cfg.lingua), t("riepilogoParole", { lingua: NOME_LINGUA[cfg.lingua] }), cfg.indiziScritti ? t("riepilogoIndizi") : ""]
+  return [
+    cfg.categoria === "casuale" ? t("categoriaCasuale") : nomeCategoria(cfg.categoria, cfg.lingua),
+    cfg.numImpostori && !cfg.impostoriAuto ? t("riepilogoImpostori", { n: cfg.numImpostori }) : t("riepilogoImpostoriAuto"),
+    t("riepilogoParole", { lingua: NOME_LINGUA[cfg.lingua] }), cfg.indiziScritti ? t("riepilogoIndizi") : ""]
     .filter(Boolean)
     .join(" · ");
 };
@@ -156,6 +159,18 @@ function Testata({ c, v }: { c: Collegamento; v: Vista }) {
             <CopiaLink link={link} />
           </div>
           <QrInvito link={link} />
+          <p className="muted">
+            {t("categoria")}:{" "}
+            <strong>
+              {v.categoriaInUso
+                ? nomeCategoria(v.categoriaInUso, v.config.lingua)
+                : v.config.categoria === "casuale"
+                  ? t("categoriaCasuale")
+                  : nomeCategoria(v.config.categoria, v.config.lingua)}
+            </strong>
+            {" · "}
+            {t("numImpostori")}: <strong>{v.fase === "sala" ? t("impostoriAutomatico") : v.numImpostori}</strong>
+          </p>
           <ul className="chip-elenco" aria-label={t("giocatoriNellaStanza")}>
             {v.nomi.map((n) => (
               <li key={n.posto} className={`chip${n.collegato ? "" : " assente"}`}>
@@ -254,7 +269,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
   const [lingua, setLingua] = useState<Lingua>(linguaApp);
   const [testo, setTesto] = useState("");
   const [scelta, setScelta] = useState<number | null>(null);
-  const [categoria, setCategoria] = useState<Categoria>("cibi");
+  const [categoria, setCategoria] = useState<Categoria | "casuale">("casuale");
   const [votiVisibili, setVotiVisibili] = useState(true);
   const [indiziScritti, setIndiziScritti] = useState(true);
 
@@ -305,6 +320,9 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
             </option>
           ))}
         </select>
+        <span className="suggerimento">
+          {nomi.length < 3 ? t("consiglioAssente") : t("consiglio", { giocatori: nomi.length, consigliati, massimi })}
+        </span>
       </label>
       <label className="campo">
         {t("linguaParole")}
@@ -318,7 +336,8 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
       </label>
       <label className="campo">
         {t("categoria")}
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)}>
+        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria | "casuale")}>
+          <option value="casuale">{t("categoriaCasuale")}</option>
           {categorie.map((k) => (
             <option key={k} value={k}>
               {nomeCategoria(k, lingua)}
@@ -801,12 +820,13 @@ function Tentativo({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number
 function ProssimaPartita({ c, v }: { c: Collegamento; v: Vista }) {
   const t = usaT(dizionari);
   const lingua = usaLingua();
-  const [categoria, setCategoria] = useState<Categoria>(v.config.categoria);
+  const [categoria, setCategoria] = useState<Categoria | "casuale">(v.config.categoria);
   return (
     <div className="prossima-partita">
       <label className="campo">
         {t("categoriaProssima")}
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria)}>
+        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria | "casuale")}>
+          <option value="casuale">{t("categoriaCasuale")}</option>
           {categorie.map((k) => (
             <option key={k} value={k}>
               {nomeCategoria(k, lingua)}
@@ -838,6 +858,11 @@ function Fine({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number | nu
       </p>
       <p className="muted">{t("impostoriElenco", { nomi: f.impostori.map(nome).join(", ") })}</p>
       {f.eliminato !== null && <p className="muted">{t("eliminato", { nome: nome(f.eliminato) })}</p>}
+      {f.tentativo && (
+        <p className="muted">
+          <Ricco testo={t("tentativoDi", { testo: g(f.tentativo) })} />
+        </p>
+      )}
       {e && (
         <p className="muted">
           {f.eliminato === null ? `${t("pareggioNessuno")} ` : ""}
@@ -848,6 +873,14 @@ function Fine({ c, v, nome }: { c: Collegamento; v: Vista; nome: (p: number | nu
               .join(", "),
           })}
         </p>
+      )}
+      {v.indizi && v.indizi.scritti.length > 0 && (
+        <details className="accordion">
+          <summary>{t("indiziDati")}</summary>
+          <div className="accordion-corpo">
+            <ElencoIndizi v={v} nome={nome} />
+          </div>
+        </details>
       )}
       {v.host ? (
         <ProssimaPartita c={c} v={v} />

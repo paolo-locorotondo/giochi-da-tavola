@@ -3,7 +3,7 @@ import { ErroreGioco } from "../errori";
 import { MAX_CARATTERI_NOME, limitaTesto, type Giocatore } from "@gdt/engine";
 import { carta, creaPartita, eImpostore, impostoriConsigliati, impostoriMassimi, verificaTentativo, type Carta, type Partita } from "../logic/partita";
 import { vincitore, type Vincitore } from "../logic/fasi";
-import { paroleDi, categorie, lingueParole, type Categoria } from "../parole";
+import { paroleDi, categorie, categoriaCasuale, lingueParole, type Categoria } from "../parole";
 
 /**
  * Impostore con un telefono per giocatore. Modulo puro: lo usa il server, che tiene lo stato
@@ -14,7 +14,10 @@ export type FaseOnline = "sala" | "carte" | "indizi" | "voto" | "tentativo" | "f
 
 export interface ConfigOnline {
   numImpostori: number;
-  categoria: Categoria;
+  /** true = gli impostori seguono quanti giocatori partono (partita veloce: si ricalcolano all'avvio). */
+  impostoriAuto?: boolean;
+  /** Una categoria, oppure «casuale»: se ne pesca una a ogni avvio (vedi `categoriaInUso`). */
+  categoria: Categoria | "casuale";
   /** Lingua delle parole, scelta da chi crea la partita: tutti vedono le stesse parole qualunque sia la lingua della loro interfaccia. */
   lingua: Lingua;
   /** true = contatori dei voti in diretta; false = si rivelano a voto chiuso. */
@@ -56,6 +59,10 @@ export interface StatoOnline {
   ultimoEsito: EsitoRound | null;
   eliminato: number | null;
   indovinato: boolean;
+  /** Categoria della partita in corso (quella pescata, se la scelta è «casuale»); null in sala. */
+  categoriaInUso: Categoria | null;
+  /** Cosa ha scritto l'impostore scoperto per indovinare la parola; null se non ha tentato. */
+  tentativo: string | null;
   /** Parole già uscite in questa stanza, per non ripeterle. */
   usate: string[];
   seme: number;
@@ -71,29 +78,33 @@ export type AzioneOnline =
   | { tipo: "vota"; chi: number; posto: number }
   | { tipo: "tenta"; testo: string }
   /** Nuova partita nella stessa sala; `categoria` (facoltativa) cambia la categoria delle parole. */
-  | { tipo: "nuova"; categoria?: Categoria };
+  | { tipo: "nuova"; categoria?: Categoria | "casuale" };
 
 /** Partita veloce: da 3 a 10 giocatori (si può aprire con la sala parziale, dal minimo). */
 export const POSTI_VELOCE = { min: 3, max: 10 } as const;
 
 /**
  * Impostazioni scelte da chi apre una stanza veloce (arrivano dalla rete: si controllano campo per
- * campo; i campi assenti hanno il valore di base). Gli impostori non si scelgono: sono quelli
+ * campo; i campi assenti hanno il valore di base). Gli impostori, se non scelti, sono quelli
  * consigliati per il numero di giocatori che partono (`giocatori`), così con la sala aperta
- * prima del tempo restano in proporzione.
+ * prima del tempo restano in proporzione; se scelti, non superano il massimo per quanti partono.
  */
 export function configVeloce(grezza: unknown, giocatori: number): ConfigOnline {
   const c = (typeof grezza === "object" && grezza !== null && !Array.isArray(grezza) ? grezza : {}) as Record<string, unknown>;
-  const categoria = c.categoria === undefined ? categorie[0]! : c.categoria;
-  if (typeof categoria !== "string" || !categorie.includes(categoria as Categoria)) throw new ErroreGioco("categoriaNonValida");
+  const categoria = c.categoria === undefined ? "casuale" : c.categoria;
+  if (typeof categoria !== "string" || (categoria !== "casuale" && !categorie.includes(categoria as Categoria))) throw new ErroreGioco("categoriaNonValida");
   const lingua = c.lingua === undefined ? "it" : c.lingua;
   if (typeof lingua !== "string" || !lingueParole.includes(lingua as Lingua)) throw new ErroreGioco("linguaNonValida");
   const votiVisibili = c.votiVisibili === undefined ? true : c.votiVisibili;
   const indiziScritti = c.indiziScritti === undefined ? false : c.indiziScritti;
   if (typeof votiVisibili !== "boolean" || typeof indiziScritti !== "boolean") throw new ErroreGioco("configNonValida");
+  // `impostoriAuto` lo scrive questa stessa funzione: la config passa di qui due volte (apertura e avvio).
+  const scelti = c.impostoriAuto === true ? undefined : (c.numImpostori ?? undefined);
+  if (scelti !== undefined && (typeof scelti !== "number" || !Number.isInteger(scelti) || scelti < 1)) throw new ErroreGioco("configNonValida");
   return {
-    numImpostori: impostoriConsigliati(giocatori),
-    categoria: categoria as Categoria,
+    numImpostori: scelti === undefined ? impostoriConsigliati(giocatori) : Math.min(scelti, impostoriMassimi(giocatori)),
+    ...(scelti === undefined ? { impostoriAuto: true } : {}),
+    categoria: categoria as Categoria | "casuale",
     lingua: lingua as Lingua,
     votiVisibili,
     indiziScritti,
@@ -106,7 +117,7 @@ export function nuovoStato(nomi: string[], config: ConfigOnline): StatoOnline {
     throw new ErroreGioco("nomiUguali");
   }
   if (puliti.length < 3) throw new ErroreGioco("pochiGiocatori");
-  if (!categorie.includes(config.categoria)) throw new ErroreGioco("categoriaNonValida");
+  if (config.categoria !== "casuale" && !categorie.includes(config.categoria)) throw new ErroreGioco("categoriaNonValida");
   if (!lingueParole.includes(config.lingua)) throw new ErroreGioco("linguaNonValida");
   if (config.numImpostori < 1 || config.numImpostori > impostoriMassimi(puliti.length)) {
     throw new ErroreGioco("troppiImpostori", impostoriMassimi(puliti.length));
@@ -125,6 +136,8 @@ export function nuovoStato(nomi: string[], config: ConfigOnline): StatoOnline {
     ultimoEsito: null,
     eliminato: null,
     indovinato: false,
+    categoriaInUso: null,
+    tentativo: null,
     usate: [],
     seme: 0,
   };
@@ -188,8 +201,10 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
         throw new ErroreGioco("troppiImpostori", impostoriMassimi(inGioco.length));
       }
       const giocatori: Giocatore[] = inGioco.map((p) => ({ posto: p, nome: s.nomi[p - 1] as string }));
+      // «Casuale»: si pesca una categoria all'avvio e resta quella per tutta la partita.
+      const categoriaInUso = s.config.categoria === "casuale" ? categoriaCasuale(a.seme) : s.config.categoria;
       const partita = creaPartita(
-        { giocatori, numImpostori: s.config.numImpostori, parole: paroleDi(s.config.categoria, s.config.lingua), escluse: s.usate },
+        { giocatori, numImpostori: s.config.numImpostori, parole: paroleDi(categoriaInUso, s.config.lingua), escluse: s.usate },
         a.seme,
       );
       return {
@@ -204,6 +219,8 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
         ultimoEsito: null,
         eliminato: null,
         indovinato: false,
+        categoriaInUso,
+        tentativo: null,
         usate: [...s.usate, partita.parola].slice(-30),
         seme: a.seme,
       };
@@ -245,13 +262,13 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
 
     case "tenta": {
       if (s.fase !== "tentativo" || !s.partita) throw new ErroreGioco("nessunTentativo");
-      return { ...s, fase: "fine", indovinato: verificaTentativo(s.partita, a.testo) };
+      return { ...s, fase: "fine", indovinato: verificaTentativo(s.partita, a.testo), tentativo: a.testo.trim().slice(0, 100) };
     }
 
     case "nuova":
       if (s.fase !== "fine") throw new ErroreGioco("nonFinita");
-      if (a.categoria !== undefined && !categorie.includes(a.categoria)) throw new ErroreGioco("categoriaNonValida");
-      return { ...s, config: a.categoria !== undefined ? { ...s.config, categoria: a.categoria } : s.config, fase: "sala", partita: null, inGioco: [], viste: [], voti: {}, indizi: [], candidati: null, ultimoEsito: null, eliminato: null, indovinato: false };
+      if (a.categoria !== undefined && a.categoria !== "casuale" && !categorie.includes(a.categoria)) throw new ErroreGioco("categoriaNonValida");
+      return { ...s, config: a.categoria !== undefined ? { ...s.config, categoria: a.categoria } : s.config, fase: "sala", partita: null, inGioco: [], viste: [], voti: {}, indizi: [], candidati: null, ultimoEsito: null, eliminato: null, indovinato: false, categoriaInUso: null, tentativo: null };
   }
 }
 
@@ -288,11 +305,17 @@ export interface Fine {
   eliminato: number | null;
   scoperto: boolean;
   vincitore: Vincitore;
+  /** Cosa ha scritto l'impostore scoperto per indovinare; null se non ha tentato. */
+  tentativo: string | null;
 }
 
 export interface Vista {
   fase: FaseOnline;
   config: ConfigOnline;
+  /** Categoria della partita in corso (quella pescata, se casuale); null in sala. */
+  categoriaInUso: Categoria | null;
+  /** Quanti impostori ci sono (quelli della partita in corso, o quelli previsti dalle impostazioni). */
+  numImpostori: number;
   /** Il mio posto; null se non ho ancora scelto il nome. */
   io: number | null;
   host: boolean;
@@ -355,12 +378,15 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
       eliminato: s.eliminato,
       scoperto,
       vincitore: vincitore(scoperto, s.indovinato),
+      tentativo: s.tentativo,
     };
   }
 
   return {
     fase: s.fase,
     config: s.config,
+    categoriaInUso: s.categoriaInUso,
+    numImpostori: p ? p.impostori.length : s.config.numImpostori,
     io: posto,
     host,
     nomi: s.nomi.map((nome, i) => ({

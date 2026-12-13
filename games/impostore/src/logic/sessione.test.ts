@@ -60,6 +60,7 @@ describe("sessione di Impostore", () => {
     let s = riduci(distribuisci(avviata()), { tipo: "indiziFatti" });
     s = riduci(s, { tipo: "elimina", posto: s.partita!.impostori[0]! });
     s = riduci(s, { tipo: "tenta", testo: "parola sbagliata" });
+    expect(s.tentativo).toBe("parola sbagliata");
     expect(esitoSessione(s)).toEqual({ scoperto: true, vincitore: "civili" });
   });
 

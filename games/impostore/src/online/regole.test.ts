@@ -579,13 +579,27 @@ describe("tipi", () => {
 
 describe("partita veloce: configVeloce", () => {
   it("assente = impostazioni di base; gli impostori seguono i giocatori che partono", () => {
-    expect(configVeloce(undefined, 3)).toEqual({ numImpostori: 1, categoria: "cibi", lingua: "it", votiVisibili: true, indiziScritti: false });
+    expect(configVeloce(undefined, 3)).toEqual({ numImpostori: 1, impostoriAuto: true, categoria: "casuale", lingua: "it", votiVisibili: true, indiziScritti: false });
     expect(configVeloce({}, 6).numImpostori).toBe(1);
     expect(configVeloce({}, 7).numImpostori).toBe(2);
     expect(configVeloce({}, 10).numImpostori).toBe(2);
   });
-  it("il numero di impostori che arriva dalla rete è ignorato", () => {
+  it("gli impostori scelti valgono, ma non superano il massimo per chi parte", () => {
+    expect(configVeloce({ numImpostori: 2 }, 7).numImpostori).toBe(2);
     expect(configVeloce({ numImpostori: 9 }, 4).numImpostori).toBe(1);
+    // Passata due volte (apertura con 10 posti, avvio con 5): l'automatico si ricalcola.
+    expect(configVeloce(configVeloce({}, 10), 5).numImpostori).toBe(1);
+    expect(configVeloce(configVeloce({ numImpostori: 2 }, 10), 5).numImpostori).toBe(2);
+    expect(() => configVeloce({ numImpostori: "2" }, 4)).toThrow("configNonValida");
+    expect(() => configVeloce({ numImpostori: 0 }, 4)).toThrow("configNonValida");
+  });
+  it("la categoria può essere «casuale»: se ne pesca una all'avvio", () => {
+    const cfgC = configVeloce({ categoria: "casuale" }, 3);
+    expect(cfgC.categoria).toBe("casuale");
+    const s = applica(applica(nuovoStato(nomi, cfgC), { tipo: "occupa", posto: 1 }), { tipo: "occupa", posto: 2 });
+    const pronto = applica(applica(s, { tipo: "occupa", posto: 3 }), { tipo: "avvia", seme: 7 });
+    expect(pronto.categoriaInUso).not.toBeNull();
+    expect(pronto.categoriaInUso).not.toBe("casuale");
   });
   it("controlla categoria, lingua e interruttori", () => {
     expect(() => configVeloce({ categoria: "boh" }, 3)).toThrow("categoriaNonValida");
@@ -601,5 +615,20 @@ describe("partita veloce: configVeloce", () => {
       const nomiN = Array.from({ length: n }, (_, i) => `G${i + 1}`);
       expect(() => nuovoStato(nomiN, configVeloce({}, n))).not.toThrow();
     }
+  });
+});
+
+describe("fine partita: tentativo dell'impostore", () => {
+  it("la vista finale riporta cosa ha scritto l'impostore scoperto", () => {
+    let s = aVoto();
+    s = votaTutti(s, impostore(s), civile(s));
+    expect(s.fase).toBe("tentativo");
+    s = applica(s, { tipo: "tenta", testo: "  pizza  " });
+    expect(vistaPer(s, 1, false).fine?.tentativo).toBe("pizza");
+  });
+  it("senza tentativo resta null", () => {
+    let s = aVoto();
+    s = votaTutti(s, civile(s), impostore(s));
+    expect(vistaPer(s, 1, false).fine?.tentativo).toBeNull();
   });
 });

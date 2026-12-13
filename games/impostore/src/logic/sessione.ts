@@ -15,6 +15,8 @@ export interface Sessione {
   cartaMostrata: boolean;
   eliminato: number | null;
   indovinato: boolean;
+  /** Cosa ha scritto l'impostore scoperto per indovinare; null se non ha tentato. */
+  tentativo: string | null;
 }
 
 export type Azione =
@@ -41,6 +43,7 @@ export function sessioneIniziale(): Sessione {
     cartaMostrata: false,
     eliminato: null,
     indovinato: false,
+    tentativo: null,
   };
 }
 
@@ -92,6 +95,7 @@ export function riduci(s: Sessione, a: Azione): Sessione {
         ...s,
         macchina: s.macchina.invia("tentativoEseguito"),
         indovinato: verificaTentativo(p, a.testo),
+        tentativo: a.testo.trim().slice(0, 100),
       };
     }
 

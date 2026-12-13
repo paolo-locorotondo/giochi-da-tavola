@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState, type FormEvent } from "react";
 import { CampoTesto, ContoRighe } from "@gdt/collegamento";
 import { suonoFine } from "../suoni";
-import { usaLingua, usaT } from "@gdt/i18n";
+import { NOME_LINGUA, usaLingua, usaT, type Lingua } from "@gdt/i18n";
 import { dizionari } from "../locales";
 import { testoProblema } from "../errori-ui";
 import { g, Ricco } from "./Ricco";
@@ -10,20 +10,21 @@ import { carta, impostoriConsigliati, impostoriMassimi, type Partita } from "../
 import { fasiImpostore, nuovaMacchinaImpostore, type EventoImpostore, type FaseImpostore } from "../logic/fasi";
 import { esitoSessione, riduci, sessioneIniziale, type Sessione } from "../logic/sessione";
 import { MAX_GIOCATORI, validaConfigurazione } from "../logic/validazione";
-import { MAX_CARATTERI_PAROLA, categoriaCasuale, categorie, nomeCategoria, paroleDi, type Categoria } from "../parole";
+import { MAX_CARATTERI_PAROLA, categoriaCasuale, categorie, lingueParole, nomeCategoria, paroleDi, type Categoria } from "../parole";
 import { chiaveRecenti, leggiRecenti, ricordaParola } from "./recenti";
 import "./impostore.css";
 
 const CHIAVE = "gdt-impostore-locale";
 
 /** La macchina a stati ha funzioni: si salva solo la storia delle fasi e la si rigioca al caricamento. */
-function caricaSessione(): { sessione: Sessione; categoria: Categoria } {
+function caricaSessione(): { sessione: Sessione; categoria: Categoria; lingua: Lingua | null } {
   try {
     const raw = localStorage.getItem(CHIAVE);
     if (raw) {
-      const { macchina: _scartata, storia, categoria, ...resto } = JSON.parse(raw) as Sessione & {
+      const { macchina: _scartata, storia, categoria, lingua, ...resto } = JSON.parse(raw) as Sessione & {
         storia: FaseImpostore[];
         categoria: Categoria;
+        lingua?: Lingua;
         macchina?: unknown;
       };
       let macchina = nuovaMacchinaImpostore();
@@ -34,47 +35,52 @@ function caricaSessione(): { sessione: Sessione; categoria: Categoria } {
         if (!evento) throw new Error("storia non valida");
         macchina = macchina.invia(evento);
       }
-      if (resto.partita) return { sessione: { ...resto, macchina }, categoria };
+      if (resto.partita) return { sessione: { ...resto, macchina }, categoria, lingua: lingua && lingueParole.includes(lingua) ? lingua : null };
     }
   } catch {
     /* storage non disponibile o dati rovinati: si riparte da zero */
   }
-  return { sessione: sessioneIniziale(), categoria: "cibi" };
+  return { sessione: sessioneIniziale(), categoria: "cibi", lingua: null };
 }
 
 export function ImpostoreLocale() {
-  const lingua = usaLingua();
+  const t = usaT(dizionari);
+  const linguaApp = usaLingua();
   const [iniziale] = useState(caricaSessione);
   const [sessione, dispatch] = useReducer(riduci, iniziale.sessione);
   const [categoriaPartita, setCategoriaPartita] = useState<Categoria>(iniziale.categoria);
+  // Lingua delle parole della partita in corso (scelta nel form; di base quella dell'app).
+  const [linguaPartita, setLinguaPartita] = useState<Lingua>(iniziale.lingua ?? linguaApp);
+  const lingua = linguaPartita;
 
   // La partita sopravvive al refresh della pagina.
   useEffect(() => {
     try {
       if (sessione.partita) {
         const { macchina, ...resto } = sessione;
-        localStorage.setItem(CHIAVE, JSON.stringify({ ...resto, storia: macchina.storia, categoria: categoriaPartita }));
+        localStorage.setItem(CHIAVE, JSON.stringify({ ...resto, storia: macchina.storia, categoria: categoriaPartita, lingua: linguaPartita }));
       } else localStorage.removeItem(CHIAVE);
     } catch {
       /* ignora */
     }
-  }, [sessione, categoriaPartita]);
+  }, [sessione, categoriaPartita, linguaPartita]);
   const { partita } = sessione;
 
   if (!partita) {
     return (
       <Configurazione
-        onAvvia={(nomi, numImpostori, scelta) => {
+        onAvvia={(nomi, numImpostori, scelta, linguaScelta) => {
           const seme = Math.floor(Math.random() * 2 ** 32);
           // «Casuale»: la categoria si pesca fra tutte, una volta sola all'avvio, così resta quella per tutta la partita.
           const categoria = scelta === "casuale" ? categoriaCasuale(seme) : scelta;
           setCategoriaPartita(categoria);
+          setLinguaPartita(linguaScelta);
           dispatch({
             tipo: "avvia",
             nomi,
             numImpostori,
-            parole: paroleDi(categoria, lingua),
-            escluse: leggiRecenti(chiaveRecenti(categoria, lingua)),
+            parole: paroleDi(categoria, linguaScelta),
+            escluse: leggiRecenti(chiaveRecenti(categoria, linguaScelta)),
             seme,
           });
         }}
@@ -115,6 +121,9 @@ export function ImpostoreLocale() {
 
   return (
     <>
+      <p className="muted info-partita">
+        {t("categoria")}: <strong>{nomeCategoria(categoriaPartita, lingua)}</strong> · {t("numImpostori")}: <strong>{partita.impostori.length}</strong>
+      </p>
       {contenuto}
       {sessione.macchina.fase !== "fine" && <ChiudiPartita onChiudi={() => dispatch({ tipo: "nuova" })} />}
     </>
@@ -175,13 +184,13 @@ function ricordaNomi(testo: string) {
 function Configurazione({
   onAvvia,
 }: {
-  onAvvia: (nomi: string[], numImpostori: number, categoria: SceltaCategoria) => void;
+  onAvvia: (nomi: string[], numImpostori: number, categoria: SceltaCategoria, lingua: Lingua) => void;
 }) {
   const t = usaT(dizionari);
-  const lingua = usaLingua();
+  const [lingua, setLingua] = useState<Lingua>(usaLingua());
   const [testoNomi, setTestoNomi] = useState(leggiNomi);
   const [scelta, setScelta] = useState<number | null>(null);
-  const [categoria, setCategoria] = useState<SceltaCategoria>("cibi");
+  const [categoria, setCategoria] = useState<SceltaCategoria>("casuale");
   const [errore, setErrore] = useState<string | null>(null);
 
   const nomi = testoNomi
@@ -204,7 +213,7 @@ function Configurazione({
     }
     setErrore(null);
     ricordaNomi(testoNomi);
-    onAvvia(nomi, numImpostori, categoria);
+    onAvvia(nomi, numImpostori, categoria, lingua);
   }
 
   return (
@@ -237,6 +246,17 @@ function Configurazione({
             ? t("consiglioAssente")
             : t("consiglio", { giocatori: nomi.length, consigliati, massimi })}
         </span>
+      </label>
+
+      <label className="campo">
+        {t("linguaParole")}
+        <select value={lingua} onChange={(e) => setLingua(e.target.value as Lingua)}>
+          {lingueParole.map((l) => (
+            <option key={l} value={l}>
+              {NOME_LINGUA[l]}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label className="campo">
@@ -404,6 +424,12 @@ function Fine({
         <Ricco testo={t("laParolaEra", { parola: g(partita.parola) })} />
       </p>
       <p className="muted">{t("impostoriElenco", { nomi: impostori })}</p>
+      {sessione.eliminato !== null && <p className="muted">{t("eliminato", { nome: nomeDi(partita, sessione.eliminato) })}</p>}
+      {sessione.tentativo && (
+        <p className="muted">
+          <Ricco testo={t("tentativoDi", { testo: g(sessione.tentativo) })} />
+        </p>
+      )}
       <button className="btn primario" onClick={onNuova}>
         {t("nuovaPartita")}
       </button>
