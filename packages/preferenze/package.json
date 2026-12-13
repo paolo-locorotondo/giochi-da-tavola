@@ -16,5 +16,8 @@
     "@types/react": "^18.3.12",
     "react": "^18.3.1",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@gdt/engine": "workspace:*"
   }
 }

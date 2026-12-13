@@ -13,6 +13,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 - Impostore, un solo telefono: categoria e numero di impostori restano visibili in cima durante tutta la partita.
 - Impostore, un solo telefono: nella schermata finale si vedono chi è stato eliminato e la parola provata dall'impostore scoperto, come online.
 - Impostore, un solo telefono: si sceglie anche la lingua delle parole (di base quella dell'app), come online; nella partita veloce i campi hanno lo stesso ordine delle altre modalità e online compare il consiglio sul numero di impostori.
+- Carte e parole già uscite non ricapitano: meccanismo comune (`mazzoSenzaRipetere` e `aggiungiUscite` in `@gdt/engine`, memoria del telefono in `@gdt/preferenze`). Vale per Impostore (a un telefono su quel telefono, online per tutte le partite della stessa stanza) e per Tabù (le carte uscite vanno in fondo al mazzo delle partite dopo). Finite tutte le carte il giro ricomincia, senza ripetere subito l'ultima.
 - Impostore, online: nel pannello della stanza (accanto al QR) si vedono categoria e numero di impostori.
 - Impostore, online: nella schermata finale restano gli indizi dati e, se l'impostore scoperto ha provato a indovinare, quello che ha scritto.
 

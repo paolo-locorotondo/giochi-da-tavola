@@ -244,6 +244,9 @@ importers:
       '@gdt/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@gdt/preferenze':
+        specifier: workspace:*
+        version: link:../../packages/preferenze
       '@gdt/suoni':
         specifier: workspace:*
         version: link:../../packages/suoni
@@ -550,6 +553,10 @@ importers:
         version: 2.1.9(@types/node@20.19.43)(terser@5.51.2)
 
   packages/preferenze:
+    dependencies:
+      '@gdt/engine':
+        specifier: workspace:*
+        version: link:../engine
     devDependencies:
       '@types/react':
         specifier: ^18.3.12

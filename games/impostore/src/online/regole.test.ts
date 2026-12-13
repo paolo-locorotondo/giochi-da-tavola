@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggiornaUsate,
   applica,
   configVeloce,
   mancanti,
@@ -11,6 +12,7 @@ import {
   type ConfigOnline,
   type StatoOnline,
 } from "./gioco";
+import { paroleDi } from "../parole";
 
 const nomi = ["Anna", "Bruno", "Carla", "Dario", "Elena"];
 const cfg: ConfigOnline = { numImpostori: 1, categoria: "cibi", lingua: "it", votiVisibili: true };
@@ -163,14 +165,25 @@ describe("avvia", () => {
     expect(s.partita!.parola).not.toBe(prima);
   });
 
-  it("tiene al massimo le ultime 30 parole", () => {
+  it("nella stessa stanza nessuna parola della categoria torna finché non sono uscite tutte", () => {
+    const parole = paroleDi("cibi", "it");
     let s = inSala();
-    for (let i = 0; i < 40; i++) {
-      s = applica(s, { tipo: "avvia", seme: i });
+    const viste: string[] = [];
+    for (let i = 0; i < parole.length; i++) {
+      s = applica(s, { tipo: "avvia", seme: i * 7 + 1 });
+      viste.push(s.partita!.parola);
       s = { ...s, fase: "fine" };
       s = applica(s, { tipo: "nuova" });
     }
-    expect(s.usate.length).toBeLessThanOrEqual(30);
+    expect(new Set(viste).size).toBe(parole.length);
+    // Giro finito: si ricomincia, ma l'ultima parola non torna subito.
+    s = applica(s, { tipo: "avvia", seme: 999 });
+    expect(s.partita!.parola).not.toBe(viste[viste.length - 1]);
+  });
+
+  it("aggiornaUsate tiene le parole delle altre categorie", () => {
+    expect(aggiornaUsate(["x", "a"], "b", ["a", "b", "c"])).toEqual(["x", "a", "b"]);
+    expect(aggiornaUsate(["x", "a", "b"], "c", ["a", "b", "c"])).toEqual(["x", "c"]);
   });
 });
 

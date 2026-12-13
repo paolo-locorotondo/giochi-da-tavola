@@ -84,7 +84,7 @@ Solo `localStorage` (niente cookie, niente account, niente dati inviati a terzi)
 | `gdt.<gioco>.token.<CODICE>` | il token del telefono per quella partita online | alla chiusura della partita; altrimenti resta (pochi byte) finché non cancelli i dati del sito |
 | `gdt.<gioco>.ultimaVeloce` | l'ultima partita veloce aperta da questo telefono (per riprenderla) | finché non cancelli i dati del sito |
 | `gdt.<gioco>.partitaInCorso` | partita a un telefono in corso per i giochi di carte (Scopa, Burraco, Ultima!, Tris) | a fine partita o con "Chiudi la partita" |
-| `gdt.impostore.recenti` | ultime parole uscite per categoria (modalità un telefono) | finché non cancelli i dati del sito |
+| `gdt.<gioco>.uscite` | carte/parole già uscite, per lingua e categoria (modalità un telefono: Tabù, Impostore; online la memoria è lo stato della stanza) | finché non cancelli i dati del sito |
 | `gdt-impostore-locale` | partita Impostore a un telefono in corso | a fine partita o con "Chiudi la partita" |
 | `gdt-lupus-partita` | partita Lupus in corso | a fine partita o con "Chiudi la partita" |
 | `gdt-tabu-partita` | partita Tabù in corso (un turno a metà riparte da "Via!": il timer non si riprende) | a fine partita o con "Chiudi la partita" |

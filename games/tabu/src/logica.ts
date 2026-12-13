@@ -1,4 +1,4 @@
-import { creaRng } from "@gdt/engine";
+import { creaRng, mazzoSenzaRipetere } from "@gdt/engine";
 import type { Carta } from "./carte";
 
 export interface Squadra {
@@ -71,6 +71,8 @@ export function nuovaPartita(
   secondiTurno: number,
   carte: readonly Carta[],
   seme: number,
+  /** Parole già uscite nelle partite precedenti: finché ce ne sono di nuove, vengono prima loro. */
+  uscite: readonly string[] = [],
 ): Partita {
   return {
     squadre: [
@@ -80,7 +82,7 @@ export function nuovaPartita(
     turniPerSquadra,
     secondiTurno,
     turno: 0,
-    mazzo: creaRng(seme).mescola(carte),
+    mazzo: mazzoSenzaRipetere(carte, (c) => c.parola, uscite, creaRng(seme)),
     prossima: 0,
     storico: [],
   };

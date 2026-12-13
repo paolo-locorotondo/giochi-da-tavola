@@ -11,10 +11,13 @@ import { fasiImpostore, nuovaMacchinaImpostore, type EventoImpostore, type FaseI
 import { esitoSessione, riduci, sessioneIniziale, type Sessione } from "../logic/sessione";
 import { MAX_GIOCATORI, validaConfigurazione } from "../logic/validazione";
 import { MAX_CARATTERI_PAROLA, categoriaCasuale, categorie, lingueParole, nomeCategoria, paroleDi, type Categoria } from "../parole";
-import { chiaveRecenti, leggiRecenti, ricordaParola } from "./recenti";
+import { leggiUscite, ricordaUscite } from "@gdt/preferenze";
 import "./impostore.css";
 
 const CHIAVE = "gdt-impostore-locale";
+
+/** Le parole uscite si ricordano per categoria e lingua: non tornano finché non sono uscite tutte. */
+const insiemeParole = (categoria: Categoria, lingua: Lingua) => `${lingua}:${categoria}`;
 
 /** La macchina a stati ha funzioni: si salva solo la storia delle fasi e la si rigioca al caricamento. */
 function caricaSessione(): { sessione: Sessione; categoria: Categoria; lingua: Lingua | null } {
@@ -80,7 +83,7 @@ export function ImpostoreLocale() {
             nomi,
             numImpostori,
             parole: paroleDi(categoria, linguaScelta),
-            escluse: leggiRecenti(chiaveRecenti(categoria, linguaScelta)),
+            escluse: leggiUscite("impostore", insiemeParole(categoria, linguaScelta)),
             seme,
           });
         }}
@@ -111,7 +114,7 @@ export function ImpostoreLocale() {
           sessione={sessione}
           partita={partita}
           onNuova={() => {
-            ricordaParola(chiaveRecenti(categoriaPartita, lingua), partita.parola);
+            ricordaUscite("impostore", insiemeParole(categoriaPartita, lingua), [partita.parola], paroleDi(categoriaPartita, lingua).length);
             dispatch({ tipo: "nuova" });
           }}
         />

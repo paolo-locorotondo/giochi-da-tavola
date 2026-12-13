@@ -48,8 +48,9 @@ export function creaPartita(config: ConfigPartita, seme: number | string): Parti
   if (parole.length === 0) throw new ErroreGioco("categoriaVuota");
 
   const rng = creaRng(seme);
+  // `escluse` è dalla più vecchia alla più recente. Se sono uscite tutte, il giro ricomincia ma l'ultima non torna subito.
   const disponibili = parole.filter((p) => !escluse.includes(p));
-  const pool = disponibili.length > 0 ? disponibili : parole;
+  const pool = disponibili.length > 0 ? disponibili : parole.length > 1 ? parole.filter((p) => p !== escluse[escluse.length - 1]) : parole;
 
   const parola = pool[rng.intero(pool.length)] as string;
   const impostori = rng

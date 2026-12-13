@@ -1,6 +1,6 @@
 import type { Lingua } from "@gdt/i18n";
 import { ErroreGioco } from "../errori";
-import { MAX_CARATTERI_NOME, limitaTesto, type Giocatore } from "@gdt/engine";
+import { MAX_CARATTERI_NOME, aggiungiUscite, limitaTesto, type Giocatore } from "@gdt/engine";
 import { carta, creaPartita, eImpostore, impostoriConsigliati, impostoriMassimi, verificaTentativo, type Carta, type Partita } from "../logic/partita";
 import { vincitore, type Vincitore } from "../logic/fasi";
 import { paroleDi, categorie, categoriaCasuale, lingueParole, type Categoria } from "../parole";
@@ -63,7 +63,7 @@ export interface StatoOnline {
   categoriaInUso: Categoria | null;
   /** Cosa ha scritto l'impostore scoperto per indovinare la parola; null se non ha tentato. */
   tentativo: string | null;
-  /** Parole già uscite in questa stanza, per non ripeterle. */
+  /** Parole già uscite in questa stanza (dalla più vecchia): non tornano finché non sono uscite tutte quelle della categoria. */
   usate: string[];
   seme: number;
 }
@@ -182,6 +182,18 @@ function chiudiRound(s: StatoOnline): StatoOnline {
   };
 }
 
+/**
+ * Aggiunge la parola appena uscita alle usate della stanza. Il giro si conta sulle parole della categoria
+ * in uso: quando sono uscite tutte ricomincia (e l'ultima non torna subito); le parole di altre categorie
+ * restano ricordate.
+ */
+export function aggiornaUsate(usate: readonly string[], parola: string, parole: readonly string[]): string[] {
+  const inCategoria = new Set(parole);
+  const dellaCategoria = usate.filter((p) => inCategoria.has(p));
+  const altre = usate.filter((p) => !inCategoria.has(p));
+  return [...altre, ...aggiungiUscite(dellaCategoria, [parola], parole.length)];
+}
+
 /** Applica un'azione. Lancia un errore se non è permessa in questa fase. */
 export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
   switch (a.tipo) {
@@ -203,8 +215,9 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
       const giocatori: Giocatore[] = inGioco.map((p) => ({ posto: p, nome: s.nomi[p - 1] as string }));
       // «Casuale»: si pesca una categoria all'avvio e resta quella per tutta la partita.
       const categoriaInUso = s.config.categoria === "casuale" ? categoriaCasuale(a.seme) : s.config.categoria;
+      const parole = paroleDi(categoriaInUso, s.config.lingua);
       const partita = creaPartita(
-        { giocatori, numImpostori: s.config.numImpostori, parole: paroleDi(categoriaInUso, s.config.lingua), escluse: s.usate },
+        { giocatori, numImpostori: s.config.numImpostori, parole, escluse: s.usate },
         a.seme,
       );
       return {
@@ -221,7 +234,7 @@ export function applica(s: StatoOnline, a: AzioneOnline): StatoOnline {
         indovinato: false,
         categoriaInUso,
         tentativo: null,
-        usate: [...s.usate, partita.parola].slice(-30),
+        usate: aggiornaUsate(s.usate, partita.parola, parole),
         seme: a.seme,
       };
     }

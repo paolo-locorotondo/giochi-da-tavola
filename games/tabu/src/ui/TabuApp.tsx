@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Undo2, X } from "lucide-react";
 import { CampoTesto } from "@gdt/collegamento";
 import { MAX_CARATTERI_NOME } from "@gdt/engine";
+import { leggiUscite, ricordaUscite } from "@gdt/preferenze";
 import { suona } from "@gdt/suoni";
 import { suonoIndovinata, suonoPassa, suonoVietata } from "../suoni";
 import { usaLingua, usaT, type Traduttore } from "@gdt/i18n";
@@ -84,11 +85,19 @@ export function TabuApp() {
     }
   }, [partita, fase, turno, fineTurno]);
 
+  // Le carte uscite si ricordano nel telefono, per lingua: nelle partite dopo non tornano finché non sono uscite tutte.
+  useEffect(() => {
+    if (!partita) return;
+    const viste = partita.mazzo.slice(0, partita.prossima + (fase === "gioco" ? 1 : 0)).map((c) => c.parola);
+    ricordaUscite("tabu", lingua, viste, partita.mazzo.length);
+  }, [partita, fase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!partita) {
     return (
       <Configurazione
         onAvvia={(nomi, turni, secondi) => {
-          setPartita(nuovaPartita(nomi, turni, secondi, carteDi(lingua), Math.floor(Math.random() * 2 ** 32)));
+          const seme = Math.floor(Math.random() * 2 ** 32);
+          setPartita(nuovaPartita(nomi, turni, secondi, carteDi(lingua), seme, leggiUscite("tabu", lingua)));
           setFase("pronti");
         }}
       />

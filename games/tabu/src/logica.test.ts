@@ -81,6 +81,14 @@ describe("nuovaPartita", () => {
     expect(new Set(p.mazzo)).toEqual(new Set(CARTE));
   });
 
+  it("le carte già uscite vanno in fondo al mazzo, dalla più vecchia", () => {
+    const uscite = CARTE.slice(0, 3).map((c) => c.parola);
+    const m = nuovaPartita(["A", "B"], 5, 60, CARTE, 7, uscite).mazzo;
+    expect(m).toHaveLength(CARTE.length);
+    expect(m.slice(-3).map((c) => c.parola)).toEqual(uscite);
+    expect(new Set(m.slice(0, -3).map((c) => c.parola)).size).toBe(CARTE.length - 3);
+  });
+
   it("stesso seme, stesso mazzo; semi diversi, ordine diverso", () => {
     const a = nuovaPartita(["A", "B"], 5, 60, CARTE, 7).mazzo;
     expect(nuovaPartita(["A", "B"], 5, 60, CARTE, 7).mazzo).toEqual(a);

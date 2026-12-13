@@ -69,7 +69,7 @@ I test automatici (anche grafici) sono descritti in [test.md](../../docs/test.md
 ```
 src/logic/       partita dal seme, fasi, sessione a un telefono, validazione (logica pura)
 src/online/      partita online, logica pura usata anche dal server
-src/ui/          schermate React e parole recenti; ui/online/ per il collegamento WebSocket
+src/ui/          schermate React; ui/online/ per il collegamento WebSocket
 src/locales/     testi dell'interfaccia (it.ts, en.ts) e regolamento
 src/errori.ts    codici degli errori della logica (tradotti dalla UI)
 src/errori-ui.ts traduzione dei messaggi d'errore ricevuti dal server
@@ -98,7 +98,7 @@ I **nomi dei giocatori** dell'ultima partita restano scritti nel form quando si 
 - **Incrementa `VERSIONE_DATI`** in `src/parole.ts` se cambi l'ordine o il contenuto di categorie esistenti. Serve ai codici partita condivisi, perché due telefoni con elenchi diversi darebbero parole diverse; la modalità a un telefono non ne risente. Aggiungere una categoria in fondo non lo richiede.
 - **Le chiavi delle categorie sono le stesse in tutte le lingue** (`animali`, `cibi`…): cambia solo `nome` e `parole`. Una categoria nuova va aggiunta in ogni lingua. Le parole inglesi sono originali, non tradotte una a una.
 - **Aggiungere una lingua**: crea `data/<lingua>/parole.json` con le stesse chiavi, importalo in `src/parole.ts`, aggiungi `src/locales/<lingua>.ts` ed esportalo da `locales/index.ts` (la lingua va registrata anche in `@gdt/i18n`).
-- **Online** la lingua delle parole è scelta dall'organizzatore alla creazione (`config.lingua`); a un telefono si usa la lingua dell'app. Le parole recenti sono ricordate per lingua.
+- **Online** la lingua delle parole è scelta dall'organizzatore alla creazione (`config.lingua`); a un telefono si usa la lingua dell'app. Le parole già uscite non tornano finché non sono uscite tutte quelle della categoria (poi il giro ricomincia, senza ripetere subito l'ultima): online vale per tutte le partite della stessa stanza (`usate` nello stato), a un telefono per tutte le partite fatte su quel telefono, per lingua e categoria. La logica comune è `mazzoSenzaRipetere` / `aggiungiUscite` in `@gdt/engine`, la memoria del telefono è `leggiUscite` / `ricordaUscite` in `@gdt/preferenze`.
 - Controlla con `pnpm test:unit`: i test verificano, per ogni lingua, numero minimo, doppioni, spazi e nomi.
 
 ## Deploy

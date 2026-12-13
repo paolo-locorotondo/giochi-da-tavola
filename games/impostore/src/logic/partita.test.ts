@@ -165,3 +165,17 @@ describe("dati", () => {
     }
   });
 });
+
+describe("parole già uscite", () => {
+  it("non escono finché ce ne sono di nuove", () => {
+    const escluse = parole.slice(0, parole.length - 1);
+    for (let seme = 0; seme < 20; seme++) {
+      expect(creaPartita({ ...config, escluse }, seme).parola).toBe(parole[parole.length - 1]);
+    }
+  });
+  it("se sono uscite tutte il giro ricomincia ma l'ultima non torna subito", () => {
+    for (let seme = 0; seme < 20; seme++) {
+      expect(creaPartita({ ...config, escluse: parole }, seme).parola).not.toBe(parole[parole.length - 1]);
+    }
+  });
+});
