@@ -68,7 +68,8 @@ describe("nuovaPartita", () => {
       { nome: "Rossi", punti: 0 },
       { nome: "Blu", punti: 0 },
     ]);
-    expect(p.turniPerSquadra).toBe(5);
+    expect(p.giri).toBe(5);
+    expect(p.membri).toEqual([[], []]);
     expect(p.secondiTurno).toBe(45);
     expect(p.turno).toBe(0);
     expect(p.prossima).toBe(0);
@@ -183,7 +184,7 @@ describe("chiudiTurno", () => {
 });
 
 describe("fine e vincitrice", () => {
-  it("la partita finisce dopo turniPerSquadra turni a testa", () => {
+  it("la partita finisce dopo i giri (senza membri: 2 mani a giro)", () => {
     let p = nuovaPartita(["A", "B"], 3, 60, mazzo, 1);
     for (let i = 0; i < 6; i++) {
       expect(eFinita(p)).toBe(false);

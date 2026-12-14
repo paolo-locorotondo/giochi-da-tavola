@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Undo2, X } from "lucide-react";
-import { CampoTesto } from "@gdt/collegamento";
-import { MAX_CARATTERI_NOME } from "@gdt/engine";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { CircleAlert, Undo2, X } from "lucide-react";
+import { CampoTesto, ContoRighe } from "@gdt/collegamento";
+import { MAX_CARATTERI_NOME, contaRighe, limitaRighe, superaRighe } from "@gdt/engine";
 import { leggiUscite, ricordaUscite } from "@gdt/preferenze";
 import { suona } from "@gdt/suoni";
 import { suonoIndovinata, suonoPassa, suonoVietata } from "../suoni";
@@ -17,51 +17,41 @@ import {
   tornaACarta,
   cartaCorrente,
   chiudiTurno,
+  descrittoreDiTurno,
   eFinita,
   fineTurnoDa,
+  giroCorrente,
+  maniTotali,
   nuovaPartita,
   punteggioTurno,
   scadeTurno,
   secondiRimasti,
   spostaCarta,
-  squadraDiTurno,
   vincitrice,
+  type Descrittore,
   type EsitoCarta,
   type Fase,
+  type Membri,
   type Partita,
   type Turno,
 } from "../logica";
-import { nomiSquadre } from "../validazione";
+import { MAX_MEMBRI, nomiSquadre, validaMembri, type ErroreMembri } from "../validazione";
+import { NESSUNA_PARTITA, TURNO_VUOTO, VERSIONE_SALVATAGGIO, leggiSalvataggio, type Salvata } from "../salvataggio";
 import "./tabu.css";
 
-const TURNO_VUOTO: Turno = { corrette: [], saltate: [], errori: [] };
 const CHIAVE = "gdt-tabu-partita";
 
-interface Salvata {
-  partita: Partita | null;
-  fase: Fase;
-  turno: Turno;
-  /** Istante assoluto (Date.now() + durata) in cui finisce il turno in corso; null fuori dalla fase "gioco". */
-  fineTurno: number | null;
-}
-
+/**
+ * Se l'istante di fine del turno è già passato, `Gioco` chiude subito il turno come se il timer fosse arrivato a zero.
+ * I formati vecchi si migrano in `leggiSalvataggio`.
+ */
 function carica(): Salvata {
   try {
-    const raw = localStorage.getItem(CHIAVE);
-    if (raw) {
-      const s = JSON.parse(raw) as Salvata;
-      if (s.partita && Array.isArray(s.partita.mazzo) && s.turno) {
-        // Un turno a metà continua con il tempo rimasto: il refresh non ridà tempo. Se l'istante di fine è già
-        // passato, `Gioco` chiude subito il turno come se il timer fosse arrivato a zero. Un salvataggio vecchio
-        // senza istante di fine non si può riprendere con il tempo giusto: il turno riparte da «pronti».
-        if (s.fase === "gioco" && typeof s.fineTurno !== "number") return { ...s, fase: "pronti", turno: TURNO_VUOTO, fineTurno: null };
-        return { ...s, fineTurno: s.fase === "gioco" ? s.fineTurno : null };
-      }
-    }
+    return leggiSalvataggio(localStorage.getItem(CHIAVE));
   } catch {
     /* storage non disponibile: si riparte da zero */
+    return NESSUNA_PARTITA;
   }
-  return { partita: null, fase: "pronti", turno: TURNO_VUOTO, fineTurno: null };
 }
 
 type T = Traduttore<typeof dizionarioIt>;
@@ -78,7 +68,7 @@ export function TabuApp() {
   // La partita sopravvive al refresh della pagina.
   useEffect(() => {
     try {
-      if (partita) localStorage.setItem(CHIAVE, JSON.stringify({ partita, fase, turno, fineTurno } satisfies Salvata));
+      if (partita) localStorage.setItem(CHIAVE, JSON.stringify({ versione: VERSIONE_SALVATAGGIO, partita, fase, turno, fineTurno } satisfies Salvata));
       else localStorage.removeItem(CHIAVE);
     } catch {
       /* ignora */
@@ -95,16 +85,16 @@ export function TabuApp() {
   if (!partita) {
     return (
       <Configurazione
-        onAvvia={(nomi, turni, secondi) => {
+        onAvvia={(nomi, membri, giri, secondi) => {
           const seme = Math.floor(Math.random() * 2 ** 32);
-          setPartita(nuovaPartita(nomi, turni, secondi, carteDi(lingua), seme, leggiUscite("tabu", lingua)));
+          setPartita(nuovaPartita(nomi, giri, secondi, carteDi(lingua), seme, leggiUscite("tabu", lingua), membri));
           setFase("pronti");
         }}
       />
     );
   }
 
-  const squadra = partita.squadre[squadraDiTurno(partita)];
+  const chi = chiDescrive(t, partita, descrittoreDiTurno(partita));
 
   if (eFinita(partita)) {
     const v = vincitrice(partita);
@@ -116,9 +106,9 @@ export function TabuApp() {
         {partita.storico.map((x, i) => (
           <div key={i} className="turno-storico">
             <p className="muted">
-              {t("turnoStorico", {
-                squadra: partita.squadre[x.squadra].nome,
-                n: Math.floor(i / 2) + 1,
+              {t("manoStorico", {
+                chi: chiDescrive(t, partita, { squadra: x.squadra, nome: x.descrittore }),
+                n: i + 1,
                 punti: `${punteggioTurno(x.turno) >= 0 ? "+" : ""}${punteggioTurno(x.turno)}`,
               })}
             </p>
@@ -136,8 +126,16 @@ export function TabuApp() {
     return (
       <section className="schermata">
         <p className="muted">{risultato(t, partita)}</p>
+        <p className="muted">
+          {t("manoDi", { n: partita.turno + 1, totale: maniTotali(partita.membri, partita.giri), giro: giroCorrente(partita), giri: partita.giri })}
+        </p>
         <p>{t("toccaA")}</p>
-        <h2>{squadra.nome}</h2>
+        <h2>{chi}</h2>
+        {partita.turno + 1 < maniTotali(partita.membri, partita.giri) ? (
+          <p className="muted">{t("dopo", { chi: chiDescrive(t, partita, descrittoreDiTurno(partita, 1)) })}</p>
+        ) : (
+          <p className="muted">{t("ultimaMano")}</p>
+        )}
         <p className="muted">{t("istruzioni")}</p>
         <button
           className="btn primario"
@@ -185,7 +183,7 @@ export function TabuApp() {
   return (
     <section className="schermata">
       <h2>{t("tempoScaduto")}</h2>
-      <p>{t("riepilogoTurno", { squadra: squadra.nome, corrette: turno.corrette.length, errori: turno.errori.length })}</p>
+      <p>{t("riepilogoTurno", { squadra: chi, corrette: turno.corrette.length, errori: turno.errori.length })}</p>
       <p className="grande">
         {p >= 0 ? "+" : ""}
         {p}
@@ -203,6 +201,12 @@ export function TabuApp() {
       </button>
     </section>
   );
+}
+
+/** Chi descrive: «Marco (Blu)» con i membri, solo «Blu» senza. */
+function chiDescrive(t: T, p: Partita, d: Pick<Descrittore, "squadra" | "nome">): string {
+  const squadra = p.squadre[d.squadra].nome;
+  return d.nome === null ? squadra : t("membroSquadra", { nome: d.nome, squadra });
 }
 
 /** Testo del punteggio: «Rossi 3 – 2 Blu». */
@@ -482,6 +486,7 @@ function Selettore({
   min,
   max,
   passo,
+  aiuto,
   onCambia,
 }: {
   etichetta: string;
@@ -489,6 +494,8 @@ function Selettore({
   min: number;
   max: number;
   passo: number;
+  /** Riga sotto i limiti (es. il totale delle mani), annunciata quando cambia. */
+  aiuto?: string;
   onCambia: (v: number) => void;
 }) {
   const t = usaT(dizionari);
@@ -510,6 +517,69 @@ function Selettore({
       <span className="muted selettore-limiti">
         {t("daA", { min, max })}
       </span>
+      {aiuto && (
+        <span className="suggerimento selettore-aiuto" aria-live="polite">
+          {aiuto}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Testo dell'errore sui membri, nella lingua scelta. */
+function testoErrore(t: T, e: ErroreMembri, nomi: readonly [string, string]): string {
+  switch (e.codice) {
+    case "unaSolaSquadra":
+      return t("erroreUnaSolaSquadra", { squadra: nomi[e.squadra], altra: nomi[e.squadra === 0 ? 1 : 0] });
+    case "troppiMembri":
+      return t("massimoMembri", { max: MAX_MEMBRI });
+    case "doppione":
+      return t("erroreDoppione", { nome: e.nome });
+  }
+}
+
+/** Area «Membri (uno per riga)» di una squadra, con il contatore e l'eventuale errore sotto. */
+function CampoMembri({
+  id,
+  squadra,
+  valore,
+  errore,
+  onCambia,
+}: {
+  id: string;
+  squadra: string;
+  valore: string;
+  errore: string | null;
+  onCambia: (v: string) => void;
+}) {
+  const t = usaT(dizionari);
+  const n = contaRighe(valore);
+  const pieno = n >= MAX_MEMBRI;
+  return (
+    <div className="campo membri">
+      <label htmlFor={id}>{t("membriLabel", { squadra })}</label>
+      <textarea
+        id={id}
+        rows={4}
+        value={valore}
+        onChange={(e) => {
+          const v = e.target.value;
+          onCambia(superaRighe(v, MAX_MEMBRI) ? valore : limitaRighe(v, MAX_CARATTERI_NOME));
+        }}
+        placeholder={t("segnapostoMembri")}
+        spellCheck={false}
+        autoComplete="off"
+        aria-invalid={errore !== null || pieno || undefined}
+        aria-describedby={`${id}-conto${errore ? ` ${id}-errore` : ""}`}
+        className={errore || pieno ? "campo-pieno" : undefined}
+      />
+      <ContoRighe id={`${id}-conto`} n={n} massimo={MAX_MEMBRI} pieno={pieno} testo={t("massimoMembri", { max: MAX_MEMBRI })} />
+      {errore && (
+        <p className="tabu-errore" id={`${id}-errore`} role="alert">
+          <CircleAlert size={16} aria-hidden="true" />
+          {errore}
+        </p>
+      )}
     </div>
   );
 }
@@ -517,26 +587,53 @@ function Selettore({
 function Configurazione({
   onAvvia,
 }: {
-  onAvvia: (nomi: [string, string], turni: number, secondi: number) => void;
+  onAvvia: (nomi: [string, string], membri: Membri, giri: number, secondi: number) => void;
 }) {
   const t = usaT(dizionari);
   const predefiniti: [string, string] = [t("squadraN", { n: 1 }), t("squadraN", { n: 2 })];
   const [a, setA] = useState(predefiniti[0]);
   const [b, setB] = useState(predefiniti[1]);
-  const [turni, setTurni] = useState(5);
+  const [membriA, setMembriA] = useState("");
+  const [membriB, setMembriB] = useState("");
+  const [giri, setGiri] = useState(5);
   const [secondi, setSecondi] = useState(60);
+  // L'errore compare dopo «Inizia»; da lì si aggiorna mentre si correggono i campi.
+  const [provato, setProvato] = useState(false);
+  const idMembri = useId();
+  const idCampo = (s: 0 | 1) => `${idMembri}-membri-${s}`;
+
+  const nomi = nomiSquadre(a, b, predefiniti);
+  const esito = validaMembri(membriA, membriB);
+  const errore = provato && !esito.ok ? esito.errore : null;
+  const erroreDi = (s: 0 | 1) => (errore && errore.squadra === s ? testoErrore(t, errore, nomi) : null);
+
+  const conA = contaRighe(membriA);
+  const conB = contaRighe(membriB);
+  const conMembri = conA > 0 && conB > 0;
+  const totale = t(conMembri ? "totaleManiGiocatori" : "totaleManiSquadre", {
+    giocatori: conMembri ? conA + conB : 2,
+    n: giri,
+    mani: (conMembri ? conA + conB : 2) * giri,
+  });
+
+  function invia(e: FormEvent) {
+    e.preventDefault();
+    if (!esito.ok) {
+      setProvato(true);
+      document.getElementById(idCampo(esito.errore.squadra))?.focus();
+      return;
+    }
+    onAvvia(nomi, esito.membri, giri, secondi);
+  }
 
   return (
-    <form
-      className="schermata allineata"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onAvvia(nomiSquadre(a, b, predefiniti), turni, secondi);
-      }}
-    >
+    <form className="schermata allineata" onSubmit={invia} noValidate>
       <CampoTesto label={t("primaSquadra")} maxLength={MAX_CARATTERI_NOME} value={a} onChange={setA} />
+      <CampoMembri id={idCampo(0)} squadra={nomi[0]} valore={membriA} errore={erroreDi(0)} onCambia={setMembriA} />
       <CampoTesto label={t("secondaSquadra")} maxLength={MAX_CARATTERI_NOME} value={b} onChange={setB} />
-      <Selettore etichetta={t("turniPerSquadra")} valore={turni} min={1} max={10} passo={1} onCambia={setTurni} />
+      <CampoMembri id={idCampo(1)} squadra={nomi[1]} valore={membriB} errore={erroreDi(1)} onCambia={setMembriB} />
+      <p className="suggerimento">{t("membriAiuto")}</p>
+      <Selettore etichetta={t("giriCompleti")} valore={giri} min={1} max={10} passo={1} aiuto={totale} onCambia={setGiri} />
       <Selettore etichetta={t("secondiPerTurno")} valore={secondi} min={10} max={180} passo={5} onCambia={setSecondi} />
       <button className="btn primario" type="submit">
         {t("inizia")}
