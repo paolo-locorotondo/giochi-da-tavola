@@ -2,12 +2,14 @@ import type { Carta } from "@gdt/carte/logica";
 import { MAX_CARATTERI_NOME, creaRng, limitaTesto, type GiocoOnline, type Rng } from "@gdt/engine";
 import { mossaBotLivello, eseguiMossa, type Livello } from "../bot";
 import { ErroreScopa, avanza, gioca, nuovoRound, presePossibili, squadreDiBase, type Evento, type FineRound, type Partita, type Squadra } from "../logica";
+import { contaMazzetto } from "../punti";
 import { POSTI_AMMESSI, SOGLIE, SOGLIA_PREDEFINITA, type Posti, type Soglia } from "../regole";
 
 /**
  * Scopa con un telefono per giocatore. Modulo puro: lo usa il server, che tiene lo stato e manda a
- * ognuno la sua vista. La mano è segreta: le carte altrui non passano mai sulla rete; anche le
- * prese restano coperte (solo il numero) fino al riepilogo di fine round.
+ * ognuno la sua vista. La mano è segreta: le carte altrui non passano mai sulla rete. Le prese altrui
+ * restano coperte fino al riepilogo di fine round: di base passano solo i conteggi (carte, denari, settebello,
+ * primiera, scope); con `preseVisibili` acceso passano anche le carte prese da tutti.
  *
  * Partita veloce: `veloce` in fondo a `scopaOnline` (2 o 4 posti, coppie 1+3 e 2+4, `configVeloce` che completa
  * `posti` e controlla `soglia`). `nuovoStato(nomi, config)` e `applica` non cambiano.
@@ -20,6 +22,8 @@ export interface ConfigOnline {
   posti: Posti;
   /** Punti per vincere la partita. */
   soglia: Soglia;
+  /** Prese avversarie visibili durante il round (di base no: si vedono solo i conteggi). Le config senza il campo valgono `false`. */
+  preseVisibili: boolean;
 }
 
 export interface StatoOnline {
@@ -61,7 +65,9 @@ export function leggiConfig(grezza: unknown, giocatori?: number): ConfigOnline {
   if (giocatori !== undefined && posti !== giocatori) throw new ErroreScopa("configNonValida");
   const soglia = c.soglia === undefined ? SOGLIA_PREDEFINITA : c.soglia;
   if (typeof soglia !== "number" || !(SOGLIE as readonly number[]).includes(soglia)) throw new ErroreScopa("configNonValida");
-  return { posti: posti as Posti, soglia: soglia as Soglia };
+  const preseVisibili = c.preseVisibili === undefined ? false : c.preseVisibili;
+  if (typeof preseVisibili !== "boolean") throw new ErroreScopa("configNonValida");
+  return { posti: posti as Posti, soglia: soglia as Soglia, preseVisibili };
 }
 
 export function nuovoStato(nomi: string[], config: unknown): StatoOnline {
@@ -196,8 +202,14 @@ export interface VistaGiocatore {
   organizzatore: boolean;
   /** Quante carte ha in mano (mai quali). */
   carte: number;
-  /** Quante carte ha preso nel round (mai quali: fino a fine round). */
+  /** Quante carte ha preso nel round. */
   prese: number;
+  /** Denari presi nel round (solo il conteggio). */
+  denari: number;
+  /** Ha preso il settebello. */
+  settebello: boolean;
+  /** Primiera provvisoria del suo mazzetto; null = nulla (manca un seme). */
+  primiera: number | null;
   scope: number;
   squadra: Squadra;
 }
@@ -222,8 +234,10 @@ export interface Vista {
   miaSquadra: Squadra | null;
   /** La mia mano; vuota per chi guarda. */
   mano: Carta[];
-  /** Le MIE prese durante il round (quelle degli altri restano coperte fino al riepilogo): serve al pannello «i». */
+  /** Le MIE prese durante il round: serve al pannello «i». */
   miePrese: Carta[];
+  /** Le carte prese da ogni posto (`preseTutti[posto - 1]`) durante il round: solo con `config.preseVisibili`, altrimenti null (le altrui restano coperte). */
+  preseTutti: Carta[][] | null;
   /** Le prese possibili per ogni carta della mia mano (vuoto = resta sul tavolo): serve a scegliere la presa. Solo nel mio turno. */
   prese: Record<number, number[][]>;
   tavolo: Carta[];
@@ -244,6 +258,7 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
   const turno = inRound && p ? p.turno : null;
   const mioTurno = posto !== null && turno === posto;
   const mano = p && posto !== null ? p.mani[posto - 1]! : [];
+  const preseRound = (i: number): Carta[] => (p && !p.fine ? p.prese[i]! : []);
   const prese: Record<number, number[][]> = {};
   if (mioTurno && p) for (const c of mano) prese[c.id] = presePossibili(p, c).map((comb) => comb.map((x) => x.id));
   return {
@@ -259,14 +274,18 @@ export function vistaPer(s: StatoOnline, posto: number | null, host: boolean): V
       collegato: false,
       organizzatore: false,
       carte: p ? p.mani[i]!.length : 0,
-      prese: p && !p.fine ? p.prese[i]!.length : 0,
+      ...(() => {
+        const m = contaMazzetto(preseRound(i));
+        return { prese: m.carte, denari: m.denari, settebello: m.settebello, primiera: m.primiera };
+      })(),
       scope: p ? p.scope[i]! : 0,
       squadra: s.squadre[i]!,
     })),
     squadre: s.squadre,
     miaSquadra: posto !== null ? s.squadre[posto - 1]! : null,
     mano,
-    miePrese: p && posto !== null && !p.fine ? p.prese[posto - 1]! : [],
+    miePrese: posto !== null ? preseRound(posto - 1) : [],
+    preseTutti: s.config.preseVisibili === true && p && !p.fine ? s.nomi.map((_, i) => preseRound(i)) : null,
     prese,
     tavolo: p ? p.tavolo : [],
     mazzo: p ? p.mazzo.length : 0,

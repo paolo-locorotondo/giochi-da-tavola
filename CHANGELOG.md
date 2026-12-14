@@ -9,6 +9,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+- Scopa: nuova opzione «Prese avversarie visibili» nella creazione della partita (contro i bot, online e partita veloce), spenta di base. Accesa, il pannello «i» mostra anche le carte prese da ognuno; spenta, degli avversari si vedono i conteggi (carte, denari, settebello, primiera provvisoria, scope) ma non le carte. Online lo decide il server: con l'opzione spenta le carte prese altrui non passano sulla rete. Le partite salvate e le stanze di prima valgono come spente.
 - Impostore, «ognuno col suo telefono»: si può scegliere la categoria «Casuale (tra tutte)» e il numero di impostori (anche nella partita veloce, con «Automatico»), come nella modalità con un solo telefono.
 - Impostore, un solo telefono: categoria e numero di impostori restano visibili in cima durante tutta la partita.
 - Impostore, un solo telefono: nella schermata finale si vedono chi è stato eliminato e la parola provata dall'impostore scoperto, come online.

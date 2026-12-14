@@ -10,7 +10,7 @@ import { testoMessaggio } from "../errori-ui";
 import { SOGLIE, SOGLIA_PREDEFINITA, type Posti, type Soglia } from "../regole";
 import { scopaOnline, type ConfigOnline, type Vista } from "../online";
 import { impostazioniVeloce } from "./ImpostazioniVeloce";
-import { Opzioni } from "./ScopaLocale";
+import { Opzioni, SpuntaPrese } from "./ScopaLocale";
 import { nomeSquadra } from "./Riepilogo";
 import { Tavolo } from "./Tavolo";
 import { leggiToken, useCollegamento, type Collegamento } from "./collegamento";
@@ -125,8 +125,12 @@ export function ScopaOnline({ codiceIniziale, onLocale }: { codiceIniziale: stri
 /** Il riepilogo delle impostazioni, per la sala d'attesa e l'anteprima della partita veloce. */
 const riepilogoConfig = (t: Traduttore<typeof dizionari.it>) => (config: unknown) => {
   const cfg = config as ConfigOnline;
-  return t("riepilogoConfig", { posti: cfg.posti, soglia: cfg.soglia });
+  return testoConfig(t, cfg);
 };
+
+/** «In 2 · a 11 punti · prese coperte»: lo stesso testo in sala, nell'anteprima e nella partita veloce. */
+const testoConfig = (t: Traduttore<typeof dizionari.it>, cfg: ConfigOnline) =>
+  `${t("riepilogoConfig", { posti: cfg.posti, soglia: cfg.soglia })} · ${t(cfg.preseVisibili ? "riepilogoPreseVisibili" : "riepilogoPreseCoperte")}`;
 
 function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; onVeloce: () => void }) {
   const t = usaT(dizionari);
@@ -134,6 +138,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
   const [posti, setPosti] = useState<Posti>(2);
   const [nomi, setNomi] = useState<string[]>(["", "", "", ""]);
   const [soglia, setSoglia] = useState<Soglia>(SOGLIA_PREDEFINITA);
+  const [preseVisibili, setPreseVisibili] = useState(false);
   const puliti = nomi.slice(0, posti).map((n) => n.trim());
   const distinti = new Set(puliti.map((n) => n.toLowerCase())).size === puliti.length;
   const validi = puliti.every(Boolean) && distinti;
@@ -143,7 +148,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
       className="schermata allineata"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        if (validi) c.invia({ t: "crea", gioco: "scopa", nomi: puliti, config: { posti, soglia } });
+        if (validi) c.invia({ t: "crea", gioco: "scopa", nomi: puliti, config: { posti, soglia, preseVisibili } });
       }}
     >
       <button className="btn" type="button" onClick={onVeloce}>
@@ -174,6 +179,7 @@ function Crea({ c, onEntra, onVeloce }: { c: Collegamento; onEntra: () => void; 
         onCambia={setSoglia}
         voci={SOGLIE.map((x) => ({ valore: x, titolo: t(`soglia_${x}`), desc: t(`soglia_${x}Desc`) }))}
       />
+      <SpuntaPrese valore={preseVisibili} onCambia={setPreseVisibili} />
 
       {c.errore && <p className="errore">{testoMessaggio(t, c.errore)}</p>}
       <button className="btn primario" type="submit" disabled={!c.connesso || !validi}>
@@ -352,7 +358,7 @@ function Sala({ c, v }: { c: Collegamento; v: Vista }) {
   };
   return (
     <section className="schermata allineata">
-      <p className="muted">{t("riepilogoConfig", { posti: v.config.posti, soglia: v.config.soglia })}</p>
+      <p className="muted">{testoConfig(t, v.config)}</p>
       {v.config.posti === 4 && (
         <div className="sc-coppie">
           <h3>{t("coppie")}</h3>

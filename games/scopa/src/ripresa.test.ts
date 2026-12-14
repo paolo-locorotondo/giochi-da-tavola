@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { botDiTurno, eSalvataggio, muoviBot, nuovaPartitaLocale, riprendi, type PartitaLocale } from "./offline";
+import { botDiTurno, eSalvataggio, muoviBot, nuovaPartitaLocale, riprendi, vistaLocale, type PartitaLocale } from "./offline";
 
 /** Andata e ritorno dallo storage: quello che resta dopo un refresh. */
 const json = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -24,6 +24,14 @@ describe("ripresa dopo un refresh", () => {
     const prima = finoAMe(p);
     const dopo = finoAMe(riprendi(json(p)));
     expect(dopo).toEqual(prima);
+  });
+
+  it("un salvataggio di prima di «prese visibili» (config senza il campo) si riprende, a prese coperte", () => {
+    const { preseVisibili: _, ...vecchia } = p.stato.config;
+    const s = json({ partita: { ...p, stato: { ...p.stato, config: vecchia as never } }, velocita: "normale" });
+    expect(eSalvataggio(s)).toBe(true);
+    expect(vistaLocale(riprendi(s.partita)).preseTutti).toBeNull();
+    expect(vistaLocale(nuovaPartitaLocale({ nomi: ["Io", "Bot 1"], livello: "medio", config: { preseVisibili: true } }, 1)).preseTutti).toHaveLength(2);
   });
 
   it("scarta salvataggi rotti o di forma diversa", () => {

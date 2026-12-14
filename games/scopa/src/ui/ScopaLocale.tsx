@@ -32,6 +32,7 @@ interface Salvate {
   velocita: Velocita;
   posti: Posti;
   soglia: Soglia;
+  preseVisibili: boolean;
 }
 
 /** Le ultime scelte sul telefono: solo comodità, mai necessarie. */
@@ -44,6 +45,7 @@ function leggiSalvate(): Partial<Salvate> {
       velocita: eVelocita(g.velocita) ? g.velocita : undefined,
       posti: g.posti === 2 || g.posti === 4 ? g.posti : undefined,
       soglia: (SOGLIE as readonly unknown[]).includes(g.soglia) ? (g.soglia as Soglia) : undefined,
+      preseVisibili: typeof g.preseVisibili === "boolean" ? g.preseVisibili : undefined,
     };
   } catch {
     return {};
@@ -79,6 +81,7 @@ function Crea({ velocita, onVelocita, onAvvia }: { velocita: Velocita; onVelocit
   const [bot, setBot] = useState<string[]>([t("nomeBot", { n: 1 }), t("nomeBot", { n: 2 }), t("nomeBot", { n: 3 })]);
   const [livello, setLivello] = useState<Livello>(salvate.livello ?? "medio");
   const [soglia, setSoglia] = useState<Soglia>(salvate.soglia ?? SOGLIA_PREDEFINITA);
+  const [preseVisibili, setPreseVisibili] = useState(salvate.preseVisibili ?? false);
   const [errore, setErrore] = useState<string | null>(null);
   const nomi = [nome.trim(), ...bot.slice(0, posti - 1).map((n) => n.trim())];
   const distinti = new Set(nomi.map((n) => n.toLowerCase())).size === nomi.length;
@@ -92,8 +95,8 @@ function Crea({ velocita, onVelocita, onAvvia }: { velocita: Velocita; onVelocit
         e.preventDefault();
         if (!validi) return;
         try {
-          salva({ nome: nome.trim(), livello, velocita, posti, soglia });
-          onAvvia(nuovaPartitaLocale({ nomi, livello, config: { posti, soglia } }, caso()));
+          salva({ nome: nome.trim(), livello, velocita, posti, soglia, preseVisibili });
+          onAvvia(nuovaPartitaLocale({ nomi, livello, config: { posti, soglia, preseVisibili } }, caso()));
         } catch (err) {
           setErrore(err instanceof Error ? err.message : "sconosciuto");
         }
@@ -137,6 +140,7 @@ function Crea({ velocita, onVelocita, onAvvia }: { velocita: Velocita; onVelocit
         onCambia={setSoglia}
         voci={SOGLIE.map((s) => ({ valore: s, titolo: t(`soglia_${s}`), desc: t(`soglia_${s}Desc`) }))}
       />
+      <SpuntaPrese valore={preseVisibili} onCambia={setPreseVisibili} />
 
       {errore && (
         <p className="errore" role="alert">
@@ -147,6 +151,24 @@ function Crea({ velocita, onVelocita, onAvvia }: { velocita: Velocita; onVelocit
         {t("iniziaControBot")}
       </button>
     </form>
+  );
+}
+
+/** «Prese avversarie visibili»: spenta di base; la scelta vale per tutta la partita. */
+export function SpuntaPrese({ valore, onCambia }: { valore: boolean; onCambia: (v: boolean) => void }) {
+  const t = usaT(dizionari);
+  return (
+    <fieldset className="sc-gruppo sc-senza-bordo">
+      <legend>{t("preseVisibiliTitolo")}</legend>
+      <label className="sc-opzione">
+        <input type="checkbox" checked={valore} onChange={(e) => onCambia(e.target.checked)} />
+        <span>
+          <strong>{t("preseVisibiliSpunta")}</strong>
+          <br />
+          <span className="muted">{t("preseVisibiliDesc")}</span>
+        </span>
+      </label>
+    </fieldset>
   );
 }
 

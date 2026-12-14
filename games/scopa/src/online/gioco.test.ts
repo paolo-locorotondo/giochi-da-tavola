@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ErroreScopa } from "../logica";
+import { primiera } from "../punti";
 import { applica, mancanti, nuovoStato, scopaOnline, vistaPer, type StatoOnline } from "./gioco";
 
 const codice = (f: () => unknown) => {
@@ -20,6 +21,22 @@ const inSala = (nomi = DUE, config: unknown = {}) => {
 const avviata = (nomi = DUE, seme = 5, config: unknown = {}) => applica(inSala(nomi, config), { tipo: "avvia", seme });
 const ctx = (posto: number | null, host = false) => ({ posto, host, seme: () => 42, ora: () => 0 });
 const traduci = (s: StatoOnline, posto: number | null, host: boolean, r: { tipo: string; [k: string]: unknown }) => scopaOnline.traduci(s, ctx(posto, host), r);
+
+/** Il primo che può prendere prende: avanza finché qualcuno ha preso almeno una carta (o il round finisce). */
+function giocaQualche(s0: StatoOnline, prese = 6): StatoOnline {
+  let s = s0;
+  for (let i = 0; i < 100 && s.fase === "partita" && s.partita!.prese.flat().length < prese; i++) {
+    const posto = s.partita!.turno;
+    const v = vistaPer(s, posto, false);
+    const carta = v.mano.find((c) => v.prese[c.id]!.length > 0) ?? v.mano[0]!;
+    const pr = v.prese[carta.id]!;
+    s = applica(s, { tipo: "gioca", chi: posto, carta: carta.id, presa: pr.length > 1 ? pr[0] : undefined });
+  }
+  return s;
+}
+
+/** Gli id delle carte che compaiono nel JSON di una vista. */
+const idNelJson = (v: unknown) => new Set([...JSON.stringify(v).matchAll(/"id":(\d+)/g)].map((m) => Number(m[1])));
 
 /** Chi è di turno gioca la prima carta con la prima presa, fino alla fine del round. */
 function giocaRound(s0: StatoOnline): StatoOnline {
@@ -44,11 +61,22 @@ describe("nuovoStato", () => {
     expect(codice(() => nuovoStato(QUATTRO, {}))).toBeNull();
   });
   it("config: soglia 11 di base o 21; il resto rifiutato; posti coerenti con i nomi", () => {
-    expect(nuovoStato(DUE, {}).config).toEqual({ posti: 2, soglia: 11 });
-    expect(nuovoStato(QUATTRO, { soglia: 21 }).config).toEqual({ posti: 4, soglia: 21 });
+    expect(nuovoStato(DUE, {}).config).toEqual({ posti: 2, soglia: 11, preseVisibili: false });
+    expect(nuovoStato(QUATTRO, { soglia: 21 }).config).toEqual({ posti: 4, soglia: 21, preseVisibili: false });
+    expect(nuovoStato(DUE, { preseVisibili: true }).config.preseVisibili).toBe(true);
+    expect(codice(() => nuovoStato(DUE, { preseVisibili: "sì" }))).toBe("configNonValida");
     expect(codice(() => nuovoStato(DUE, { soglia: 15 }))).toBe("configNonValida");
     expect(codice(() => nuovoStato(DUE, { posti: 3 }))).toBe("configNonValida");
     expect(codice(() => nuovoStato(DUE, { posti: 4 }))).toBe("configNonValida");
+  });
+  it("config vecchia senza «preseVisibili» (server o partita salvata di prima): vale spenta", () => {
+    expect(nuovoStato(DUE, { posti: 2, soglia: 21 }).config).toEqual({ posti: 2, soglia: 21, preseVisibili: false });
+    expect(scopaOnline.veloce!.configVeloce!({ soglia: 11 }, 4)).toEqual({ posti: 4, soglia: 11, preseVisibili: false });
+    // Uno stato creato prima del campo: la vista non manda le carte prese altrui.
+    const vecchio = giocaQualche(avviata());
+    const { preseVisibili: _, ...cfg } = vecchio.config;
+    const v = vistaPer({ ...vecchio, config: cfg as never }, 1, false);
+    expect(v.preseTutti).toBeNull();
   });
   it("coppie di base: posti 1+3 contro 2+4", () => {
     expect(nuovoStato(QUATTRO, {}).squadre).toEqual([0, 1, 0, 1]);
@@ -111,13 +139,60 @@ describe("vista", () => {
       });
     }
   });
-  it("le prese in corso sono solo un numero; a fine round il riepilogo le mostra", () => {
-    const s = avviata();
-    const v = vistaPer(s, 2, false);
-    expect(v.riepilogo).toBeNull();
-    expect(typeof v.nomi[0]!.prese).toBe("number");
-    const vf = vistaPer(giocaRound(s), 2, false);
+  it("prese avversarie coperte (di base): passano i conteggi, mai le carte; a fine round il riepilogo le mostra", () => {
+    for (const nomi of [DUE, QUATTRO]) {
+      const s = giocaQualche(avviata(nomi));
+      const p = s.partita!;
+      expect(p.prese.filter((m) => m.length > 0).length).toBeGreaterThan(0);
+      nomi.forEach((_, i) => {
+        const v = vistaPer(s, i + 1, false);
+        expect(v.riepilogo).toBeNull();
+        expect(v.preseTutti).toBeNull();
+        expect(v.miePrese.map((c) => c.id)).toEqual(p.prese[i]!.map((c) => c.id));
+        // Gli id delle carte prese dagli altri non compaiono (tranne quelle pubbliche negli eventi, sul tavolo o in mano).
+        const ids = idNelJson({ ...v, eventi: [] });
+        const pubbliche = new Set([...p.tavolo, ...v.mano, ...v.miePrese].map((c) => c.id));
+        for (const c of p.prese.filter((_, j) => j !== i).flat()) if (!pubbliche.has(c.id)) expect(ids.has(c.id), `presa ${c.id}`).toBe(false);
+        expect(v.nomi.map((x) => x.prese)).toEqual(p.prese.map((m) => m.length));
+      });
+    }
+    const vf = vistaPer(giocaRound(avviata()), 2, false);
     expect(vf.riepilogo?.prese.flat()).toHaveLength(40);
+    expect(vf.preseTutti).toBeNull();
+  });
+  it("i conteggi di ognuno: denari, settebello e primiera dal mazzetto, uguali per tutti i posti", () => {
+    const s = giocaQualche(avviata(QUATTRO, 3), 20);
+    const p = s.partita!;
+    const attesi = p.prese.map((m) => ({
+      prese: m.length,
+      denari: m.filter((c) => c.seme === "denari").length,
+      settebello: m.some((c) => c.seme === "denari" && c.valore === 7),
+      primiera: primiera(m),
+    }));
+    for (const posto of [1, 2, 3, 4, null]) {
+      const v = vistaPer(s, posto, false);
+      expect(v.nomi.map(({ prese, denari, settebello, primiera }) => ({ prese, denari, settebello, primiera }))).toEqual(attesi);
+    }
+    // Settebello «sì» per chi l'ha preso, a carte costruite.
+    const sette = p.mani.flat().concat(p.mazzo, p.tavolo, p.prese.flat()).find((c) => c.seme === "denari" && c.valore === 7)!;
+    const finto: StatoOnline = { ...s, partita: { ...p, prese: [[sette], [], [], []] } };
+    const v = vistaPer(finto, 3, false);
+    expect(v.nomi.map((n) => n.settebello)).toEqual([true, false, false, false]);
+    expect(v.nomi[0]!.denari).toBe(1);
+    expect(v.nomi[0]!.primiera).toBeNull();
+  });
+  it("prese avversarie visibili: passano le carte prese di tutti, ma non le mani", () => {
+    const s = giocaQualche(avviata(DUE, 5, { preseVisibili: true }));
+    const p = s.partita!;
+    const v = vistaPer(s, 2, false);
+    expect(v.config.preseVisibili).toBe(true);
+    expect(v.preseTutti!.map((m) => m.map((c) => c.id))).toEqual(p.prese.map((m) => m.map((c) => c.id)));
+    const ids = idNelJson(v);
+    for (const c of p.prese.flat()) expect(ids.has(c.id)).toBe(true);
+    const pubbliche = new Set([...p.tavolo, ...v.mano, ...p.prese.flat()].map((c) => c.id));
+    for (const c of [...p.mani[0]!, ...p.mazzo]) if (!pubbliche.has(c.id)) expect(ids.has(c.id), `carta ${c.id}`).toBe(false);
+    // A fine round l'elenco è nel riepilogo.
+    expect(vistaPer(giocaRound(s), 1, false).preseTutti).toBeNull();
   });
   it("gli eventi elencano le carte prese (pubbliche) e sono uguali per tutti i posti", () => {
     const fine = giocaRound(avviata());

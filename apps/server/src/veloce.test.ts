@@ -320,7 +320,7 @@ describe("stanze veloci sul server", () => {
     const ultimo = entra(m, "scopa", "td", "Dario");
     expect(ultimo.effetto.t).toBe("avvia");
     avviaSala(a.stanza);
-    expect(a.stanza.stato.config).toEqual({ posti: 4, soglia: 21 });
+    expect(a.stanza.stato.config).toEqual({ posti: 4, soglia: 21, preseVisibili: false });
     expect(a.stanza.stato.nomi).toEqual(["Anna", "Bruno", "Carla", "Dario"]);
     expect(a.stanza.stato.squadre).toEqual([0, 1, 0, 1]);
     expect(vistaDi(a.stanza, "tc").io).toBe(3);
@@ -335,7 +335,7 @@ describe("stanze veloci sul server", () => {
     expect(a.stanza.sala!.apertura.squadre).toBeUndefined();
     expect(entra(m, "scopa", "tb", "Bruno").effetto.t).toBe("avvia");
     avviaSala(a.stanza);
-    expect(a.stanza.stato.config).toEqual({ posti: 2, soglia: 11 });
+    expect(a.stanza.stato.config).toEqual({ posti: 2, soglia: 11, preseVisibili: false });
   });
 
   it("Burraco: 4 a coppie con obiettivo e scarti scelti da chi apre; da 2 senza squadre; sala non anticipata", () => {
