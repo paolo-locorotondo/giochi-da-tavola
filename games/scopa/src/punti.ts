@@ -33,6 +33,19 @@ export interface ConteggioSquadra {
   scope: number;
 }
 
+/** Cosa dice un mazzetto, senza le scope: quanto basta a mostrare il conteggio senza svelare le carte. */
+export interface ConteggioMazzetto {
+  carte: number;
+  denari: number;
+  settebello: boolean;
+  /** null = primiera nulla (manca un seme). */
+  primiera: number | null;
+}
+
+export function contaMazzetto(m: readonly Carta[]): ConteggioMazzetto {
+  return { carte: m.length, denari: m.filter((c) => c.seme === SEME_DENARI).length, settebello: m.some(eSettebello), primiera: primiera(m) };
+}
+
 /** Chi prende ogni punto: la squadra, oppure null se pari (nessuno). */
 export interface PuntiRound {
   conteggi: [ConteggioSquadra, ConteggioSquadra];
@@ -62,13 +75,7 @@ export function puntiRound(prese: readonly (readonly Carta[])[], scope: readonly
     mazzetti[sq].push(...p);
     scopeSq[sq] += scope[i] ?? 0;
   });
-  const conteggi = mazzetti.map((m, sq) => ({
-    carte: m.length,
-    denari: m.filter((c) => c.seme === SEME_DENARI).length,
-    settebello: m.some(eSettebello),
-    primiera: primiera(m),
-    scope: scopeSq[sq]!,
-  })) as [ConteggioSquadra, ConteggioSquadra];
+  const conteggi = mazzetti.map((m, sq) => ({ ...contaMazzetto(m), scope: scopeSq[sq]! })) as [ConteggioSquadra, ConteggioSquadra];
 
   const [a, b] = conteggi;
   const carte = chiHaDiPiu(a.carte, b.carte);

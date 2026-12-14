@@ -45,7 +45,8 @@ Web search non era disponibile durante il lavoro: la verifica è stata fatta sol
 ### Scelte di regola
 
 - **Presa singola obbligatoria** (anche se esisterebbe una somma) e **presa obbligatoria**: è il regolamento classico; evita ambiguità e rende il bot e i test deterministici.
-- **Prese coperte fino a fine round**: come al tavolo; durante il round si vede solo il numero di carte prese, l'elenco compare nel riepilogo. Il registro dice invece quali carte sono state prese, perché erano già scoperte sul tavolo.
+- **Prese coperte fino a fine round** (di base): come al tavolo, le carte prese dagli altri si scoprono nel riepilogo. Durante il round il pannello «i» mostra però i **conteggi** di ognuno: carte, denari, settebello sì/no, primiera provvisoria (o «nulla») e scope; sono numeri, non dicono quali carte. Il registro dice invece quali carte sono state prese, perché erano già scoperte sul tavolo.
+- **Opzione «Prese avversarie visibili»** (spenta di base, si sceglie creando la partita: contro i bot, online con codice e nella partita veloce): accesa, nel pannello «i» si vedono anche le carte prese da ognuno, come in «Vedi le prese» a fine round. È nella config (`preseVisibili` di `ConfigOnline`); una config o una partita salvata senza il campo vale spenta. Il riepilogo delle impostazioni (sala, anteprima della partita veloce) dice «prese coperte» o «prese visibili».
 - **Scopa non valida all'ultima giocata** e **nessuna ridistribuzione con tre re**: scelte della prima versione, da confermare al tavolo (vedi «Da verificare»).
 - **Pari a fine partita**: si gioca un altro round finché una squadra è davanti.
 - **Mazzo solo contatore**: in Scopa non si pesca, quindi il mazzo non è un pulsante.
@@ -65,7 +66,7 @@ Su «Come giocate?» si sceglie **Contro i bot**: in 2 (tu contro un bot) o in 4
 
 L'organizzatore sceglie 2 o 4 giocatori, scrive i nomi e la soglia; gli altri entrano con il codice o il QR e toccano il proprio nome. A 4, in sala, l'organizzatore vede le coppie e può scambiare due giocatori di coppie diverse (tocca il primo, poi il secondo). Se qualcuno non risponde: «Sollecita» e «Simula mossa col bot» (una mossa sola, difficile, annunciata negli eventi).
 
-Segreti: le carte altrui e quelle del mazzo non passano mai sulla rete. Anche le prese restano coperte: durante il round si vede solo **quante** carte ha preso ognuno; l'elenco si vede nel riepilogo di fine round («Vedi le prese»). Fa eccezione il registro «Cosa è successo»: ogni mossa dice **quali** carte ha preso («Bot 1 gioca Sette di spade e prende Quattro di coppe e Tre di denari»), perché quelle carte erano a faccia in su sul tavolo; lo stesso per le carte rimaste al tavolo a fine round. Un evento senza elenco (partita salvata o server più vecchio) mostra il testo col solo numero. Il testo è in `src/ui/testoEvento.ts`.
+Segreti: le carte altrui e quelle del mazzo non passano mai sulla rete. Anche le prese restano coperte: di base durante il round il server manda di ognuno solo i **conteggi** (carte prese, denari, settebello, primiera, scope: `VistaGiocatore`, calcolati con `contaMazzetto` di `punti.ts`); l'elenco si vede nel riepilogo di fine round («Vedi le prese»). Con «Prese avversarie visibili» il server manda anche le carte prese da tutti (`preseTutti` della vista), solo durante il round. Fa eccezione il registro «Cosa è successo»: ogni mossa dice **quali** carte ha preso («Bot 1 gioca Sette di spade e prende Quattro di coppe e Tre di denari»), perché quelle carte erano a faccia in su sul tavolo; lo stesso per le carte rimaste al tavolo a fine round. Un evento senza elenco (partita salvata o server più vecchio) mostra il testo col solo numero. Il testo è in `src/ui/testoEvento.ts`.
 
 ### Come si fa una mossa
 
@@ -100,6 +101,8 @@ pnpm dev         # http://localhost:5173/scopa (anche dal telefono, vedi l'indir
 - Tavolo a 4: la compagna e gli avversari sono ai lati e sopra, con «compagno» o «avversario» sul posto.
 - Scopa: svuotando il tavolo compare «fa scopa!» negli eventi e il contatore sale; con l'ultima carta del round no.
 - Riepilogo: carte, denari, settebello, primiera (o «nulla»), scope, punti; i pari scritti «pari: nessuno».
+- Pannello «i» durante il round, con «Prese avversarie visibili» **spenta** (di base): una colonna per ognuno (tu, il compagno, gli avversari) con carte, denari, settebello, primiera e scope; le carte si vedono solo le tue. **Accesa**: sotto la tabella anche le carte prese da ognuno. Il testo in cima dice quale delle due vale.
+- La spunta «Prese avversarie visibili» nella creazione contro i bot (resta salvata con le altre scelte), online e nella partita veloce; il riepilogo in sala dice «prese coperte» o «prese visibili».
 - Refresh a metà partita contro i bot: si torna alla stessa partita (mani, tavolo, turno, velocità) senza domande; se tocca a un bot, riparte da solo. Dopo «Esci dalla partita» o a partita finita il refresh porta alla creazione.
 - Online a 2 e a 4: le carte degli altri non si vedono; a 4 le coppie e lo scambio in sala; «Simula mossa» solo per l'organizzatore; rientro dopo un refresh.
 - A 375 px, tema scuro e chiaro: niente scorrimento orizzontale, carte e pulsanti toccabili.
@@ -130,7 +133,7 @@ In «Gioca online» il pulsante **Partita veloce** sta in cima, prima di «Ho un
 
 - Dichiarazione: `veloce` in fondo a `scopaOnline` (`src/online/gioco.ts`): `posti: [2, 4]`, `squadre: (n) => (n === 4 ? [[1, 3], [2, 4]] : null)`, `configVeloce(grezza, n)` che completa `posti` e controlla `soglia` con `leggiConfig`. Niente avvio anticipato: una stanza da 4 parte solo piena. `nuovoStato` e `applica` non sono cambiati.
 - Le coppie le decide il server prima dell'avvio (posti 1+3 contro 2+4, nell'ordine d'arrivo se si sceglie «in ordine di arrivo»); i posti sono già presi quando parte la partita, quindi non passa dalla sala «Coppie» delle stanze con codice.
-- UI: `src/ui/ImpostazioniVeloce.tsx` (soglia), riepilogo `riepilogoConfig` in `ScopaOnline.tsx`, sala e anteprima condivise da `@gdt/collegamento`.
+- UI: `src/ui/ImpostazioniVeloce.tsx` (soglia e prese avversarie visibili), riepilogo `riepilogoConfig` in `ScopaOnline.tsx`, sala e anteprima condivise da `@gdt/collegamento`.
 - Provarla: due o quattro schede su `/scopa` → «Ognuno col suo telefono» → «Partita veloce». Test: `apps/server/src/veloce.test.ts` e `apps/web/e2e/scopa-veloce.spec.ts` (progetto `coda-*`, le stanze aperte sono globali).
 
 ## Varianti possibili

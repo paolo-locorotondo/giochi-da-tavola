@@ -22,6 +22,8 @@ describe("stanza di Scopa sul server", () => {
     expect(() => creaStanza("ABCDE", ["A", "B"], {}, "h", "scopa")).not.toThrow();
     expect(() => creaStanza("ABCDE", NOMI4, { soglia: 21 }, "h", "scopa")).not.toThrow();
     expect(() => creaStanza("ABCDE", ["A", "B", "C"], {}, "h", "scopa")).toThrow("numeroGiocatori");
+    expect(() => creaStanza("ABCDE", ["A", "B"], { preseVisibili: true }, "h", "scopa")).not.toThrow();
+    expect(() => creaStanza("ABCDE", ["A", "B"], { preseVisibili: 1 }, "h", "scopa")).toThrow("configNonValida");
     expect(() => creaStanza("ABCDE", ["A", "B"], { soglia: 5 }, "h", "scopa")).toThrow("configNonValida");
   });
 
