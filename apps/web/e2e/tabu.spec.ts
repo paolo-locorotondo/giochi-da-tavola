@@ -196,3 +196,17 @@ test("un salvataggio del formato vecchio si riprende dopo l'aggiornamento", asyn
   await expect(page.getByRole("heading", { name: "Squadra 1" })).toBeVisible();
   await expect(page.getByText("Mano 1 di 10 · giro 1 di 5")).toBeVisible();
 });
+
+test("membri: alla partita successiva i campi sono già compilati", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/tabu");
+  await page.getByLabel(/^Membri di Squadra 1/).fill("Ada\nBea");
+  await page.getByLabel(/^Membri di Squadra 2/).fill("Carlo");
+  await page.getByRole("button", { name: "Inizia" }).click();
+  await expect(page.getByRole("heading", { name: "Ada (Squadra 1)" })).toBeVisible();
+  // Si esce dalla partita (anche con refresh) e si riapre il form: i nomi ci sono ancora.
+  await page.evaluate(() => localStorage.removeItem("gdt-tabu-partita"));
+  await page.goto("/tabu");
+  await expect(page.getByLabel(/^Membri di Squadra 1/)).toHaveValue("Ada\nBea");
+  await expect(page.getByLabel(/^Membri di Squadra 2/)).toHaveValue("Carlo");
+});

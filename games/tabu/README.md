@@ -17,7 +17,7 @@ Le carte sono **originali** (569 parole in italiano, 587 in inglese): non sono q
 
 ## Squadre, membri e giri
 
-- Per ogni squadra si possono scrivere i **membri** (facoltativo, uno per riga, da 1 a 10, nell'ordine in cui giocano). Le squadre possono essere **dispari** (es. 4 contro 3) e anche 1 contro 1. Righe vuote ignorate; lo stesso nome due volte (anche tra le due squadre, senza badare alle maiuscole) è un errore. Se si scrivono i membri di **una sola** squadra è un errore: o tutte e due, o nessuna.
+- Per ogni squadra si possono scrivere i **membri** (facoltativo, uno per riga, da 1 a 10, nell'ordine in cui giocano). Le squadre possono essere **dispari** (es. 4 contro 3) e anche 1 contro 1. Righe vuote ignorate; lo stesso nome due volte (anche tra le due squadre, senza badare alle maiuscole) è un errore. Se si scrivono i membri di **una sola** squadra è un errore: o tutte e due, o nessuna. I membri dell'ultima partita si ricordano sul telefono (`gdt-tabu-membri`): alla partita successiva i campi sono già pieni, basta cambiarli o svuotarli.
 - **Giri completi** (1–10): in un giro descrive ogni giocatore una volta, quindi le mani sono *giocatori × giri* (es. 7 giocatori × 2 giri = 14 mani). Senza membri le due squadre contano come due giocatori: 2 × giri mani, come i vecchi «turni per squadra».
 - **Ordine delle mani**: le squadre si alternano sempre (apre quella con più membri, a parità la prima) e l'alternanza continua da un giro all'altro; dentro ogni squadra i membri ruotano a cerchio, ognuno con il suo contatore. Con Blu = B1…B4 e Rossi = R1…R3:
   - giro 1: B1 R1 B2 R2 B3 R3 B4

@@ -11,6 +11,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 - Scopa: nuova opzione «Prese avversarie visibili» nella creazione della partita (contro i bot, online e partita veloce), spenta di base. Accesa, il pannello «i» mostra anche le carte prese da ognuno; spenta, degli avversari si vedono i conteggi (carte, denari, settebello, primiera provvisoria, scope) ma non le carte. Online lo decide il server: con l'opzione spenta le carte prese altrui non passano sulla rete. Le partite salvate e le stanze di prima valgono come spente.
 - Tabù: per ogni squadra si possono scrivere i membri (facoltativi, da 1 a 10, anche squadre dispari o 1 contro 1). «Turni per squadra» diventa «Giri completi»: le mani sono giocatori × giri, le squadre si alternano e dentro ogni squadra i membri ruotano a cerchio. In «pronti» si vedono chi descrive, la mano («Mano 3 di 14 · giro 1 di 2») e chi viene dopo; il riepilogo finale dice chi ha descritto ogni mano. Errore se si scrivono i membri di una sola squadra o un nome ripetuto. La partita in corso salvata dalla versione precedente si riprende (formato salvato con versione e migrazione).
+- Tabù: i membri delle due squadre si ricordano sul telefono: alla partita successiva i campi sono già compilati.
 
 ## [0.36.0] - 2026-12-07
 

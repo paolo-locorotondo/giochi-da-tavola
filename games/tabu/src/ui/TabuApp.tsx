@@ -584,6 +584,25 @@ function CampoMembri({
   );
 }
 
+/** I membri delle due squadre dell'ultima partita, salvati sul telefono: il form si riempie da solo alla partita successiva. */
+const CHIAVE_MEMBRI = "gdt-tabu-membri";
+function leggiMembri(): [string, string] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CHIAVE_MEMBRI) ?? "null");
+    if (Array.isArray(v) && typeof v[0] === "string" && typeof v[1] === "string") return [v[0], v[1]];
+  } catch {
+    /* niente memoria: il form parte vuoto */
+  }
+  return ["", ""];
+}
+function ricordaMembri(a: string, b: string) {
+  try {
+    localStorage.setItem(CHIAVE_MEMBRI, JSON.stringify([a, b]));
+  } catch {
+    /* niente memoria */
+  }
+}
+
 function Configurazione({
   onAvvia,
 }: {
@@ -593,8 +612,9 @@ function Configurazione({
   const predefiniti: [string, string] = [t("squadraN", { n: 1 }), t("squadraN", { n: 2 })];
   const [a, setA] = useState(predefiniti[0]);
   const [b, setB] = useState(predefiniti[1]);
-  const [membriA, setMembriA] = useState("");
-  const [membriB, setMembriB] = useState("");
+  const [ricordati] = useState(leggiMembri);
+  const [membriA, setMembriA] = useState(ricordati[0]);
+  const [membriB, setMembriB] = useState(ricordati[1]);
   const [giri, setGiri] = useState(5);
   const [secondi, setSecondi] = useState(60);
   // L'errore compare dopo «Inizia»; da lì si aggiorna mentre si correggono i campi.
@@ -623,6 +643,7 @@ function Configurazione({
       document.getElementById(idCampo(esito.errore.squadra))?.focus();
       return;
     }
+    ricordaMembri(membriA, membriB);
     onAvvia(nomi, esito.membri, giri, secondi);
   }
 
