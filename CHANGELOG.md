@@ -9,6 +9,7 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+- Tabù: per ogni squadra si possono scrivere i membri (facoltativi, da 1 a 10, anche squadre dispari o 1 contro 1). «Turni per squadra» diventa «Giri completi»: le mani sono giocatori × giri, le squadre si alternano e dentro ogni squadra i membri ruotano a cerchio. In «pronti» si vedono chi descrive, la mano («Mano 3 di 14 · giro 1 di 2») e chi viene dopo; il riepilogo finale dice chi ha descritto ogni mano. Errore se si scrivono i membri di una sola squadra o un nome ripetuto. La partita in corso salvata dalla versione precedente si riprende (formato salvato con versione e migrazione).
 - Impostore, «ognuno col suo telefono»: si può scegliere la categoria «Casuale (tra tutte)» e il numero di impostori (anche nella partita veloce, con «Automatico»), come nella modalità con un solo telefono.
 - Impostore, un solo telefono: categoria e numero di impostori restano visibili in cima durante tutta la partita.
 - Impostore, un solo telefono: nella schermata finale si vedono chi è stato eliminato e la parola provata dall'impostore scoperto, come online.

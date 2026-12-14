@@ -6,17 +6,55 @@ export interface Squadra {
   punti: number;
 }
 
+/** Chi descrive nella mano: la squadra, il posto tra i suoi membri e il nome (null se la squadra non ha membri scritti). */
+export interface Descrittore {
+  squadra: 0 | 1;
+  posto: number;
+  nome: string | null;
+}
+
+/** I membri delle due squadre, nell'ordine scritto. Una lista vuota = squadra senza membri: conta come un solo giocatore «virtuale». */
+export type Membri = [string[], string[]];
+
 export interface Partita {
   squadre: [Squadra, Squadra];
-  /** Quanti turni a testa prima della fine. */
-  turniPerSquadra: number;
+  /** Membri di ogni squadra, nell'ordine in cui ruotano; vuoti se non sono stati scritti. */
+  membri: Membri;
+  /** Giri completi: in un giro descrive ogni giocatore (o ogni squadra, senza membri) una volta. */
+  giri: number;
   secondiTurno: number;
-  /** Turno in corso, a partire da 0: pari = squadra 0, dispari = squadra 1. */
+  /** Mano in corso, a partire da 0: la squadra alterna sempre, i membri ruotano dentro la squadra. */
   turno: number;
   mazzo: Carta[];
   prossima: number;
-  /** Turni già chiusi, in ordine: servono al riepilogo finale con tutte le carte. */
-  storico: { squadra: 0 | 1; turno: Turno }[];
+  /** Mani già chiuse, in ordine: servono al riepilogo finale con tutte le carte e a sapere chi ha descritto. */
+  storico: { squadra: 0 | 1; turno: Turno; descrittore: string | null }[];
+}
+
+/** Giocatori di una squadra ai fini dei giri: i membri scritti, o uno virtuale se non ce ne sono. */
+const giocatoriDi = (membri: readonly string[]): number => Math.max(1, membri.length);
+
+/** Quanti giocatori ci sono in tutto (le squadre senza membri contano uno ciascuna). */
+export function numeroGiocatori(membri: Membri): number {
+  return giocatoriDi(membri[0]) + giocatoriDi(membri[1]);
+}
+
+/** Mani totali della partita: giocatori × giri. */
+export function maniTotali(membri: Membri, giri: number): number {
+  return numeroGiocatori(membri) * giri;
+}
+
+/**
+ * Chi descrive nella mano `indiceMano` (da 0). Le squadre si alternano sempre; apre quella con più membri
+ * (a parità la prima) e l'alternanza continua da un giro all'altro. Dentro ogni squadra i membri ruotano a cerchio,
+ * ognuno con il suo contatore che continua tra i giri: per entrambe le squadre il posto è `floor(mano / 2)` modulo
+ * i membri. Pura.
+ */
+export function descrittoreDellaMano(membri: Membri, indiceMano: number): Descrittore {
+  const apre: 0 | 1 = giocatoriDi(membri[0]) >= giocatoriDi(membri[1]) ? 0 : 1;
+  const squadra = ((indiceMano + apre) % 2) as 0 | 1;
+  const posto = Math.floor(indiceMano / 2) % giocatoriDi(membri[squadra]);
+  return { squadra, posto, nome: membri[squadra][posto] ?? null };
 }
 
 export type Fase = "pronti" | "gioco" | "riepilogo" | "fine";
@@ -67,19 +105,22 @@ export function annullaUltima(t: Turno): { turno: Turno; scelta: Scelta } | null
 
 export function nuovaPartita(
   nomi: [string, string],
-  turniPerSquadra: number,
+  giri: number,
   secondiTurno: number,
   carte: readonly Carta[],
   seme: number,
   /** Parole già uscite nelle partite precedenti: finché ce ne sono di nuove, vengono prima loro. */
   uscite: readonly string[] = [],
+  /** Membri delle squadre (già validati con `validaMembri`); vuoti = si gioca per squadre. */
+  membri: Membri = [[], []],
 ): Partita {
   return {
     squadre: [
       { nome: nomi[0], punti: 0 },
       { nome: nomi[1], punti: 0 },
     ],
-    turniPerSquadra,
+    membri: [[...membri[0]], [...membri[1]]],
+    giri,
     secondiTurno,
     turno: 0,
     mazzo: mazzoSenzaRipetere(carte, (c) => c.parola, uscite, creaRng(seme)),
@@ -98,8 +139,18 @@ export function secondiRimasti(fine: number, ora: number): number {
   return Math.max(0, Math.ceil((fine - ora) / 1000));
 }
 
+/** Chi descrive nella mano in corso, oppure in una successiva (`dopo` mani avanti). */
+export function descrittoreDiTurno(p: Partita, dopo = 0): Descrittore {
+  return descrittoreDellaMano(p.membri, p.turno + dopo);
+}
+
 export function squadraDiTurno(p: Partita): 0 | 1 {
-  return (p.turno % 2) as 0 | 1;
+  return descrittoreDiTurno(p).squadra;
+}
+
+/** Il giro in corso (da 1), limitato all'ultimo. */
+export function giroCorrente(p: Partita): number {
+  return Math.min(p.giri, Math.floor(p.turno / numeroGiocatori(p.membri)) + 1);
 }
 
 /** La carta da indovinare adesso. Il mazzo non ricomincia: finite le carte, la partita non può andare avanti. */
@@ -123,15 +174,15 @@ export function punteggioTurno(t: Turno): number {
 }
 
 /**
- * Chiude il turno: assegna i punti alla squadra di turno e passa al successivo.
+ * Chiude la mano: assegna i punti alla squadra di chi ha descritto e passa alla successiva.
  * Se il tempo è scaduto con una carta ancora aperta, quella carta conta come passata (non torna al turno dopo):
  * così la squadra successiva non riparte da una carta già tentata.
  */
 export function chiudiTurno(p: Partita, t: Turno): Partita {
-  const s = squadraDiTurno(p);
+  const d = descrittoreDiTurno(p);
   const squadre: [Squadra, Squadra] = [{ ...p.squadre[0] }, { ...p.squadre[1] }];
-  squadre[s].punti += punteggioTurno(t);
-  return { ...p, squadre, turno: p.turno + 1, storico: [...p.storico, { squadra: s, turno: t }] };
+  squadre[d.squadra].punti += punteggioTurno(t);
+  return { ...p, squadre, turno: p.turno + 1, storico: [...p.storico, { squadra: d.squadra, turno: t, descrittore: d.nome }] };
 }
 
 /** Il tempo scade con la carta `p.mazzo[p.prossima]` ancora aperta: la si conta come passata e si va alla successiva. */
@@ -151,7 +202,7 @@ export function carteDellaPartita(p: Partita): Turno {
 }
 
 export function eFinita(p: Partita): boolean {
-  return p.turno >= p.turniPerSquadra * 2;
+  return p.turno >= maniTotali(p.membri, p.giri);
 }
 
 export function vincitrice(p: Partita): 0 | 1 | null {

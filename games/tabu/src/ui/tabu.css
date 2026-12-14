@@ -109,3 +109,17 @@
 .modale-sposta-testa h3 { margin: 0; font-family: var(--font-titoli); overflow-wrap: anywhere; }
 .modale-sposta p { margin: 0; }
 .modale-sposta-azioni { display: grid; gap: 0.5rem; }
+
+/* Membri di una squadra: area di testo con contatore e errore sotto */
+.membri textarea { min-height: 6rem; resize: vertical; }
+.tabu-errore {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--errore);
+}
+.tabu-errore svg { flex: none; margin-top: 0.15rem; }
+.selettore-aiuto { font-variant-numeric: tabular-nums; }
