@@ -143,7 +143,7 @@ vede chi manca e può sollecitare. **Niente "escludi dal voto"** (rimosso il 202
 - **Carte e testi nei dati**: le carte di ogni gioco (parole, categorie, personaggi) stanno in
   `games/<gioco>/data/<lingua>/*.json` e si cambiano senza toccare il codice; il README del gioco
   spiega come. Le regole (poteri dei ruoli, punteggi) restano nel codice: sono logica, non dati.
-- **Carte a schermo intero** (0.36.0, Burraco per primo): in partita la pagina non scorre. `SchermataCarte` (`@gdt/carte/tavolo`) è una colonna alta quanto lo schermo (testata, tavolo che cede altezza, avviso, mano, azioni) e dichiara `segnalaSchermoIntero("compatta")`: l'app tiene la barra più bassa e toglie il piè di pagina. Registro, velocità dei bot, «Esci» e stanza stanno in fogli dal basso (`FoglioCarte`, dialogo con focus intrappolato) aperti da `MenuPartita`. Le combinazioni sono in `ZonaCombinazioni`: altezza non crescente, schede «Noi/Loro» sul telefono in verticale, affiancate in orizzontale e su schermo largo, scala lunga a passo ridotto, scroll di lato se sono tante. A testo ingrandito scorre solo l'area del tavolo. Scelte dell'utente del 2026-12-07; Scopa e Ultima! restano come sono finché non si decide, guardando Burraco, di portarveli.
+- **Carte a schermo intero** (0.36.0, Burraco per primo): in partita la pagina non scorre. `SchermataCarte` (`@gdt/carte/tavolo`) è una colonna alta quanto lo schermo (testata, tavolo che cede altezza, avviso, mano, azioni) e dichiara `segnalaSchermoIntero("compatta")`: l'app tiene la barra più bassa e toglie il piè di pagina. Registro, velocità dei bot, «Esci» e stanza stanno in fogli dal basso (`FoglioCarte`, dialogo con focus intrappolato) aperti da `MenuPartita`. Le combinazioni sono in `ZonaCombinazioni`: altezza non crescente, schede «Noi/Loro» sul telefono in verticale, affiancate in orizzontale e su schermo largo, scala lunga a passo ridotto, scroll di lato se sono tante. A testo ingrandito scorre solo l'area del tavolo. Scelte dell'utente del 2026-12-07. Dopo Burraco la schermata è stata portata anche a Scopa e Ultima! (stessa 0.36.0); nel regolamento di ognuno c'è la sezione «I pulsanti», che spiega i pulsanti con la sola icona. Regola di UI: nei modali titolo e ✕ stanno fuori dall'area che scorre (skill `ui-mobile-checklist`).
 - **Barra in alto sempre visibile** (0.23.0): nella home e dentro i giochi resta in cima scorrendo. Un gioco a schermo intero (Duello Lampo durante la partita) la nasconde con `segnalaSchermoIntero` di `@gdt/preferenze`. Il piè di pagina con la versione non è fisso.
 - **Ordine dei giochi nella home** (0.23.0): di base alfabetico; l'utente può sceglierne uno suo con le frecce, salvato sul telefono (`applicaOrdine` / `leggiOrdine` in `@gdt/preferenze`); un gioco nuovo va in fondo.
 - **Impostazioni**: l'ingranaggio mostra sempre «App» (tema, audio) e, dentro un gioco, anche le
@@ -191,7 +191,7 @@ Un gioco nuovo e poco provato dichiara `beta: true` nel `manifest`. Effetti: bor
 
 ## Mano a ventaglio comune
 
-La mano a ventaglio (righe bilanciate, gruppi interi) è di `@gdt/carte` (`impaginaMano`, componente `Ventaglio`) e la usano Ultima! e Burraco (vedi la voce «Mano a ventaglio condivisa» nei punti aperti). Il tavolo comune dei giochi di carte (`packages/carte/src/tavolo/`, usato da Scopa, Ultima! e Burraco) è fatto: scelte in fondo ai punti aperti («Tavolo comune dei giochi di carte»). Il lavoro in corso è la schermata senza scorrimento: [piano-carte-schermo-intero.md](piano-carte-schermo-intero.md).
+La mano a ventaglio (righe bilanciate, gruppi interi) è di `@gdt/carte` (`impaginaMano`, componente `Ventaglio`) e la usano Ultima! e Burraco (vedi la voce «Mano a ventaglio condivisa» nei punti aperti). Il tavolo comune dei giochi di carte (`packages/carte/src/tavolo/`, usato da Scopa, Ultima! e Burraco) è fatto: scelte in fondo ai punti aperti («Tavolo comune dei giochi di carte»). La schermata senza scorrimento è fatta per tutti e tre (0.36.0); restano testo ingrandito, Briscola e la prova su telefoni veri: [piano-carte-schermo-intero.md](piano-carte-schermo-intero.md).
 
 ## Refresh e ripresa delle partite
 
@@ -228,7 +228,7 @@ all'hosting che va in sleep (Render free dopo ~15 minuti: avvio lento).
 
 ## Punti aperti
 
-Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-11-30 (0.34.7).
+Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-12-15 (0.36.0 + merge su `main`).
 
 ### Fatti
 
@@ -274,6 +274,10 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
   - **Burraco, matta**: sostituzione fatta nella 0.32.0 (matta che scorre in alto o in basso, scala completa senza attacco, il burraco si rilegge con meno matte). Il Codice di gara art. 10 la prevede e non dice dove va la matta: il verso è convenzione nostra.
   - **Dopo Briscola: Sette e mezzo** (banco, mazzo italiano da 40, carte coperte, puntate): può chiedere una zona o un posto «banco» in `TavoloCarte` / `PostoGiocatore`.
 
+- FATTO **Giochi di carte senza scorrimento** (0.36.0, 2026-12-14): Burraco (con griglia 2×2 su schermo grande), Scopa e Ultima! su `SchermataCarte`; menu «⋯» con registro, velocità, uscita e azioni dell'organizzatore; combinazioni di Burraco ad altezza fissa senza scroll. Restano solo il testo ingrandito (da vedere a occhio), Briscola sul nuovo sistema e la prova su telefoni veri (vedi il piano).
+- FATTO **Tabù: correzione a fine turno, squadre con membri e giri** (0.35.1 e `main`, 2026-12-15): carte e parole già uscite non ricapitano; a fine turno si correggono le carte (indovinata, passata, sbagliata) con un modale; membri per squadra da 1 a 10 (squadre anche dispari), giri completi con rotazione a cerchio, errore se i membri sono scritti per una sola squadra, membri ricordati sul telefono. Restano da discutere dado, «Indovinata dagli avversari» e «Statua di sale» (piano fuori dal repo).
+- FATTO **Scopa, prese avversarie visibili** (`main`, 2026-12-15): opzione di creazione, spenta di base; spenta il pannello «i» mostra solo i conteggi, accesa anche le carte prese di tutti (il server non manda le carte altrui a flag spento).
+
 ### Da fare (TODO)
 
 - TODO **Test grafici su Linux/CI**: gli screenshot di riferimento sono fatti su Windows; se serve la CI su Linux vanno rigenerati là (vedi docs/test.md). Non esiste ancora una CI (nessuna cartella `.github`).
@@ -283,7 +287,7 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - TODO **Suoni dei Dadi**: ora c'è solo il click globale dei pulsanti. Quando l'utente avrà scaricato gli mp3 (CC0), aggiungerli in `packages/suoni/audio/` (la cartella oggi non esiste) con la fonte in `CREDITI.md`, aggiungere i formati a `globPatterns` in `apps/web/vite.config.ts` e rimettere i suoni personalizzati dove servono (lancio del dado, moneta, e gli altri giochi).
 - TODO **Vercel**: decidere se toglierlo dalla documentazione (Render basta da solo: stesso indirizzo per sito, gioco online e installazione). `apps/web/vercel.json` c'è ancora e Vercel va scollegato dalla dashboard.
 - TODO **Filone «feedback»**: valutare un'impostazione generale audio sì/no e vibrazione sì/no, applicata ai mini giochi di Duello Lampo e ad altri giochi (`navigator.vibrate` non esiste su iOS Safari, quindi lì resterebbe solo l'audio). Per ora solo audio (suoni giusto/sbagliato al tocco in Duello Lampo).
-- TODO **Tabù**: miglioramenti di grafica e funzioni (carte scartate o usate nella mano, ecc.), da discutere.
+- TODO **Tabù, altri miglioramenti**: dado (esce da solo a inizio mano, flag «usa dado» spento), quarto pulsante «Indovinata dagli avversari», avviso «Statua di sale»; piano da decidere con l'utente.
 - TODO **Regole e carte di Tabù e Lupus** da verificare dall'utente; originalità delle carte.
 - TODO **Licenza del repository**: non c'è un file `LICENSE`, il README dice «Da definire».
 - TODO **Turborepo sì/no**: non c'è `turbo.json`; si può decidere più avanti.
@@ -293,10 +297,9 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - TODO **Partita veloce, «Apri adesso» con squadre «scelte in sala»**: resta da verificare che l'organizzatore possa aprire subito a sala piena (oggi parte il conto di 30 secondi).
 - TODO **Briscola a coppie**: gioco di carte futuro, usa la partita veloce come Scopa e Burraco (posti 4, coppie 1+3 / 2+4).
 - TODO **Duello Lampo**: griglie più grandi di 6×6 sui tablet e, più avanti, la versione online (vedi README del gioco).
-- TODO **Schermo largo, resti**: colonne delle combinazioni di Burraco (`--cg-fs-colonna` in `burraco.css`) e carte «grandi» fuori dal ventaglio (`carte.css`) ancora sul `@media 30rem`, da passare a container query; tavolo e mano affiancati sopra 64rem (da valutare); snapshot dei progetti `largo-*` da generare e rivedere.
+- TODO **Schermo largo, resti**: colonne delle combinazioni di Burraco (`--cg-fs-colonna` in `burraco.css`) e carte «grandi» fuori dal ventaglio (`carte.css`) ancora sul `@media 30rem`, da passare a container query; tavolo e mano affiancati sopra 64rem (da valutare); gli snapshot dei progetti `largo-*` ci sono (`largo.spec.ts`), da rivedere a occhio.
 - TODO **Burraco, scarti visibili sì/no** come impostazione della partita: oggi `ConfigOnline` ha solo `obiettivo` e `pila` (libera/bloccata, regola di presa) e `vistaPer` manda a tutti l'intera pila (`games/burraco/src/online/gioco.ts`, campo `scarti`). Con scarti nascosti il server deve mandare solo la cima; nascondere rende la partita più difficile.
 - TODO **Punteggi accanto ai posti** (scelta del 2026-11-23, con «Mano 3 di 6 · a 11» come sottotitolo): Burraco l'ha fatto nella 0.34.5 (punti sopra il tavolo, `.bu-squadre` tolto); resta Scopa, che ha ancora `sc-punteggio` sopra il tavolo.
 - TODO **Carte, angolo del «10»**: l'angolo è stretto vicino ai pips (`packages/carte/src/ui/Disegni.tsx`); non verificato se sistemato.
 - TODO **Duello Lampo, Colori e nomi**: senza suono al tocco (il tocco chiude il round); da aggiungere se si vuole.
 - TODO **Sette e mezzo** (dopo Briscola): vedi «Tavolo comune dei giochi di carte».
-- TODO **Giochi di carte senza scorrimento**: la partita deve stare nello schermo visibile anche con tante combinazioni di Burraco; piano e decisioni aperte in [piano-carte-schermo-intero.md](piano-carte-schermo-intero.md).
