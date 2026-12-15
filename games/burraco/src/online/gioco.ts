@@ -330,6 +330,7 @@ export const burracoOnline: GiocoOnline<StatoOnline, AzioneOnline, Vista> = {
   /** Partita veloce: 2, o 4 a coppie (1+3 contro 2+4); obiettivo e scarti li sceglie chi apre. */
   veloce: {
     posti: [2, 4],
+    attesaPredefinitaMs: 180_000,
     squadre: (n) => (n === 4 ? [[1, 3], [2, 4]] : null),
     configVeloce: (grezza) => leggiConfig(grezza),
   },

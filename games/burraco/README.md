@@ -138,12 +138,12 @@ La mano usa `<Mano ventaglio …>` di `@gdt/carte` (impaginazione e CSS condivis
 
 ## Partita veloce (punto di aggancio)
 
-In «Gioca online» il pulsante **Partita veloce** sta in cima, prima di «Ho un codice». Chi apre sceglie punti da raggiungere, scarti (liberi o bloccati dalle matte), **2 o 4 giocatori**, come formare le coppie e il tempo d'attesa (1, 2, 3 o 5 minuti: per 4 persone da radunare conviene 5); chi si aggancia vede le impostazioni e può solo entrare.
+In «Gioca online» il pulsante **Partita veloce** sta in cima, prima di «Ho un codice». Chi apre sceglie punti da raggiungere, scarti (liberi o bloccati dalle matte), **2 o 4 giocatori**, come formare le coppie e il tempo d'attesa (1, 2, 3 o 5 minuti; di base 3, perché sono 4 persone da radunare); chi si aggancia vede le impostazioni e può solo entrare.
 
 - Dichiarazione: `veloce` in fondo a `burracoOnline` (`src/online/gioco.ts`): `posti: [2, 4]`, `squadre: (n) => (n === 4 ? [[1, 3], [2, 4]] : null)`, `configVeloce: (grezza) => leggiConfig(grezza)`. Niente avvio anticipato: parte solo a stanza piena. La logica non è cambiata.
 - Le squadre seguono i posti (1+3 contro 2+4): il server siede i giocatori ai posti giusti prima di `avvia`, per «ordine di arrivo», «a caso» e «scelte in sala».
 - UI: `src/ui/ImpostazioniVeloce.tsx` (obiettivo e scarti), riepilogo `riepilogoConfig` in `BurracoOnline.tsx`, sala e anteprima condivise da `@gdt/collegamento`.
-- Da fare: la scadenza «più lunga di 2 minuti» decisa nel piano è per ora solo la scelta fino a 5 minuti all'apertura (il predefinito della schermata condivisa resta 2); un predefinito per gioco richiederebbe un campo nel contratto `veloce`.
+- Il tempo d'attesa di base è 3 minuti (campo `attesaPredefinitaMs` del contratto `veloce`; gli altri giochi restano a 2).
 - Provarla: due o quattro schede su `/burraco`. Test: `apps/server/src/veloce.test.ts` e `apps/web/e2e/burraco-veloce.spec.ts`.
 
 ## Varianti possibili

@@ -58,7 +58,7 @@ export function ApriVeloce<C = unknown>({ c, veloce, impostazioni, riepilogo, te
   const [config, setConfig] = useState<C>(impostazioni?.iniziale as C);
   const [posti, setPosti] = useState(veloce.posti[0]!);
   const [squadre, setSquadre] = useState<ModoSquadre>("arrivo");
-  const [attesaMs, setAttesaMs] = useState<number>(ATTESA_VELOCE_PREDEFINITA_MS);
+  const [attesaMs, setAttesaMs] = useState<number>(veloce.attesaPredefinitaMs ?? ATTESA_VELOCE_PREDEFINITA_MS);
   const idAttesa = useId();
   /** L'errore sta in cima (sotto il titolo): in fondo, sotto le impostazioni, sul telefono resterebbe fuori schermo. */
   const rigaErrore = useRef<HTMLParagraphElement>(null);

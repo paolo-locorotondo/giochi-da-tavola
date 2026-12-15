@@ -26,7 +26,7 @@ Giochi, in ordine:
 5. **Dadi** — moneta, dadi D4…D20 e dado personalizzato (con due valori diventa una moneta).
    Un telefono, senza partita. Lancio casuale con `crypto.getRandomValues`.
 6. **Duello Lampo** — sfida di riflessi per due sullo stesso telefono, appoggiato al centro del tavolo: mini giochi di velocità (Via!, Raffica, Stop al centro, Colore giusto, Colori e nomi, Trova il panda, Trova lo smile, Memoria lampo, Bersagli, Il più grande), 1 punto a ogni mini gioco. Si scelgono le mani di ogni mini gioco, le sue impostazioni e l'ordine (a caso o scelto). Solo un telefono; la versione online è rimandata (cosa comporta: README del gioco).
-6b. **Scopa** e **Burraco** — giochi di carte (Scopa in 2 o 4 a coppie, Burraco in 2 o 4), contro i bot e online; le scelte di regola sono nei README dei giochi. Con Ultima! sono **in beta testing**.
+6b. **Scopa** e **Burraco** — giochi di carte (Scopa in 2 o 4 a coppie, Burraco in 2 o 4), contro i bot e online; le scelte di regola sono nei README dei giochi.
 7. **Ultima!** — gioco di carte a colori e numeri (regole ufficiali), contro i bot su un telefono (anche offline) oppure online da 2 a 10 (la mano è segreta). Round singolo o partita a punti; «Simula mossa col bot» per chi non risponde. Scelte di regola nel README del gioco.
 8. Altri giochi in futuro (si ipotizzano decine): l'architettura deve renderli economici
    da aggiungere.
@@ -187,7 +187,7 @@ Git: branch `main` + un branch per gioco/funzione, commit con prefisso
 
 ## Giochi in beta testing
 
-Un gioco nuovo e poco provato dichiara `beta: true` nel `manifest`. Effetti: bordo rosso e piccolo verme (icona `bug`) nella lista della home, e all'apertura un avviso («Ho capito» o Esc) che per quella sessione del browser non torna (`gdt-beta-letto`); la schermata iniziale del gioco ha anche un avviso in rosso (`AvvisoBetaTesto` in `@gdt/collegamento`). Oggi sono in beta **Scopa, Burraco e Ultima!**. Per toglierlo basta cancellare `beta: true` dal manifest quando l'utente lo ritiene pronto.
+Oggi nessun gioco è in beta (Scopa, Burraco e Ultima! ne sono usciti il 2026-12-15); il meccanismo resta per i giochi nuovi. Un gioco nuovo e poco provato dichiara `beta: true` nel `manifest`. Effetti: bordo rosso e piccolo verme (icona `bug`) nella lista della home, e all'apertura un avviso («Ho capito» o Esc) che per quella sessione del browser non torna (`gdt-beta-letto`); la schermata iniziale del gioco ha anche un avviso in rosso (`AvvisoBetaTesto` in `@gdt/collegamento`). Per toglierlo basta cancellare `beta: true` dal manifest (e `AvvisoBetaTesto` dalla schermata iniziale) quando l'utente lo ritiene pronto: così è stato fatto per Scopa, Burraco e Ultima!. Nessun test e2e copre più l'avviso (il test «giochi in beta» è stato tolto); va riscritto al primo gioco beta nuovo.
 
 ## Mano a ventaglio comune
 
@@ -228,7 +228,7 @@ all'hosting che va in sleep (Render free dopo ~15 minuti: avvio lento).
 
 ## Punti aperti
 
-Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-12-15 (0.36.0 + merge su `main`).
+Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo controllo con il codice: 2026-12-15 (`main` dopo la 0.36.0).
 
 ### Fatti
 
@@ -278,28 +278,30 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - FATTO **Tabù: correzione a fine turno, squadre con membri e giri** (0.35.1 e `main`, 2026-12-15): carte e parole già uscite non ricapitano; a fine turno si correggono le carte (indovinata, passata, sbagliata) con un modale; membri per squadra da 1 a 10 (squadre anche dispari), giri completi con rotazione a cerchio, errore se i membri sono scritti per una sola squadra, membri ricordati sul telefono. Restano da discutere dado, «Indovinata dagli avversari» e «Statua di sale» (piano fuori dal repo).
 - FATTO **Scopa, prese avversarie visibili** (`main`, 2026-12-15): opzione di creazione, spenta di base; spenta il pannello «i» mostra solo i conteggi, accesa anche le carte prese di tutti (il server non manda le carte altrui a flag spento).
 
+- FATTO **Prova su telefoni veri** (utente, 2026-12-15): tutti i telefoni sull'hotspot di un cellulare senza dati, con il PC come server (`pnpm dev` o `docker compose up`): funziona.
+- FATTO **Vercel resta come documentazione facoltativa**: `apps/web/vercel.json` rimane e la sezione «Sito statico (Vercel), facoltativo» di [guida-deploy-online.md](guida-deploy-online.md) spiega a cosa serve. Non va tolto.
+- FATTO **Pulizia branch locali** (2026-12-15): cancellati `archivio/storia-completa` (ultimo commit `de98776`), `lavoro/base-engine` e `responsive`.
+- FATTO **Partita veloce, «Apri adesso» con squadre «scelte in sala»**: verificato dall'utente (2026-12-15).
+- FATTO **Burraco, tempo d'attesa di base di 3 minuti** nella partita veloce (2026-12-15): campo `attesaPredefinitaMs` nel contratto `veloce`; gli altri giochi restano a 2 minuti.
+- FATTO **Punteggi di Scopa**: la scelta del 2026-11-23 («sui posti») è superata da quella del 2026-12-07 (riga in testata + dettaglio nel foglio, vedi il piano dello schermo intero): Scopa e Burraco hanno i punti in testata e i posti solo con nome e carte.
+- FATTO **Scopa, Burraco e Ultima! fuori dalla beta** (2026-12-15).
+
 ### Da fare (TODO)
 
 - TODO **Test grafici su Linux/CI**: gli screenshot di riferimento sono fatti su Windows; se serve la CI su Linux vanno rigenerati là (vedi docs/test.md). Non esiste ancora una CI (nessuna cartella `.github`).
 - TODO **Lupus online, prova con più di 8 dispositivi e tutti i personaggi**: finora provato con 8 (carte, notte, voto, fine, anche col secondo turno di voto). Da fare quando ci sono più telefoni: partita da 9 a 24 giocatori con tutti i ruoli speciali (medium, massoni, gufo, mitomane, criceto mannaro, medico, indemoniato), refresh e schermo bloccato a metà notte, testi inglesi, e il menu a 375 px (i tre badge di Lupus vanno a capo sotto il titolo).
 - TODO **Test e2e con più telefoni per Impostore online** (oggi coperto solo dai test del server in `apps/server`).
-- TODO **Prova su telefoni veri**: WiFi con `docker compose up`, hotspot, schermo bloccato e rientro (anche per Tris online e partita veloce).
 - TODO **Suoni dei Dadi**: ora c'è solo il click globale dei pulsanti. Quando l'utente avrà scaricato gli mp3 (CC0), aggiungerli in `packages/suoni/audio/` (la cartella oggi non esiste) con la fonte in `CREDITI.md`, aggiungere i formati a `globPatterns` in `apps/web/vite.config.ts` e rimettere i suoni personalizzati dove servono (lancio del dado, moneta, e gli altri giochi).
-- TODO **Vercel**: decidere se toglierlo dalla documentazione (Render basta da solo: stesso indirizzo per sito, gioco online e installazione). `apps/web/vercel.json` c'è ancora e Vercel va scollegato dalla dashboard.
 - TODO **Filone «feedback»**: valutare un'impostazione generale audio sì/no e vibrazione sì/no, applicata ai mini giochi di Duello Lampo e ad altri giochi (`navigator.vibrate` non esiste su iOS Safari, quindi lì resterebbe solo l'audio). Per ora solo audio (suoni giusto/sbagliato al tocco in Duello Lampo).
-- TODO **Tabù, altri miglioramenti**: dado (esce da solo a inizio mano, flag «usa dado» spento), quarto pulsante «Indovinata dagli avversari», avviso «Statua di sale»; piano da decidere con l'utente.
+- TODO **Tabù, altri miglioramenti**: dado (esce da solo a inizio mano, flag «usa dado» spento), quarto pulsante «Indovinata dagli avversari», avviso «Statua di sale»; piano da decidere con l'utente: [piano-tabu-dado.md](piano-tabu-dado.md).
 - TODO **Regole e carte di Tabù e Lupus** da verificare dall'utente; originalità delle carte.
 - TODO **Licenza del repository**: non c'è un file `LICENSE`, il README dice «Da definire».
 - TODO **Turborepo sì/no**: non c'è `turbo.json`; si può decidere più avanti.
-- TODO **Pulizia branch locali**: resta `archivio/storia-completa` (29 commit non in `main`); `lavoro/base-engine` e `responsive` non hanno commit fuori da `main`. Cancellarli quando non servono più (`git branch -D`).
-- TODO **Burraco, tempo d'attesa di base più lungo** nella partita veloce (oggi uguale agli altri giochi; si sceglie fino a 5 minuti).
 - TODO **Scopa, varianti e altro**: scopa d'assi, fante, re bello, napola, asso piglia tutto, scopone scientifico (gioco quasi a parte); 3 giocatori; due giocatori sullo stesso telefono con «passa il telefono» (vedi «Varianti possibili» nel README del gioco).
-- TODO **Partita veloce, «Apri adesso» con squadre «scelte in sala»**: resta da verificare che l'organizzatore possa aprire subito a sala piena (oggi parte il conto di 30 secondi).
 - TODO **Briscola a coppie**: gioco di carte futuro, usa la partita veloce come Scopa e Burraco (posti 4, coppie 1+3 / 2+4).
 - TODO **Duello Lampo**: griglie più grandi di 6×6 sui tablet e, più avanti, la versione online (vedi README del gioco).
-- TODO **Schermo largo, resti**: colonne delle combinazioni di Burraco (`--cg-fs-colonna` in `burraco.css`) e carte «grandi» fuori dal ventaglio (`carte.css`) ancora sul `@media 30rem`, da passare a container query; tavolo e mano affiancati sopra 64rem (da valutare); gli snapshot dei progetti `largo-*` ci sono (`largo.spec.ts`), da rivedere a occhio.
+- TODO **Schermo largo, resti**: tavolo e mano affiancati sopra 64rem (da valutare) e le carte «grandi» fuori dal ventaglio (mazzo, scarti, carta a terra: `carte.css`, `@media 30rem`) che su tablet restano di 20 px di corpo. Le combinazioni di Burraco non servono più: dalla 0.36.0 `ZonaCombinazioni` misura la larghezza vera e sceglie scala e passo da sola, quindi le container query non servono. Gli snapshot `largo-*` ci sono (`largo.spec.ts`), da rivedere a occhio.
 - TODO **Burraco, scarti visibili sì/no** come impostazione della partita: oggi `ConfigOnline` ha solo `obiettivo` e `pila` (libera/bloccata, regola di presa) e `vistaPer` manda a tutti l'intera pila (`games/burraco/src/online/gioco.ts`, campo `scarti`). Con scarti nascosti il server deve mandare solo la cima; nascondere rende la partita più difficile.
-- TODO **Punteggi accanto ai posti** (scelta del 2026-11-23, con «Mano 3 di 6 · a 11» come sottotitolo): Burraco l'ha fatto nella 0.34.5 (punti sopra il tavolo, `.bu-squadre` tolto); resta Scopa, che ha ancora `sc-punteggio` sopra il tavolo.
 - TODO **Carte, angolo del «10»**: l'angolo è stretto vicino ai pips (`packages/carte/src/ui/Disegni.tsx`); non verificato se sistemato.
 - TODO **Duello Lampo, Colori e nomi**: senza suono al tocco (il tocco chiude il round); da aggiungere se si vuole.
 - TODO **Sette e mezzo** (dopo Briscola): vedi «Tavolo comune dei giochi di carte».

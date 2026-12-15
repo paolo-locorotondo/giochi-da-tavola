@@ -52,6 +52,8 @@ export interface PartitaVeloceOnline {
    * Non si può avere insieme a `squadre`.
    */
   anticipato?: boolean;
+  /** Il tempo d'attesa scelto di base (uno di ATTESE_VELOCE_MS); assente = ATTESA_VELOCE_PREDEFINITA_MS. Burraco: 3 minuti. */
+  attesaPredefinitaMs?: number;
   /**
    * Le squadre per quel numero di posti: i posti di ogni squadra. null = ognuno per sé.
    * Scopa: (n) => n === 4 ? [[1, 3], [2, 4]] : null.
