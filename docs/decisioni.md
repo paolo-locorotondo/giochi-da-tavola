@@ -289,6 +289,8 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - FATTO **Carte grandi di mazzo, scarti e carta a terra su schermo largo**: restano com'è (decisione dell'utente, 2026-12-15, vista su uno screenshot largo: vanno bene piccole rispetto alla mano).
 - FATTO **Regole e carte di Tabù e Lupus**: Lupus verificato dall'utente giocando con tutti i nuovi personaggi; per Tabù deciso di lasciare com'è (niente carte sfogliabili).
 
+- FATTO **Carte, angolo del «10»** (2026-12-15): l'angolo a due cifre non copre né tocca i semi della prima fila; verificato dall'utente con il caso «Angolo del «10»» della pagina di prova.
+
 ### Da fare (TODO)
 
 - TODO **Test grafici su Linux/CI**: gli screenshot di riferimento sono fatti su Windows; se serve la CI su Linux vanno rigenerati là (vedi docs/test.md). Non esiste ancora una CI (nessuna cartella `.github`).
@@ -303,6 +305,5 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - TODO **Briscola a coppie**: gioco di carte futuro, usa la partita veloce come Scopa e Burraco (posti 4, coppie 1+3 / 2+4).
 - TODO **Duello Lampo**: griglie più grandi di 6×6 sui tablet e, più avanti, la versione online (vedi README del gioco).
 - TODO **Schermo largo, resti**: tavolo e mano affiancati sopra 64rem (da valutare) e gli snapshot `largo-*` (`largo.spec.ts`) da rivedere a occhio. Le combinazioni di Burraco non servono più alle container query (dalla 0.36.0 `ZonaCombinazioni` misura da sola) e le carte grandi di mazzo e scarti restano come sono.
-- TODO **Carte, angolo del «10»**: da guardare nella pagina di prova (`pnpm dev`, poi `/prova-carte.html`, bottone «Angolo del «10»»), a 375 px in scuro e in chiaro; se è pulito va segnato FATTO.
 - TODO **Duello Lampo, Colori e nomi**: senza suono al tocco (il tocco chiude il round); da aggiungere se si vuole.
 - TODO **Sette e mezzo** (dopo Briscola): vedi «Tavolo comune dei giochi di carte».
