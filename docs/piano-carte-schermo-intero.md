@@ -1,6 +1,6 @@
 # Piano — giochi di carte a «schermo intero» (senza scorrimento)
 
-Stato: **decisioni prese il 2026-12-07 (vedi §8)**. Fatti i passi 1–6 e 10 (2026-12-14): Burraco (con griglia 2×2 su schermo grande), Scopa e Ultima! (banda unica per l'avviso, fogli per colore e Scambio) su `SchermataCarte`, tutto nella 0.36.0 sul branch `carte-schermo-intero`. Restano: 8 (testo ingrandito, da vedere a occhio), 11 (Briscola nato sul sistema), e la verifica su telefoni veri.
+Stato: **decisioni prese il 2026-12-07 (vedi §8)**. Fatti i passi 1–6 e 10 (2026-12-14): Burraco (con griglia 2×2 su schermo grande), Scopa e Ultima! (banda unica per l'avviso, fogli per colore e Scambio) su `SchermataCarte`, tutto nella 0.36.0, ora su `main`. Restano: 8 (testo ingrandito, da vedere a occhio), 11 (Briscola nato sul sistema), e la verifica su telefoni veri.
 Quando il lavoro è finito le scelte vanno nei README dei giochi e in [decisioni.md](decisioni.md), e questo file si elimina.
 
 **Obiettivo.** Mentre si gioca a carte (Scopa, Burraco, Ultima!, poi Briscola e Sette e mezzo) la pagina non scorre

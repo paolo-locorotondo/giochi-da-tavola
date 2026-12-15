@@ -9,6 +9,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
+## [0.37.0] - 2026-12-15
+
 - Scopa, Burraco e Ultima! non sono più «in beta testing»: `beta: false` nei manifest, niente bordo rosso, verme e avviso. Il meccanismo resta per i giochi nuovi e il test e2e «giochi in beta» c'è ancora: mette i tre giochi in beta solo per il test (`localStorage["gdt-beta-prova"]`, solo in sviluppo).
 - Pagina di prova: caso «Angolo del «10»» (quattro 10 in mano, uno in cima agli scarti, un 10 nella scala).
 - Burraco, partita veloce: il tempo d'attesa di base è 3 minuti (era 2); si può sempre scegliere 1, 2, 3 o 5. Nuovo campo `attesaPredefinitaMs` nel contratto `veloce`.
