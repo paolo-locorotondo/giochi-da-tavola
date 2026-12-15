@@ -187,7 +187,7 @@ Git: branch `main` + un branch per gioco/funzione, commit con prefisso
 
 ## Giochi in beta testing
 
-Oggi nessun gioco è in beta (Scopa, Burraco e Ultima! ne sono usciti il 2026-12-15); il meccanismo resta per i giochi nuovi. Un gioco nuovo e poco provato dichiara `beta: true` nel `manifest`. Effetti: bordo rosso e piccolo verme (icona `bug`) nella lista della home, e all'apertura un avviso («Ho capito» o Esc) che per quella sessione del browser non torna (`gdt-beta-letto`); la schermata iniziale del gioco ha anche un avviso in rosso (`AvvisoBetaTesto` in `@gdt/collegamento`). Per toglierlo basta cancellare `beta: true` dal manifest (e `AvvisoBetaTesto` dalla schermata iniziale) quando l'utente lo ritiene pronto: così è stato fatto per Scopa, Burraco e Ultima!. Nessun test e2e copre più l'avviso (il test «giochi in beta» è stato tolto); va riscritto al primo gioco beta nuovo.
+Oggi nessun gioco è in beta: Scopa, Burraco e Ultima! hanno `beta: false` dal 2026-12-15 (il meccanismo resta per i giochi nuovi). Un gioco nuovo e poco provato dichiara `beta: true` nel `manifest`. Effetti: bordo rosso e piccolo verme (icona `bug`) nella lista della home, e all'apertura un avviso («Ho capito» o Esc) che per quella sessione del browser non torna (`gdt-beta-letto`); la schermata iniziale del gioco ha anche un avviso in rosso (`AvvisoBetaTesto` in `@gdt/collegamento`, mostrato se `manifest.beta`). Il test e2e «giochi in beta» (`menu.spec.ts`) vale anche senza giochi in beta: mette Scopa, Burraco e Ultima! in beta con `localStorage["gdt-beta-prova"]` (letto da `betaForzata` in `App.tsx`, solo in sviluppo).
 
 ## Mano a ventaglio comune
 
@@ -284,7 +284,10 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - FATTO **Partita veloce, «Apri adesso» con squadre «scelte in sala»**: verificato dall'utente (2026-12-15).
 - FATTO **Burraco, tempo d'attesa di base di 3 minuti** nella partita veloce (2026-12-15): campo `attesaPredefinitaMs` nel contratto `veloce`; gli altri giochi restano a 2 minuti.
 - FATTO **Punteggi di Scopa**: la scelta del 2026-11-23 («sui posti») è superata da quella del 2026-12-07 (riga in testata + dettaglio nel foglio, vedi il piano dello schermo intero): Scopa e Burraco hanno i punti in testata e i posti solo con nome e carte.
-- FATTO **Scopa, Burraco e Ultima! fuori dalla beta** (2026-12-15).
+- FATTO **Scopa, Burraco e Ultima! fuori dalla beta** (2026-12-15): `beta: false` nei manifest.
+- FATTO **Burraco, scarti visibili sì/no**: deciso di NON farlo (2026-12-15); restano sempre visibili, nessuna impostazione.
+- FATTO **Carte grandi di mazzo, scarti e carta a terra su schermo largo**: restano com'è (decisione dell'utente, 2026-12-15, vista su uno screenshot largo: vanno bene piccole rispetto alla mano).
+- FATTO **Regole e carte di Tabù e Lupus**: Lupus verificato dall'utente giocando con tutti i nuovi personaggi; per Tabù deciso di lasciare com'è (niente carte sfogliabili).
 
 ### Da fare (TODO)
 
@@ -294,14 +297,12 @@ Legenda: **FATTO** = chiuso; **TODO** = ancora da fare o da decidere. Ultimo con
 - TODO **Suoni dei Dadi**: ora c'è solo il click globale dei pulsanti. Quando l'utente avrà scaricato gli mp3 (CC0), aggiungerli in `packages/suoni/audio/` (la cartella oggi non esiste) con la fonte in `CREDITI.md`, aggiungere i formati a `globPatterns` in `apps/web/vite.config.ts` e rimettere i suoni personalizzati dove servono (lancio del dado, moneta, e gli altri giochi).
 - TODO **Filone «feedback»**: valutare un'impostazione generale audio sì/no e vibrazione sì/no, applicata ai mini giochi di Duello Lampo e ad altri giochi (`navigator.vibrate` non esiste su iOS Safari, quindi lì resterebbe solo l'audio). Per ora solo audio (suoni giusto/sbagliato al tocco in Duello Lampo).
 - TODO **Tabù, altri miglioramenti**: dado (esce da solo a inizio mano, flag «usa dado» spento), quarto pulsante «Indovinata dagli avversari», avviso «Statua di sale»; piano da decidere con l'utente: [piano-tabu-dado.md](piano-tabu-dado.md).
-- TODO **Regole e carte di Tabù e Lupus** da verificare dall'utente; originalità delle carte.
 - TODO **Licenza del repository**: non c'è un file `LICENSE`, il README dice «Da definire».
 - TODO **Turborepo sì/no**: non c'è `turbo.json`; si può decidere più avanti.
 - TODO **Scopa, varianti e altro**: scopa d'assi, fante, re bello, napola, asso piglia tutto, scopone scientifico (gioco quasi a parte); 3 giocatori; due giocatori sullo stesso telefono con «passa il telefono» (vedi «Varianti possibili» nel README del gioco).
 - TODO **Briscola a coppie**: gioco di carte futuro, usa la partita veloce come Scopa e Burraco (posti 4, coppie 1+3 / 2+4).
 - TODO **Duello Lampo**: griglie più grandi di 6×6 sui tablet e, più avanti, la versione online (vedi README del gioco).
-- TODO **Schermo largo, resti**: tavolo e mano affiancati sopra 64rem (da valutare) e le carte «grandi» fuori dal ventaglio (mazzo, scarti, carta a terra: `carte.css`, `@media 30rem`) che su tablet restano di 20 px di corpo. Le combinazioni di Burraco non servono più: dalla 0.36.0 `ZonaCombinazioni` misura la larghezza vera e sceglie scala e passo da sola, quindi le container query non servono. Gli snapshot `largo-*` ci sono (`largo.spec.ts`), da rivedere a occhio.
-- TODO **Burraco, scarti visibili sì/no** come impostazione della partita: oggi `ConfigOnline` ha solo `obiettivo` e `pila` (libera/bloccata, regola di presa) e `vistaPer` manda a tutti l'intera pila (`games/burraco/src/online/gioco.ts`, campo `scarti`). Con scarti nascosti il server deve mandare solo la cima; nascondere rende la partita più difficile.
-- TODO **Carte, angolo del «10»**: l'angolo è stretto vicino ai pips (`packages/carte/src/ui/Disegni.tsx`); non verificato se sistemato.
+- TODO **Schermo largo, resti**: tavolo e mano affiancati sopra 64rem (da valutare) e gli snapshot `largo-*` (`largo.spec.ts`) da rivedere a occhio. Le combinazioni di Burraco non servono più alle container query (dalla 0.36.0 `ZonaCombinazioni` misura da sola) e le carte grandi di mazzo e scarti restano come sono.
+- TODO **Carte, angolo del «10»**: da guardare nella pagina di prova (`pnpm dev`, poi `/prova-carte.html`, bottone «Angolo del «10»»), a 375 px in scuro e in chiaro; se è pulito va segnato FATTO.
 - TODO **Duello Lampo, Colori e nomi**: senza suono al tocco (il tocco chiude il round); da aggiungere se si vuole.
 - TODO **Sette e mezzo** (dopo Briscola): vedi «Tavolo comune dei giochi di carte».

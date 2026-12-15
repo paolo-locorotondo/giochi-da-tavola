@@ -39,6 +39,19 @@ const CASI: Record<string, { titolo: string; d: DescrizioneProva }> = {
       pozzettiPresi: [true, false],
     },
   },
+  dieci: {
+    titolo: "Angolo del «10»: quattro 10 in mano, in cima agli scarti e in una scala",
+    d: {
+      giocatori: 2,
+      // Un 10 per seme in mano (ventaglio: si vede l'angolo), un altro in cima agli scarti, un 10 di fiori nella scala calata (mini).
+      mani: ["10c 10q 10f 10p 9c 9q 9p 3f 4f", "3c 4c 5c 7q 8q kp"],
+      combinazioni: "1: scala fiori 6-10",
+      scarti: "10p",
+      turno: 1,
+      fase: "giocare",
+      pozzettiPresi: [false, false],
+    },
+  },
   matta: {
     titolo: "Matta che scorre (2♥ 3♥ 2♥ + 4♥, 3♦ 2♦ 5♦ 6♦ + 4♦)",
     d: {

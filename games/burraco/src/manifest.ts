@@ -5,6 +5,8 @@ import { vociPulsanti } from "./pulsanti";
 export const manifest = {
   id: "burraco",
   online: true,
+  /** true = in prova: nell'elenco ha il bordo rosso e il verme, aprendolo compare l'avviso. Oggi è finito il beta testing. */
+  beta: false,
   minGiocatori: 2,
   /** Testi mostrati dall'app (elenco giochi, regolamento, ingranaggio) nella lingua scelta. */
   testi(lingua: Lingua): TestiGioco {

@@ -53,7 +53,20 @@ function giocoDaPercorso(percorso: string): VoceGioco | undefined {
 
 /** Il gioco con i testi nella lingua corrente, come lo vogliono le schede (regolamento, impostazioni). */
 function conTesti(g: VoceGioco, lingua: Lingua): GiocoConRegole {
-  return { id: g.id, online: g.online === true, soloOnline: g.soloOnline === true, beta: g.beta === true, ...g.testi(lingua) };
+  return { id: g.id, online: g.online === true, soloOnline: g.soloOnline === true, beta: g.beta === true || betaForzata(g.id), ...g.testi(lingua) };
+}
+
+/**
+ * Solo in sviluppo (e nei test e2e): `localStorage["gdt-beta-prova"]` = lista di id che si comportano da giochi in beta,
+ * così il meccanismo (bordo rosso, avviso) si prova anche quando nessun gioco lo è davvero.
+ */
+function betaForzata(id: string): boolean {
+  if (!import.meta.env.DEV) return false;
+  try {
+    return (JSON.parse(localStorage.getItem("gdt-beta-prova") ?? "[]") as string[]).includes(id);
+  } catch {
+    return false;
+  }
 }
 
 function usaPercorso(): [string, (a: string) => void] {

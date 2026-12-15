@@ -9,7 +9,8 @@ Tutte le modifiche importanti a questo progetto. Le versioni seguono
 
 ## [Non rilasciato]
 
-- Scopa, Burraco e Ultima! non sono più «in beta testing»: niente bordo rosso, verme e avviso. Il meccanismo (`beta: true` nel manifest) resta per i giochi nuovi.
+- Scopa, Burraco e Ultima! non sono più «in beta testing»: `beta: false` nei manifest, niente bordo rosso, verme e avviso. Il meccanismo resta per i giochi nuovi e il test e2e «giochi in beta» c'è ancora: mette i tre giochi in beta solo per il test (`localStorage["gdt-beta-prova"]`, solo in sviluppo).
+- Pagina di prova: caso «Angolo del «10»» (quattro 10 in mano, uno in cima agli scarti, un 10 nella scala).
 - Burraco, partita veloce: il tempo d'attesa di base è 3 minuti (era 2); si può sempre scegliere 1, 2, 3 o 5. Nuovo campo `attesaPredefinitaMs` nel contratto `veloce`.
 - Scopa: nuova opzione «Prese avversarie visibili» nella creazione della partita (contro i bot, online e partita veloce), spenta di base. Accesa, il pannello «i» mostra anche le carte prese da ognuno; spenta, degli avversari si vedono i conteggi (carte, denari, settebello, primiera provvisoria, scope) ma non le carte. Online lo decide il server: con l'opzione spenta le carte prese altrui non passano sulla rete. Le partite salvate e le stanze di prima valgono come spente.
 - Tabù: per ogni squadra si possono scrivere i membri (facoltativi, da 1 a 10, anche squadre dispari o 1 contro 1). «Turni per squadra» diventa «Giri completi»: le mani sono giocatori × giri, le squadre si alternano e dentro ogni squadra i membri ruotano a cerchio. In «pronti» si vedono chi descrive, la mano («Mano 3 di 14 · giro 1 di 2») e chi viene dopo; il riepilogo finale dice chi ha descritto ogni mano. Errore se si scrivono i membri di una sola squadra o un nome ripetuto. La partita in corso salvata dalla versione precedente si riprende (formato salvato con versione e migrazione).
